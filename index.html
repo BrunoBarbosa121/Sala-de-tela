@@ -339,13 +339,7 @@ function tom(f,t,d,tipo,v,f2){
   o.connect(g);g.connect(sfx);o.start(t0);o.stop(t0+d+0.05);
   ativos.add(o);o.onended=()=>ativos.delete(o);
 }
-const NATIVOS=[
-  {nome:'Erro',f:()=>{tom(220,0,.18,'square',.4);tom(220,.22,.3,'square',.4)}},
-  {nome:'Ding',f:()=>tom(1318,0,.9,'sine',.7)},
-  {nome:'Boom',f:()=>tom(140,0,.7,'sine',1,35)},
-  {nome:'Trombone triste',f:()=>{[[233,0,.4],[220,.45,.4],[208,.9,.4],[196,1.35,.9]].forEach(([fq,t,d])=>tom(fq,t,d,'sawtooth',.3,fq*.97))}},
-  {nome:'Buzina',f:()=>{tom(415,0,.6,'sawtooth',.3);tom(523,0,.6,'sawtooth',.3)}}
-];
+const NATIVOS=[];
 function dbAbrir(){return new Promise((ok,err)=>{try{const r=indexedDB.open('sdt-sons',1);r.onupgradeneeded=()=>r.result.createObjectStore('sons',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>err(r.error)}catch(e){err(e)}})}
 async function dbLer(){try{const d=await dbAbrir();return await new Promise(ok=>{const q=d.transaction('sons').objectStore('sons').getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>ok([])})}catch(e){return []}}
 async function dbSalvar(o){try{const d=await dbAbrir();return await new Promise((ok,er)=>{const q=d.transaction('sons','readwrite').objectStore('sons').add(o);q.onsuccess=()=>ok(q.result);q.onerror=()=>er(q.error)})}catch(e){return null}}
@@ -376,6 +370,7 @@ function desenhar(){
   sons.forEach(s=>add(s.nome,()=>tocar(s),async()=>{
     await dbApagar(s.id);sons=sons.filter(x=>x!==s);delete buffers[s.id];desenhar();
   }));
+  if(!k){const p=document.createElement('div');p.className='nota';p.textContent='Nenhum som ainda. Clique em "Adicionar sons do computador".';g.appendChild(p)}
 }
 async function montarSfx(){
   sfx=ctx.createGain();sfx.connect(destino);sfx.connect(ctx.destination);
