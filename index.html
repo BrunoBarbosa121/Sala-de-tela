@@ -41,6 +41,12 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
 #marca{position:absolute;top:0;bottom:0;width:2px;background:var(--bad)}
 .chk{display:flex;gap:8px;align-items:center;color:var(--text);margin:12px 0 0}
 .nota{color:var(--mute);font-size:.9rem}
+#sfx{display:none;margin-top:16px}
+.snd{display:inline-flex;margin:0 6px 6px 0}
+.snd .mini{margin:0}
+.snd .mini:first-child{border-radius:6px 0 0 6px}
+.snd .x{border-radius:0 6px 6px 0;padding:6px 8px;border-left:1px solid var(--bg)}
+.snd:not(:has(.x)) .mini{border-radius:6px}
 </style>
 </head>
 <body>
@@ -78,6 +84,18 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
     <button id="btnSair" class="sec">Sair</button>
   </div>
   <div id="status"></div>
+</section>
+
+<section id="sfx" class="card">
+  <h2>Efeitos sonoros</h2>
+  <div class="nota">Todos na call ouvem os efeitos que você tocar (quem assiste só é ouvido pelo anfitrião). Atalhos: teclas 1 a 9.</div>
+  <div id="sonsGrade" style="margin-top:10px"></div>
+  <div class="row">
+    <button id="btnAddSom" class="mini">Adicionar sons do computador</button>
+    <button id="btnParar" class="sec mini">Parar todos</button>
+  </div>
+  <input type="file" id="addSom" accept="audio/*" multiple hidden>
+  <div id="slSfx"></div>
 </section>
 
 <section id="audio" class="card">
@@ -119,10 +137,10 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
 <script>
 const Q=[{w:1280,h:720,fps:30,kbps:2000},{w:960,h:540,fps:24,kbps:1000},{w:1920,h:1080,fps:30,kbps:3500}];
 const $=id=>document.getElementById(id);
-let peer,mic,ctx,cad=null,gtela=null,mudo=false,tracksToStop=[];
+let peer,mic,ctx,destino,cad=null,gtela=null,mudo=false,tracksToStop=[];
 
 /* ---------- configurações de áudio ---------- */
-const DEF={vol:120,bass:-3,pres:4,air:3,comp:true,gate:false,thr:-55,tela:100};
+const DEF={vol:120,bass:-3,pres:4,air:3,comp:true,gate:false,thr:-55,tela:100,sfx:100};
 const PRESETS={
   clara:{vol:120,bass:-3,pres:4,air:3,comp:true},
   abafado:{vol:140,bass:-5,pres:7,air:6,comp:true},
@@ -152,6 +170,7 @@ function aplicar(){
     cad.vol.gain.value=mudo?0:S.vol/100;
   }
   if(gtela)gtela.gain.value=S.tela/100;
+  if(sfx)sfx.gain.value=S.sfx/100;
   $('comp').checked=S.comp;$('gate').checked=S.gate;
   $('slGate').hidden=!S.gate;$('marca').hidden=!S.gate;
   Object.values(binds).forEach(f=>f());
@@ -159,6 +178,7 @@ function aplicar(){
 }
 function montarPainel(host){
   $('audio').style.display='block';
+  montarSfx();
   const set=k=>v=>{S[k]=v;aplicar()};
   slider($('slMic'),'Volume do meu microfone',0,200,5,'%',S.vol,set('vol'),'vol');
   slider($('slMic'),'Graves (menos = voz menos grossa)',-12,12,1,' dB',S.bass,set('bass'),'bass');
@@ -246,16 +266,16 @@ $('btnHost').onclick=async()=>{
   tracksToStop.push(...tela.getTracks());
   mic=await pegarMic();
 
-  const dest=ctx.createMediaStreamDestination();
+  destino=ctx.createMediaStreamDestination();
   const temAudioTela=tela.getAudioTracks().length>0;
   if(temAudioTela){
     gtela=ctx.createGain();
     ctx.createMediaStreamSource(new MediaStream([tela.getAudioTracks()[0]])).connect(gtela);
-    gtela.connect(dest);
+    gtela.connect(destino);
   }
-  if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(dest)}
+  if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(destino)}
   const vt=tela.getVideoTracks()[0];vt.contentHint='motion';
-  const saida=new MediaStream([vt,...dest.stream.getAudioTracks()]);
+  const saida=new MediaStream([vt,...destino.stream.getAudioTracks()]);
 
   $('video').srcObject=tela;$('video').muted=true;$('video').controls=false;
   vt.onended=()=>location.reload();
@@ -291,13 +311,13 @@ $('btnJoin').onclick=async()=>{
   mostrarSala(false);status('Conectando...');
   mic=await pegarMic();
 
-  const dest=ctx.createMediaStreamDestination();
-  if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(dest)}
+  destino=ctx.createMediaStreamDestination();
+  if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(destino)}
   montarPainel(false);
 
   const cv=document.createElement('canvas');cv.width=cv.height=2;
   const vFalso=cv.captureStream(1).getVideoTracks()[0];vFalso.enabled=false;
-  const meu=new MediaStream([dest.stream.getAudioTracks()[0],vFalso]);
+  const meu=new MediaStream([destino.stream.getAudioTracks()[0],vFalso]);
 
   peer=new Peer();
   peer.on('error',e=>status(e.type==='peer-unavailable'?'Sala não encontrada. Confira o código.':'Erro: '+e.type,true));
@@ -308,6 +328,76 @@ $('btnJoin').onclick=async()=>{
     call.on('close',()=>status('A transmissão terminou.',true));
   });
 };
+
+/* ---------- efeitos sonoros ---------- */
+let sfx=null,sons=[],buffers={},ativos=new Set(),hot={};
+function tom(f,t,d,tipo,v,f2){
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=tipo;const t0=ctx.currentTime+t;
+  o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);
+  g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+  o.connect(g);g.connect(sfx);o.start(t0);o.stop(t0+d+0.05);
+  ativos.add(o);o.onended=()=>ativos.delete(o);
+}
+const NATIVOS=[
+  {nome:'Erro',f:()=>{tom(220,0,.18,'square',.4);tom(220,.22,.3,'square',.4)}},
+  {nome:'Ding',f:()=>tom(1318,0,.9,'sine',.7)},
+  {nome:'Boom',f:()=>tom(140,0,.7,'sine',1,35)},
+  {nome:'Trombone triste',f:()=>{[[233,0,.4],[220,.45,.4],[208,.9,.4],[196,1.35,.9]].forEach(([fq,t,d])=>tom(fq,t,d,'sawtooth',.3,fq*.97))}},
+  {nome:'Buzina',f:()=>{tom(415,0,.6,'sawtooth',.3);tom(523,0,.6,'sawtooth',.3)}}
+];
+function dbAbrir(){return new Promise((ok,err)=>{try{const r=indexedDB.open('sdt-sons',1);r.onupgradeneeded=()=>r.result.createObjectStore('sons',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>err(r.error)}catch(e){err(e)}})}
+async function dbLer(){try{const d=await dbAbrir();return await new Promise(ok=>{const q=d.transaction('sons').objectStore('sons').getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>ok([])})}catch(e){return []}}
+async function dbSalvar(o){try{const d=await dbAbrir();return await new Promise((ok,er)=>{const q=d.transaction('sons','readwrite').objectStore('sons').add(o);q.onsuccess=()=>ok(q.result);q.onerror=()=>er(q.error)})}catch(e){return null}}
+async function dbApagar(id){try{const d=await dbAbrir();d.transaction('sons','readwrite').objectStore('sons').delete(id)}catch(e){}}
+
+async function tocar(s){
+  try{
+    await ctx.resume();
+    let b=buffers[s.id];
+    if(!b){b=buffers[s.id]=await ctx.decodeAudioData(await s.blob.arrayBuffer())}
+    const src=ctx.createBufferSource();src.buffer=b;src.connect(sfx);src.start();
+    ativos.add(src);src.onended=()=>ativos.delete(src);
+  }catch(e){status('Não consegui abrir este áudio: '+s.nome,true)}
+}
+function desenhar(){
+  const g=$('sonsGrade');g.textContent='';hot={};let k=0;
+  const add=(nome,fn,apagar)=>{
+    k++;const w=document.createElement('span');w.className='snd';
+    const b=document.createElement('button');b.className='sec mini';
+    b.textContent=(k<=9?'['+k+'] ':'')+nome;b.onclick=fn;w.appendChild(b);
+    if(apagar){
+      const x=document.createElement('button');x.className='sec mini x';x.textContent='×';
+      x.title='Remover';x.setAttribute('aria-label','Remover '+nome);x.onclick=apagar;w.appendChild(x);
+    }
+    g.appendChild(w);hot[k]=fn;
+  };
+  NATIVOS.forEach(n=>add(n.nome,n.f));
+  sons.forEach(s=>add(s.nome,()=>tocar(s),async()=>{
+    await dbApagar(s.id);sons=sons.filter(x=>x!==s);delete buffers[s.id];desenhar();
+  }));
+}
+async function montarSfx(){
+  sfx=ctx.createGain();sfx.connect(destino);sfx.connect(ctx.destination);
+  $('sfx').style.display='block';
+  slider($('slSfx'),'Volume dos efeitos',0,200,5,'%',S.sfx,v=>{S.sfx=v;aplicar()},'sfx');
+  sons=await dbLer();desenhar();
+}
+$('btnAddSom').onclick=()=>$('addSom').click();
+$('btnParar').onclick=()=>{ativos.forEach(s=>{try{s.stop()}catch(e){}});ativos.clear()};
+$('addSom').onchange=async e=>{
+  for(const f of e.target.files){
+    if(f.size>8*1024*1024){status('Arquivo grande demais (máx. 8 MB): '+f.name,true);continue}
+    if(sons.length>=30){status('Limite de 30 sons.',true);break}
+    const o={nome:f.name.replace(/\.[^.]+$/,'').slice(0,24),blob:f};
+    const id=await dbSalvar(o);o.id=id??('t'+Date.now()+Math.random());sons.push(o);
+  }
+  e.target.value='';desenhar();
+};
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+  if(hot[e.key]){hot[e.key]()}
+});
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
