@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sala de Tela</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#161b22">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{--bg:#161b22;--panel:#1f2630;--line:#2f3846;--text:#e8edf3;--mute:#93a0b2;--acc:#5ad1a8;--bad:#ff7a7a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:900px;margin:0 auto;padding:24px 16px}
+h1{font-size:1.6rem;margin:0 0 4px}
+p.sub{color:var(--mute);margin:0 0 20px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.cols{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card h2{font-size:1.1rem;margin:0 0 12px}
+.card h3{font-size:.95rem;margin:18px 0 6px}
+label{display:block;color:var(--mute);font-size:.9rem;margin:10px 0 4px}
+label output{color:var(--text);font-weight:600}
+select,input[type=text],input:not([type]){width:100%;padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input#codigo{text-transform:uppercase;letter-spacing:.2em;text-align:center}
+button{padding:10px 14px;border:0;border-radius:6px;background:var(--acc);color:#0b1f17;font:inherit;font-weight:600;cursor:pointer;margin-top:12px}
+button.sec{background:var(--line);color:var(--text)}
+button.mini{margin:4px 4px 0 0;padding:6px 10px;font-size:.85rem}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#sala,#audio{display:none}
+#audio{margin-top:16px}
+#codeBig{font-size:2.2rem;letter-spacing:.25em;font-weight:700;color:var(--acc)}
+video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70vh}
+#status{color:var(--mute);margin-top:8px;min-height:1.5em}
+#status.erro{color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.meter{position:relative;height:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+#medidor{height:100%;width:0;background:var(--acc)}
+#marca{position:absolute;top:0;bottom:0;width:2px;background:var(--bad)}
+.chk{display:flex;gap:8px;align-items:center;color:var(--text);margin:12px 0 0}
+.nota{color:var(--mute);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Sala de Tela</h1>
+<p class="sub">Transmita sua tela e converse por voz. A conexão é direta entre os computadores.</p>
+
+<div id="inicio" class="cols">
+  <section class="card">
+    <h2>Transmitir minha tela</h2>
+    <label for="qual">Qualidade</label>
+    <select id="qual">
+      <option value="0">Leve: 720p, 30 fps (PC fraco)</option>
+      <option value="1">Mais leve: 540p, 24 fps</option>
+      <option value="2">Alta: 1080p, 30 fps</option>
+    </select>
+    <button id="btnHost">Criar sala e escolher tela</button>
+  </section>
+  <section class="card">
+    <h2>Assistir uma transmissão</h2>
+    <label for="codigo">Código da sala</label>
+    <input id="codigo" maxlength="6" autocomplete="off" placeholder="ABC123">
+    <button id="btnJoin">Entrar na sala</button>
+  </section>
+</div>
+
+<section id="sala" class="card">
+  <div id="infoHost" hidden>
+    <div>Código da sala (passe para quem vai assistir):</div>
+    <div id="codeBig"></div>
+  </div>
+  <video id="video" autoplay playsinline controls></video>
+  <div class="row">
+    <button id="btnMic" class="sec">Silenciar microfone</button>
+    <button id="btnSair" class="sec">Sair</button>
+  </div>
+  <div id="status"></div>
+</section>
+
+<section id="audio" class="card">
+  <h2>Ajustes de áudio</h2>
+
+  <div id="semMic" class="nota" hidden>Microfone não encontrado ou sem permissão: os ajustes de voz ficam desativados.</div>
+
+  <div id="grpMic">
+    <h3>Meu microfone</h3>
+    <div class="nota">Fale normalmente: a barra deve ficar na metade ou um pouco mais, sem encostar no fim.</div>
+    <div class="meter" style="margin-top:8px"><div id="medidor"></div><div id="marca" hidden></div></div>
+    <div style="margin-top:8px">
+      <button class="sec mini" data-p="clara">Voz clara</button>
+      <button class="sec mini" data-p="abafado">Microfone abafado</button>
+      <button class="sec mini" data-p="estridente">Microfone estridente</button>
+      <button class="sec mini" data-p="neutro">Sem efeitos</button>
+    </div>
+    <div id="slMic"></div>
+    <label class="chk"><input type="checkbox" id="comp"> Nivelar o volume da voz (evita picos e voz baixa)</label>
+    <label class="chk"><input type="checkbox" id="gate"> Cortar ruído quando eu não estiver falando</label>
+    <div id="slGate"></div>
+  </div>
+
+  <div id="grpHost" hidden>
+    <h3>Som da transmissão</h3>
+    <div id="slTela"></div>
+    <div id="semAudioTela" class="nota" hidden>Sem som da tela: ao escolher o que compartilhar, marque "Compartilhar áudio".</div>
+    <h3>Vozes de quem entrou</h3>
+    <div id="pessoas" class="nota">Ninguém entrou ainda.</div>
+  </div>
+
+  <div id="grpView" hidden>
+    <h3>Volume</h3>
+    <div id="slView"></div>
+  </div>
+</section>
+</main>
+
+<script>
+const Q=[{w:1280,h:720,fps:30,kbps:2000},{w:960,h:540,fps:24,kbps:1000},{w:1920,h:1080,fps:30,kbps:3500}];
+const $=id=>document.getElementById(id);
+let peer,mic,ctx,cad=null,gtela=null,mudo=false,tracksToStop=[];
+
+/* ---------- configurações de áudio ---------- */
+const DEF={vol:120,bass:-3,pres:4,air:3,comp:true,gate:false,thr:-55,tela:100};
+const PRESETS={
+  clara:{vol:120,bass:-3,pres:4,air:3,comp:true},
+  abafado:{vol:140,bass:-5,pres:7,air:6,comp:true},
+  estridente:{vol:110,bass:2,pres:-2,air:-6,comp:true},
+  neutro:{vol:100,bass:0,pres:0,air:0,comp:false}
+};
+let S=Object.assign({},DEF);
+try{Object.assign(S,JSON.parse(localStorage.getItem('sdt-audio')||'{}'))}catch(e){}
+const binds={};
+function salvar(){try{localStorage.setItem('sdt-audio',JSON.stringify(S))}catch(e){}}
+
+function slider(parent,label,min,max,step,unit,val,fn,key){
+  const w=document.createElement('div');
+  const l=document.createElement('label');const o=document.createElement('output');
+  l.append(label+': ',o);
+  const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=step;i.value=val;
+  const show=()=>o.textContent=i.value+unit;show();
+  i.oninput=()=>{show();fn(+i.value)};
+  w.append(l,i);parent.appendChild(w);
+  if(key)binds[key]=()=>{i.value=S[key];show()};
+  return i;
+}
+function aplicar(){
+  if(cad){
+    cad.bass.gain.value=S.bass;cad.pres.gain.value=S.pres;cad.air.gain.value=S.air;
+    cad.comp.ratio.value=S.comp?3.5:1;cad.comp.threshold.value=S.comp?-28:0;
+    cad.vol.gain.value=mudo?0:S.vol/100;
+  }
+  if(gtela)gtela.gain.value=S.tela/100;
+  $('comp').checked=S.comp;$('gate').checked=S.gate;
+  $('slGate').hidden=!S.gate;$('marca').hidden=!S.gate;
+  Object.values(binds).forEach(f=>f());
+  salvar();
+}
+function montarPainel(host){
+  $('audio').style.display='block';
+  const set=k=>v=>{S[k]=v;aplicar()};
+  slider($('slMic'),'Volume do meu microfone',0,200,5,'%',S.vol,set('vol'),'vol');
+  slider($('slMic'),'Graves (menos = voz menos grossa)',-12,12,1,' dB',S.bass,set('bass'),'bass');
+  slider($('slMic'),'Clareza da voz',-12,12,1,' dB',S.pres,set('pres'),'pres');
+  slider($('slMic'),'Brilho (agudos)',-12,12,1,' dB',S.air,set('air'),'air');
+  slider($('slGate'),'Sensibilidade do corte (linha vermelha na barra)',-80,-20,1,' dB',S.thr,set('thr'),'thr');
+  $('comp').onchange=e=>{S.comp=e.target.checked;aplicar()};
+  $('gate').onchange=e=>{S.gate=e.target.checked;aplicar()};
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{Object.assign(S,PRESETS[b.dataset.p]);aplicar()});
+  if(host){
+    $('grpHost').hidden=false;
+    slider($('slTela'),'Volume do som da tela/jogo',0,200,5,'%',S.tela,set('tela'),'tela');
+  }else{
+    $('grpView').hidden=false;
+    slider($('slView'),'Volume da transmissão',0,100,5,'%',100,v=>{$('video').volume=v/100});
+  }
+  if(!cad){$('grpMic').hidden=true;$('semMic').hidden=false}
+  aplicar();
+}
+
+/* ---------- cadeia de efeitos do microfone ---------- */
+function criarCadeia(c,stream){
+  const src=c.createMediaStreamSource(stream);
+  const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;
+  const bass=c.createBiquadFilter();bass.type='lowshelf';bass.frequency.value=150;
+  const pres=c.createBiquadFilter();pres.type='peaking';pres.frequency.value=3000;pres.Q.value=0.9;
+  const air=c.createBiquadFilter();air.type='highshelf';air.frequency.value=7500;
+  const comp=c.createDynamicsCompressor();comp.knee.value=20;comp.attack.value=0.005;comp.release.value=0.2;
+  const gate=c.createGain();const vol=c.createGain();
+  const an=c.createAnalyser();an.fftSize=1024;
+  src.connect(hp);hp.connect(an);hp.connect(bass);bass.connect(pres);pres.connect(air);air.connect(comp);comp.connect(gate);gate.connect(vol);
+  return {ctx:c,bass,pres,air,comp,gate,vol,an,out:vol};
+}
+const buf=new Float32Array(1024);let aberto=Date.now();
+setInterval(()=>{
+  if(!cad)return;
+  cad.an.getFloatTimeDomainData(buf);
+  let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
+  const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-8);
+  $('medidor').style.width=Math.max(0,Math.min(100,(db+80)/80*100))+'%';
+  $('marca').style.left=((S.thr+80)/80*100)+'%';
+  const agora=Date.now();
+  if(!S.gate||db>S.thr)aberto=agora;
+  cad.gate.gain.setTargetAtTime(agora-aberto<350?1:0,cad.ctx.currentTime,0.03);
+},50);
+
+/* ---------- utilidades ---------- */
+function status(t,err){const s=$('status');s.textContent=t;s.className=err?'erro':''}
+function mostrarSala(host){$('inicio').style.display='none';$('sala').style.display='block';$('infoHost').hidden=!host}
+
+function limitarBitrate(call,kbps){
+  setTimeout(()=>{
+    try{call.peerConnection.getSenders().forEach(s=>{
+      if(s.track&&s.track.kind==='video'){
+        const p=s.getParameters();
+        if(!p.encodings||!p.encodings.length)p.encodings=[{}];
+        p.encodings[0].maxBitrate=kbps*1000;
+        s.setParameters(p).catch(()=>{});
+      }
+    })}catch(e){}
+  },800);
+}
+async function pegarMic(){
+  try{
+    const m=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false}});
+    tracksToStop.push(...m.getTracks());return m;
+  }catch(e){return null}
+}
+$('btnMic').onclick=()=>{
+  if(!cad){status('Microfone não disponível.',true);return}
+  mudo=!mudo;aplicar();
+  $('btnMic').textContent=mudo?'Ativar microfone':'Silenciar microfone';
+};
+$('btnSair').onclick=()=>{tracksToStop.forEach(t=>t.stop());if(peer)peer.destroy();location.reload()};
+
+/* ---------- ANFITRIÃO ---------- */
+$('btnHost').onclick=async()=>{
+  ctx=new AudioContext();
+  const q=Q[+$('qual').value];
+  let tela;
+  try{
+    tela=await navigator.mediaDevices.getDisplayMedia({
+      video:{width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:q.fps,max:q.fps}},audio:true});
+  }catch(e){status('Compartilhamento cancelado.',true);mostrarSala(true);return}
+  tracksToStop.push(...tela.getTracks());
+  mic=await pegarMic();
+
+  const dest=ctx.createMediaStreamDestination();
+  const temAudioTela=tela.getAudioTracks().length>0;
+  if(temAudioTela){
+    gtela=ctx.createGain();
+    ctx.createMediaStreamSource(new MediaStream([tela.getAudioTracks()[0]])).connect(gtela);
+    gtela.connect(dest);
+  }
+  if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(dest)}
+  const vt=tela.getVideoTracks()[0];vt.contentHint='motion';
+  const saida=new MediaStream([vt,...dest.stream.getAudioTracks()]);
+
+  $('video').srcObject=tela;$('video').muted=true;$('video').controls=false;
+  vt.onended=()=>location.reload();
+
+  const codigo=Math.random().toString(36).slice(2,8).toUpperCase();
+  $('codeBig').textContent=codigo;
+  mostrarSala(true);
+  montarPainel(true);
+  $('semAudioTela').hidden=temAudioTela;
+  status(mic?'Aguardando pessoas entrarem...':'Sem microfone: você só transmite, não fala. Aguardando...');
+
+  let n=0;
+  peer=new Peer('tela-'+codigo);
+  peer.on('error',e=>status('Erro: '+e.type+(e.type==='unavailable-id'?' (recarregue e tente de novo)':''),true));
+  peer.on('call',call=>{
+    call.answer(saida);
+    limitarBitrate(call,q.kbps);
+    call.on('stream',s=>{
+      const a=document.createElement('audio');a.srcObject=s;a.autoplay=true;document.body.appendChild(a);
+      const box=$('pessoas');if(!n)box.textContent='';
+      n++;slider(box,'Pessoa '+n,0,100,5,'%',100,v=>{a.volume=v/100});
+      status('Alguém entrou na sala.');
+    });
+    call.on('close',()=>status('Alguém saiu da sala.'));
+  });
+};
+
+/* ---------- ESPECTADOR ---------- */
+$('btnJoin').onclick=async()=>{
+  ctx=new AudioContext();
+  const codigo=$('codigo').value.trim().toUpperCase();
+  if(codigo.length<4){alert('Digite o código da sala.');return}
+  mostrarSala(false);status('Conectando...');
+  mic=await pegarMic();
+
+  const dest=ctx.createMediaStreamDestination();
+  if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(dest)}
+  montarPainel(false);
+
+  const cv=document.createElement('canvas');cv.width=cv.height=2;
+  const vFalso=cv.captureStream(1).getVideoTracks()[0];vFalso.enabled=false;
+  const meu=new MediaStream([dest.stream.getAudioTracks()[0],vFalso]);
+
+  peer=new Peer();
+  peer.on('error',e=>status(e.type==='peer-unavailable'?'Sala não encontrada. Confira o código.':'Erro: '+e.type,true));
+  peer.on('open',()=>{
+    const call=peer.call('tela-'+codigo,meu);
+    call.on('stream',s=>{$('video').srcObject=s;$('video').play().catch(()=>{});
+      status(mic?'Conectado. Você pode falar.':'Conectado (sem microfone: só ouvindo).');});
+    call.on('close',()=>status('A transmissão terminou.',true));
+  });
+};
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
