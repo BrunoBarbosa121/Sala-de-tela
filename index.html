@@ -52,6 +52,24 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
 .chip.fala{border-color:var(--acc)}
 .chip.fala .dot{background:var(--acc)}
 
+/* salas abertas */
+.salas{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.salas-vazio{padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--mute);text-align:center;font-size:.92rem}
+.sala-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.sala-item:hover{border-color:#3d4a5c}
+.sala-item.eu{border-color:rgba(90,209,168,.5);background:rgba(90,209,168,.06)}
+.si-info{display:flex;flex-direction:column;min-width:0;flex:1}
+.si-info b{font-family:ui-monospace,Consolas,monospace;font-size:1.05rem;letter-spacing:.14em;color:var(--acc)}
+.si-info span{font-size:.85rem;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.si-meta{font-size:.78rem;color:var(--mute);text-align:right;white-space:nowrap}
+.sala-item button{margin:0}
+.salas-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.salas-top h2{margin:0}
+.salas-top .chk{margin:0}
+#codeTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#codeTop .code{font-family:ui-monospace,Consolas,monospace;font-size:1.3rem;letter-spacing:.22em;
+  font-weight:700;color:var(--acc);border:1px solid rgba(90,209,168,.4);border-radius:6px;padding:2px 10px;background:rgba(90,209,168,.07)}
+
 #extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:4px}
 #extras video{max-height:40vh}
 /* personagens */
@@ -171,20 +189,37 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
       </select>
       <div class="nota" style="margin-top:6px">1080p60, 1440p e 4K exigem PC forte e boa internet (4K: uns 20 Mbps de envio; quem assiste também precisa de internet e PC bons). Se travar, volte para uma opção menor.</div>
       <button id="btnHost">Criar sala e escolher tela</button>
+      <div class="nota" style="margin-top:8px">A sala aparece em <b>Salas abertas</b> para quem estiver no site — ninguém precisa decorar o código.</div>
     </section>
     <section class="card">
       <h2>Assistir uma transmissão</h2>
       <label for="codigo">Código da sala</label>
       <input id="codigo" maxlength="6" autocomplete="off" placeholder="ABC123">
       <button id="btnJoin">Entrar na sala</button>
+      <div class="nota" style="margin-top:8px">Ou escolha uma sala aberta na lista abaixo, sem digitar nada.</div>
     </section>
   </div>
+
+  <section class="card" style="margin-top:16px">
+    <div class="salas-top">
+      <h2>Salas abertas</h2>
+      <div class="row" style="gap:8px;align-items:center;margin:0">
+        <button class="sec mini" id="btnSalas" style="margin:0">Atualizar</button>
+        <label class="chk" style="margin:0"><input type="checkbox" id="chkLobby"> Mostrar minha sala na lista</label>
+      </div>
+    </div>
+    <div class="nota" style="margin-top:6px">Um clique entra na sala, sem código. A lista usa o próprio PeerJS (o canal das chamadas) e mostra só o código, o nome e o tamanho da tela — áudio, vídeo e tela nunca passam por aqui.</div>
+    <div id="salas" class="salas"></div>
+    <div class="nota" id="salasQuando" style="margin-top:8px">—</div>
+  </section>
 </div>
 
 <section id="sala" class="card">
-  <div id="infoHost" hidden>
-    <div>Código da sala (passe para quem vai assistir):</div>
-    <div id="codeBig"></div>
+  <div id="codeTop">
+    <span class="nota" id="codeLbl">Código da sala</span>
+    <span class="code" id="codeBig">……</span>
+    <button class="sec mini" id="btnCopiar" style="margin:0">Copiar</button>
+    <span class="nota" id="copiado" hidden>copiado!</span>
   </div>
   <video id="video" autoplay playsinline controls></video>
   <div class="row">
@@ -276,7 +311,7 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
 const Q=[{w:1280,h:720,fps:30,kbps:2000},{w:960,h:540,fps:24,kbps:1000},{w:1920,h:1080,fps:30,kbps:3500},
   {w:1920,h:1080,fps:60,kbps:6000},{w:2560,h:1440,fps:30,kbps:8000},{w:3840,h:2160,fps:30,kbps:15000}];
 const $=id=>document.getElementById(id);
-let peer,mic,ctx,cad=null,gtela=null,mudo=false,tracksToStop=[],souHost=false,naSala=false;
+let peer,mic,ctx,cad=null,gtela=null,mudo=false,tracksToStop=[],souHost=false,naSala=false,codigoSala='';
 
 /* ---------- configurações de áudio ---------- */
 const DEF={vol:120,bass:-3,pres:4,air:3,comp:true,gate:false,thr:-55,tela:100,fx:'nenhum'};
@@ -559,7 +594,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 /* ---------- utilidades ---------- */
 function status(t,err){const s=$('status');s.textContent=t;s.className=err?'erro':''}
 function mostrarSala(host){
-  $('inicio').style.display='none';$('sala').style.display='block';$('infoHost').hidden=!host;
+  $('inicio').style.display='none';$('sala').style.display='block';
   naSala=true;aplicarChamada();
 }
 function lerNome(padrao){
@@ -610,6 +645,15 @@ $('btnCheio').onclick=()=>{
 document.addEventListener('fullscreenchange',()=>{
   $('btnCheio').textContent=document.fullscreenElement?'Sair da tela cheia':'Tela cheia';
 });
+$('btnCopiar').onclick=async()=>{
+  const t=$('codeBig').textContent;
+  if(!t||t==='……')return;
+  try{await navigator.clipboard.writeText(t)}catch(e){
+    const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy')}catch(_){}ta.remove();
+  }
+  $('copiado').hidden=false;setTimeout(()=>$('copiado').hidden=true,1400);
+};
 $('btnSair').onclick=()=>{tracksToStop.forEach(t=>t.stop());if(peer)peer.destroy();location.reload()};
 
 /* ---------- telas de convidados ---------- */
@@ -664,7 +708,7 @@ $('btnHost').onclick=async()=>{
   vt.onended=()=>location.reload();
 
   const codigo=Math.random().toString(36).slice(2,8).toUpperCase();
-  $('codeBig').textContent=codigo;
+  codigoSala=codigo;$('codeBig').textContent=codigo;$('codeLbl').textContent='Código da sala (ou escolha a sala em Salas abertas)';
   mostrarSala(true);
   montarPainel(true);
   $('semAudioTela').hidden=temAudioTela;
@@ -672,6 +716,8 @@ $('btnHost').onclick=async()=>{
   const eu=garantir('eu',nome+' (você)',CFG.tipo);
   if(cad){eu.an=cad.an;eu.buf=new Float32Array(cad.an.fftSize)}
   status(mic?'Aguardando pessoas entrarem...':'Sem microfone: você só transmite, não fala. Aguardando...');
+  /* entra no mural de salas (se estiver ligado) para os outros acharem sem código */
+  conectarMestre();publicarSala();candidatoMestre();avisarOutrasAbas();renderSalas();
 
   const conns=[];
   let n=0;
@@ -733,7 +779,8 @@ $('btnHost').onclick=async()=>{
 $('btnJoin').onclick=async()=>{
   ctx=new AudioContext();
   const codigo=$('codigo').value.trim().toUpperCase();
-  if(codigo.length<4){alert('Digite o código da sala.');return}
+  if(codigo.length<4){alert('Digite o código da sala ou escolha uma em "Salas abertas".');return}
+  codigoSala=codigo;$('codeBig').textContent=codigo;$('codeLbl').textContent='Sala';
   const nome=lerNome('Convidado');
   mostrarSala(false);status('Conectando...');
   mic=await pegarMic();
@@ -817,6 +864,330 @@ $('btnJoin').onclick=async()=>{
     call.on('close',()=>status('A transmissão terminou.',true));
   });
 };
+
+/* ---------- SALAS ABERTAS (mural distribuído, sem servidor) ----------
+   O app é P2P: não existe banco de dados. O mural funciona assim:
+   1. cada sala anfitriã publica seus dados num peer fixo "fila-<CÓDIGO>";
+      quem quiser os dados entra, pergunta e sai (nada de áudio/vídeo por aqui);
+   2. um dos anfitriões, o mais antigo, fica de "mestre" e guarda a lista de
+      quem avisou nas últimas dezenas de segundos. Quem abre o site pergunta
+      a ele e recebe tudo de uma vez;
+   3. se o mestre fechar a aba, o id é liberado e outro anfitrião assume.
+   A lista guarda só código, nome, tamanho da tela e nº de pessoas.        */
+const LOBBY={ID_MESTRE:'lista-salas',TTL:45000,PUB:12000,PEDE:10000,MESTRE_ESPERA:25000};
+const lobby={
+  peer:null,dentro:false,usar:false,lista:[],visto:{},pedido:false,
+  mestre:null,souMestre:false,salaObs:null,conexoes:new Set(),ultimo:0,
+  timerPedido:null,timerPub:null,timerMestrePub:null,timerMestre:null,timerLib:null,backoff:0
+};
+function prefLobby(){try{return localStorage.getItem('sdt-lobby')!=='0'}catch(e){return true}}
+function salvarPref(){try{localStorage.setItem('sdt-lobby',lobby.usar?'1':'0')}catch(e){}}
+
+/* --- peer próprio, reaproveitado para todas as consultas --- */
+function peerLobby(){
+  if(lobby.peer&&!lobby.peer.destroyed)return lobby.peer;
+  if(!window.Peer){   /* a biblioteca de chamadas não carregou: tenta de novo depois */
+    clearTimeout(lobby.timerLib);
+    lobby.timerLib=setTimeout(()=>{if(window.Peer&&lobby.usar)ligarLobby()},2000);
+    return null;
+  }
+  const p=new Peer();
+  p.on('error',()=>{});
+  p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
+  lobby.peer=p;
+  p.on('open',()=>{conectarLista()});
+  return p;
+}
+function agendarLista(){
+  lobby.backoff=Math.min(15000,Math.max(1500,(lobby.backoff||1500)*1.4));
+  clearTimeout(lobby.timerPedido);
+  lobby.timerPedido=setTimeout(()=>{if(lobby.usar)conectarLista()},lobby.backoff);
+}
+function conectarLista(){
+  if(!lobby.usar)return;
+  const p=peerLobby();
+  if(!p||lobby.dentro||p.disconnected)return;
+  lobby.dentro=true;
+  let c;
+  try{c=p.connect(LOBBY.ID_MESTRE,{reliable:true})}catch(e){lobby.dentro=false;agendarLista();return}
+  c._lobby=true;lobby.conn=c;
+  let falhou=false,watch=0;
+  const soltar=()=>{
+    if(falhou)return;falhou=true;
+    lobby.dentro=false;if(lobby.conn===c)lobby.conn=null;
+    clearTimeout(watch);clearTimeout(lobby.timerPedido);
+    try{c.close()}catch(e){}
+    agendarLista();atualizarCarimbo();
+  };
+  /* se ninguém responder em 6s (mural vazio ou mestre sumindo), tenta de novo */
+  watch=setTimeout(()=>{if(!c.open)soltar()},6000);
+  c.on('open',()=>{clearTimeout(watch);lobby.backoff=1500;clearTimeout(lobby.timerPedido);pedirLista()});
+  c.on('data',d=>{if(d&&d.t==='salas')receberLista(d.a)});
+  c.on('close',soltar);
+  c.on('error',soltar);
+  c.on('iceStateChanged',st=>{if(st==='disconnected'||st==='failed')soltar()});
+}
+function pedirLista(){
+  if(lobby.conn&&lobby.conn.open){try{lobby.conn.send({t:'salas'})}catch(e){}}
+  atualizarCarimbo();
+}
+function receberLista(a){
+  lobby.ultimo=Date.now();
+  const agora=Date.now(),vistos={},out=[],jaTem={};
+  (Array.isArray(a)?a:[]).forEach(x=>{
+    if(!x||!x.c)return;
+    const c=String(x.c).toUpperCase().slice(0,6);
+    vistos[c]=1;lobby.visto[c]=agora;
+    if(c===codigoSala||jaTem[c])return;
+    jaTem[c]=1;
+    out.push({c,n:String(x.n||'Sala').slice(0,16),q:String(x.q||'').slice(0,12),t:String(x.t||'').slice(0,26),
+      k:+x.k||0,f:+x.f||0,at:+x.at||agora});
+  });
+  Object.keys(lobby.visto).forEach(c=>{if(agora-lobby.visto[c]>LOBBY.TTL)delete lobby.visto[c]});
+  const resto=lobby.lista.filter(x=>!vistos[x.c]&&lobby.visto[x.c]&&x.c!==codigoSala);
+  lobby.lista=out.concat(resto).sort((a,b)=>b.k-a.k||(a.c<b.c?-1:1));
+  renderSalas();
+}
+
+/* --- consulta direta numa sala (usada quando o mestre some/atrasa) --- */
+function lerSala(codigo,ms){
+  return new Promise(res=>{
+    const p=peerLobby();let f=0,fim=false;
+    const done=v=>{if(fim)return;fim=true;clearTimeout(f);res(v)};
+    if(!p||!p.open)return done(null);
+    let c;
+    try{c=p.connect('fila-'+String(codigo).toLowerCase(),{reliable:true})}catch(e){return done(null)}
+    c._lobby=true;lobby.conexoes.add(c);
+    f=setTimeout(()=>{try{c.close()}catch(e){};lobby.conexoes.delete(c);done(null)},ms||4000);
+    c.on('open',()=>{try{c.send({t:'sala'})}catch(e){}});
+    c.on('data',d=>{if(d&&d.t==='sala'){lobby.conexoes.delete(c);done(d)}});
+    c.on('close',()=>{lobby.conexoes.delete(c);done(null)});
+    c.on('error',()=>{lobby.conexoes.delete(c);done(null)});
+  });
+}
+
+/* --- descrição da minha sala --- */
+function dadosSala(){
+  if(!codigoSala)return null;
+  const q=Q[+($('qual').value)||0]||Q[0];
+  const eu=pessoas.eu&&pessoas.eu.nome?pessoas.eu.nome.replace(/\s*\(você\)\s*$/,'').trim():lerNome('Anfitrião');
+  return {c:codigoSala,n:eu,q:q.w+'×'+q.h,k:Math.max(0,Object.keys(pessoas).length),f:mudo?1:0,at:Date.now()};
+}
+
+/* --- anfitrião: fica atendendo quem pergunta pela minha sala --- */
+function publicarSala(){
+  if(!lobby.usar||!souHost||!codigoSala||lobby.salaObs)return;
+  const obs=new Peer('fila-'+codigoSala.toLowerCase());
+  lobby.salaObs=obs;
+  obs.on('error',()=>{lobby.salaObs=null});
+  obs.on('connection',c=>{
+    c._lobby=true;
+    const d=()=>{try{c.send({t:'sala',...dadosSala()})}catch(e){}};
+    c.on('open',d);
+    c.on('data',d);
+    c.on('error',()=>{});
+    c.on('close',()=>{clearInterval(c._i)});
+    clearInterval(c._i);
+    c._i=setInterval(()=>{if(!c.open)return clearInterval(c._i);d()},5000);
+  });
+  clearInterval(lobby.timerPub);
+  lobby.timerPub=setInterval(()=>{
+    const d=dadosSala();if(!d||!lobby.salaObs)return;
+    /* avisa o mestre da lista que existo (ele agrega quem avisou recentemente) */
+    const m=lobby.mestre;
+    if(m&&m.open&&typeof m.send==='function'){try{m.send({t:'pub',d})}catch(e){}}
+    else conectarMestre();
+  },LOBBY.PUB);
+  conectarMestre();
+}
+
+/* --- mestre: só um anfitrião vivo responde a lista (o id garante isso) --- */
+function conectarMestre(){
+  if(!lobby.usar||!souHost||!codigoSala)return;
+  if(lobby.souMestre&&lobby.mestre&&lobby.mestre.open)return;
+  const p=peerLobby();
+  if(!p||!p.open)return;
+  let c;
+  try{c=p.connect(LOBBY.ID_MESTRE,{reliable:true})}catch(e){return}
+  c._lobby=true;lobby.mestre=c;
+  c.on('open',()=>{
+    const d=dadosSala();if(d){try{c.send({t:'pub',d})}catch(e){}}
+    try{c.send({t:'salas'})}catch(e){}   /* o mestre devolve a lista completa */
+  });
+  c.on('close',()=>{if(lobby.mestre===c)lobby.mestre=null;candidatoMestre()});
+  c.on('error',()=>{if(lobby.mestre===c)lobby.mestre=null;candidatoMestre()});
+}
+function candidatoMestre(){
+  if(!lobby.usar||!souHost||!codigoSala||lobby.souMestre)return;
+  clearTimeout(lobby.timerMestre);
+  /* espera aleatória: se dois anfitriões tentarem juntos, um leva o id e o outro vê ocupado */
+  lobby.timerMestre=setTimeout(()=>{
+    if(!lobby.usar||!souHost||!codigoSala||lobby.souMestre)return;
+    const serv=new Peer(LOBBY.ID_MESTRE);
+    serv.on('open',()=>{
+      lobby.souMestre=true;lobby.mestre=serv;
+      const registro=new Map();
+      const limpar=()=>{
+        const agora=Date.now();
+        for(const [c,v] of registro)if(agora-v.at>LOBBY.TTL*2)registro.delete(c);
+      };
+      const meu=dadosSala();if(meu)registro.set(meu.c,meu);
+      /* o mestre também vê a lista na própria tela */
+      espelharRegistro(registro);
+      serv.on('connection',c=>{
+        c._lobby=true;
+        c.on('data',d=>{
+          if(!d)return;
+          if(d.t==='pub'&&d.d&&d.d.c){
+            const x=d.d;registro.set(String(x.c).toUpperCase(),{c:String(x.c).toUpperCase(),n:String(x.n||'Sala'),
+              q:String(x.q||''),k:+x.k||0,f:+x.f||0,at:Date.now()});
+            limpar();espelharRegistro(registro);
+          }
+          if(d.t==='salas'){
+            limpar();
+            const lista=[...registro.values()];
+            try{c.send({t:'salas',a:lista})}catch(e){}
+            espelharRegistro(registro);
+          }
+        });
+        c.on('error',()=>{});
+      });
+      serv.on('error',()=>{});
+      serv.on('disconnected',()=>{try{serv.reconnect()}catch(e){}});
+      atualizarCarimbo();
+      /* mantém minha publicação viva enquanto eu for o mestre */
+      clearInterval(lobby.timerMestrePub);
+      lobby.timerMestrePub=setInterval(()=>{
+        const d=dadosSala();
+        if(d){registro.set(d.c,{...d});limpar();espelharRegistro(registro)}
+        /* se o id caiu, volta a procurar outro mestre */
+        if(serv.disconnected||!serv.open){
+          lobby.souMestre=false;clearInterval(lobby.timerMestrePub);
+          try{serv.destroy()}catch(e){}
+          clearInterval(lobby.timerPub);lobby.timerPub=null;   /* volta a publicar a sala */
+          publicarSala();conectarMestre();
+        }
+      },LOBBY.PUB);
+    });
+    serv.on('error',e=>{
+      /* id ocupado: já existe um mestre; tenta de novo mais tarde se ele sumir */
+      if(e&&e.type==='unavailable-id'){clearTimeout(lobby.timerMestre);
+        lobby.timerMestre=setTimeout(candidatoMestre,LOBBY.MESTRE_ESPERA)}
+    });
+  },900+Math.random()*1500);
+}
+
+/* o mestre reflete o que está guardando na lista que aparece na tela */
+function espelharRegistro(registro){
+  const agora=Date.now(),out=[];
+  for(const [c,x] of registro){
+    if(c===codigoSala)continue;
+    lobby.visto[c]=agora;
+    out.push({c,n:x.n,q:x.q,k:x.k,f:x.f,at:agora});
+  }
+  Object.keys(lobby.visto).forEach(c=>{if(agora-lobby.visto[c]>LOBBY.TTL*2)delete lobby.visto[c]});
+  lobby.lista=out.sort((a,b)=>b.k-a.k||(a.c<b.c?-1:1));
+  renderSalas();
+}
+
+/* --- lista na tela --- */
+function renderSalas(){
+  const box=$('salas');if(!box)return;
+  const codigosHost=[...new Set([codigoSala,...lobby.lista.map(x=>x.c)].filter(Boolean))];
+  box.innerHTML='';
+  if(!lobby.lista.length){
+    const v=document.createElement('div');v.className='salas-vazio';
+    v.innerHTML=lobby.usar
+      ?(lobby.dentro?'Nenhuma sala aberta agora.<br>Abra uma sala: ela aparece aqui para quem entrar no site.':'Procurando salas abertas…')
+      :'A lista de salas está desativada neste aparelho.';
+    box.appendChild(v);
+  }else{
+    lobby.lista.forEach(x=>{
+      const it=document.createElement('div');it.className='sala-item';
+      const info=document.createElement('div');info.className='si-info';
+      const b=document.createElement('b');b.textContent=x.c;
+      const sp=document.createElement('span');
+      sp.textContent=x.n+(x.q?' · '+x.q:'');
+      info.append(b,sp);
+      const meta=document.createElement('div');meta.className='si-meta';
+      meta.textContent=(x.k?x.k+' na sala':'à espera')+(x.f?' · 🔇':'');
+      const bt=document.createElement('button');bt.className='mini';bt.textContent='Entrar';
+      bt.onclick=()=>entrarNaSala(x.c);
+      it.append(info,meta,bt);box.appendChild(it);
+    });
+  }
+  atualizarCarimbo();
+  void codigosHost;
+}
+function atualizarCarimbo(){
+  const el=$('salasQuando');if(!el)return;
+  if(!lobby.usar){el.textContent='Lista desativada neste aparelho.';return}
+  if(!window.Peer){el.textContent='Não deu para carregar o canal das chamadas (PeerJS). Confira a internet e recarregue a página.';return}
+  if(!lobby.peer||!lobby.peer.open){el.textContent='Conectando ao mural de salas…';return}
+  if(!lobby.dentro){el.textContent='Procurando o mural de salas…';return}
+  const s=Math.round((Date.now()-lobby.ultimo)/1000);
+  el.textContent=lobby.ultimo
+    ?'Lista atualizada '+(s<2?'agora mesmo':s+'s atrás')+' · confere sozinha a cada 10s'
+    :'Conectado ao mural · esperando a primeira resposta…';
+}
+function entrarNaSala(codigo){
+  codigo=String(codigo||'').toUpperCase().slice(0,6);
+  if(!codigo||codigo===codigoSala)return;
+  $('codigo').value=codigo;
+  $('btnJoin').click();
+}
+
+/* --- liga/desliga e ciclos --- */
+function ligarLobby(){
+  lobby.usar=true;salvarPref();
+  peerLobby();
+  conectarLista();
+  if(naSala)publicarSala();
+  candidatoMestre();
+  pedirLista();
+  renderSalas();
+}
+function pararLobby(){
+  lobby.usar=false;salvarPref();
+  clearInterval(lobby.timerPub);clearInterval(lobby.timerMestrePub);
+  clearTimeout(lobby.timerMestre);clearTimeout(lobby.timerPedido);
+  lobby.conexoes.forEach(c=>{try{c.close()}catch(e){}});lobby.conexoes.clear();
+  ['salaObs','mestre'].forEach(k=>{const p=lobby[k];if(p){try{p.destroy()}catch(e){}lobby[k]=null}});
+  if(lobby.conn){try{lobby.conn.close()}catch(e){}lobby.conn=null}
+  lobby.dentro=false;lobby.souMestre=false;lobby.mestre=null;lobby.salaObs=null;
+  if(lobby.peer){try{lobby.peer.destroy()}catch(e){}lobby.peer=null}
+  lobby.lista=[];lobby.visto={};lobby.ultimo=0;
+  renderSalas();
+}
+function avisarOutrasAbas(){
+  try{const bc=new BroadcastChannel('sdt-lobby');bc.postMessage({t:'ping'});bc.close()}catch(e){}
+}
+$('btnSalas').onclick=()=>{
+  if(!lobby.usar){lobby.usar=true;$('chkLobby').checked=true;salvarPref()}
+  peerLobby();
+  if(!lobby.dentro)conectarLista();
+  pedirLista();
+  /* reforço: pergunta direto para as salas que já conheço */
+  lobby.lista.slice(0,6).forEach(async x=>{
+    const d=await lerSala(x.c,3500);
+    if(d)receberLista([...lobby.lista.filter(y=>y.c!==x.c),d]);
+  });
+};
+$('chkLobby').onchange=e=>{e.target.checked?ligarLobby():pararLobby();avisarOutrasAbas()};
+if('BroadcastChannel' in window)try{
+  new BroadcastChannel('sdt-lobby').onmessage=e=>{
+    if(e.data&&e.data.t==='ping'&&lobby.usar){pedirLista();if(naSala)publicarSala()}
+  };
+}catch(e){}
+setInterval(()=>{
+  if(!lobby.usar)return;
+  if(naSala)publicarSala();
+  if(!lobby.dentro)conectarLista();else pedirLista();
+  atualizarCarimbo();
+},LOBBY.PEDE);
+lobby.usar=prefLobby();
+$('chkLobby').checked=lobby.usar;
+if(lobby.usar)ligarLobby();else renderSalas();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
