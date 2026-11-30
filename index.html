@@ -1133,11 +1133,12 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
     <div class="cartao">
       <div class="cartao-topo"><b>Quem está online</b><span class="sep" id="onlineQuando">—</span></div>
       <div id="onlineAdmin" class="nota">Só o dono vê os endereços.</div>
-      <div class="dica-curta">Endereço público (IP), sala, aparelho e desde quando. Fica só no seu navegador — nada disso aparece para os outros.</div>
+      <div class="dica-curta">Cada aparelho informa o próprio IP ao entrar na sala; só esta aba vê. Sala, aparelho e desde quando também aparecem.</div>
       <div class="row" style="margin-top:8px">
-        <button class="sec mini" id="btnOnlineAtualizar" style="margin:0">🔄 Atualizar</button>
+        <button class="sec mini" id="btnOnlineAtualizar" style="margin:0">🔄 Atualizar IPs</button>
         <button class="sec mini" id="btnOnlineCopiar" style="margin:0">📋 Copiar lista</button>
       </div>
+      <label class="chk" style="margin-top:6px;font-size:.74rem"><input type="checkbox" id="chkMeuIP" checked> mostrar meu IP na lista (cada aparelho envia o dele ao entrar)</label>
     </div>
   </div>
 
@@ -2999,11 +3000,12 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-22';
+const VERSAO='2026.11.30-23';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
+  ['2026.11.30-23','🌐 agora dá para ver o IP de QUEM ESTÁ NA SALA (antes só aparecia "só com o dono dele"): cada aparelho busca o próprio IP ao entrar e manda para quem abriu a sala · 🔄 botão "Atualizar IPs" pergunta de novo para todo mundo · 🔒 dá para desmarcar "mostrar meu IP" (aí o seu não é enviado) · 🧪 sala de teste segue no lugar e o auto testador continua fora · versão 2026.11.30-23'],
   ['2026.11.30-22','🧪 a SALA DE TESTE voltou (com os 3 personagens de mentira, que falam sozinhos) na tela inicial e num atalho no painel do dono — ela é para brincar sozinho, não roda teste nenhum · 🚫 o auto testador do site continua fora (nada roda sozinho ao entrar) · 🤫 a música de entrada toca UMA vez por visita e só depois do primeiro toque · 🔄 a página sempre vem da rede (o cache não devolve mais versão velha) · versão 2026.11.30-22'],
   ['2026.11.30-20','🧹 saiu o analisador automático (e a aba Auto de vez) — nada de teste rodando sozinho · 🎵 a música de entrada toca UMA vez por visita (entrar, voltar à aba ou abrir outra conexão não recomeça) e quem pede o tema é quem ouve, sem eco duplicado · 👑 no modo admin o Zé da Sala sai da tela e para de falar · 🚪 admin de verdade: escolha o alvo 🎯, relâmpago/dia na pessoa, golpe em todos, coroar, expulsar, liberar ou silenciar a sala · versão 2026.11.30-20'],
   ['2026.11.30-19','📐 a chamada ficou compacta (372 px): cabeçalho em ícones, brincadeiras numa linha só e o resto no ⋯ · 🧹 painel do dono sem fila de testes (só online, analisar, mural e encerrar) · 🤖 o teste do site agora roda SOZINHO de tempos em tempos, conserta o que acha e mostra o resultado na aba Auto · 🐵 o personagem troca no botão do cabeçalho · versão 2026.11.30-19'],
@@ -3822,6 +3824,19 @@ function aparelhoCurto(){
   return so+' · '+nav;
 }
 ONL.aparelho=aparelhoCurto();
+/* o IP só é compartilhado com quem abriu a sala; se quiser, dá para desligar */
+function podeCompartilharIP(){
+  try{return localStorage.getItem('sdt-ipoff')!=='1'}catch(e){return true}
+}
+/* o site busca o próprio IP uma vez, em silêncio, e manda para o anfitrião
+   quando entra na sala. Não faz diferença para quem não é o dono: só ele vê. */
+function peloNaSalaEnviarIP(){
+  podeCompartilharIP().then(ok=>{
+    if(!ok)return;
+    const ip=ONL.ip||ONL.ip6||'';
+    if(ip)enviarPerfil();
+  });
+}
 /* pega o IP de dois serviços diferentes (o primeiro que responder) */
 async function pegarIP(forcar){
   const agora=Date.now();
@@ -3850,6 +3865,8 @@ async function pegarIP(forcar){
   ONL.ipTentou=agora;
   return ONL.ip||'';
 }
+/* busca o próprio endereço assim que o site abre (silencioso; só o dono vê) */
+try{setTimeout(()=>{pegarIP().then(()=>{try{montarOnline()}catch(e){};try{peloNaSalaEnviarIP()}catch(e){}})},2600)}catch(e){}
 /* monta a lista para o dono */
 function dadosOnline(){
   const agora=Date.now();
@@ -3865,12 +3882,23 @@ function dadosOnline(){
   const naSalaAgora=Object.keys(pessoas).filter(id=>id!=='eu'&&pessoas[id]).map(id=>{
     const p=pessoas[id];
     return {quem:'Na sala',nome:(p.nome||'Convidado').replace(/\s*\(você\)\s*$/,''),
-      aparelho:'—',ip:'só com o dono dele',sala:codigoSala||'—',
-      desde:p.desde?new Date(p.desde).toLocaleTimeString('pt-BR'):'—',tempo:''};
+      aparelho:p.ap||'—',ip:p.ip||'',ipFalta:!p.ip,sala:codigoSala||'—',
+      desde:p.desde?new Date(p.desde).toLocaleTimeString('pt-BR'):'—',
+      tempo:(p.desde&&p.desde<Date.now())?hhmm(agora-p.desde):''};
   });
   const salas=lobby.lista.map(x=>({quem:'Sala aberta',nome:x.n||'Sala',sala:x.c,
     aparelho:(x.k||0)+' pessoa'+(x.k>1?'s':''),ip:'',desde:x.at?hhmm(agora-x.at)+' atrás':'—',tempo:x.off?'sem resposta':''}));
   return {eu,naSala:naSalaAgora,salas};
+}
+/* o dono pede, cada aparelho responde com o próprio IP (só ele vê o resultado) */
+function pedirIPDeTodos(){
+  if(!ADMIN.on||!naSala)return;
+  try{
+    const msg={t:'pedeIP',de:'admin'};
+    if(souHost&&typeof avisar==='function')avisar(msg);
+    else if(connAviso&&connAviso.open)connAviso.send(msg);
+  }catch(e){}
+  try{montarOnline()}catch(e){}
 }
 function montarOnline(){
   const box=document.getElementById('onlineAdmin');if(!box)return;
@@ -3878,7 +3906,8 @@ function montarOnline(){
   const linha=(o,chave)=>{
     const w=document.createElement('div');w.className='on-item';
     w.innerHTML='<b>'+esc(o.quem)+'</b> <span>'+esc(String(o.nome||'').slice(0,18))+'</span>'+
-      (o.ip?' <span class="ip">'+esc(o.ip)+'</span>':'')+
+      (o.ip?' <span class="ip">'+esc(o.ip)+'</span>'
+          :(o.ipFalta?' <span style="color:#ffb35c;font-size:.7rem">IP ainda não chegou</span>':''))+
       (o.aparelho?' <span style="color:#8aa0b5;font-size:.7rem">'+esc(o.aparelho)+'</span>':'')+
       '<span class="quando">'+esc(o.sala||'')+(o.desde?' · '+esc(o.desde):'')+(o.tempo?' · '+esc(o.tempo):'')+'</span>';
     box.appendChild(w);
@@ -3887,7 +3916,10 @@ function montarOnline(){
   box.innerHTML='';
   const tit=document.createElement('div');tit.className='nota';
   tit.style.cssText='font-size:.72rem;margin-bottom:4px';
-  tit.textContent=ONL.ip?('seu IP público · fonte '+ONL.ipFonte):(ONL.ipTentou?'não deu para ver o IP agora (a rede bloqueou)':'buscando o IP…');
+  const ipEu=ONL.ip||ONL.ip6||'';
+  tit.innerHTML=ipEu
+    ?('🌐 seu IP público: <b style="color:#8fffcf;font-size:.95rem">'+esc(ipEu)+'</b> · fonte '+esc(ONL.ipFonte))
+    :(ONL.ipTentou?'🌐 não deu para ver o IP agora (a rede bloqueou a consulta) — tentando de novo…':'🌐 buscando o seu IP…');
   box.appendChild(tit);
   linha(d.eu);
   d.naSala.forEach(o=>linha(o));
@@ -3900,8 +3932,36 @@ function montarOnline(){
   const q=document.getElementById('onlineQuando');
   if(q)q.textContent=new Date().toLocaleTimeString('pt-BR');
 }
-let timerOnline=null;
+let timerOnline=null,onlineLigado=false;
+function ligarBotoesOnline(){
+  if(onlineLigado)return;onlineLigado=true;
+  const bal=document.getElementById('btnOnlineAtualizar');
+  if(bal)bal.onclick=ev=>{
+    ev.preventDefault();
+    try{pegarIP(true).catch(()=>{})}catch(e){}
+    try{pedirIPDeTodos()}catch(e){}
+    montarOnline();
+    try{status('Atualizando os IPs da sala…')}catch(e){}
+  };
+  const cm=document.getElementById('chkMeuIP');
+  if(cm){
+    cm.checked=podeCompartilharIP();
+    cm.onchange=()=>{
+      try{localStorage.setItem('sdt-ipoff',cm.checked?'0':'1')}catch(e){}
+      if(cm.checked)try{peloNaSalaEnviarIP()}catch(e){}
+      try{status(cm.checked?'Seu IP aparece para o dono.':'Seu IP não é enviado.')}catch(e){}
+    };
+  }
+  const bc=document.getElementById('btnOnlineCopiar');
+  if(bc)bc.onclick=ev=>{
+    ev.preventDefault();
+    const d=dadosOnline();
+    const txt=[d.eu,...d.naSala,...d.salas].map(o=>[o.quem,o.nome,o.ip,o.aparelho,o.sala,o.desde,o.tempo].filter(Boolean).join(' | ')).join('\n');
+    try{navigator.clipboard.writeText(txt);status('📋 lista copiada.')}catch(e){status('Não deu para copiar.',true)}
+  };
+}
 function ligarOnline(){
+  ligarBotoesOnline();
   clearInterval(timerOnline);
   timerOnline=setInterval(()=>{
     const aberto=document.querySelector('.aba-corpo[data-painel="online"]');
@@ -5619,6 +5679,11 @@ $('btnHost').onclick=async()=>{
       if(d.t==='perfil'){
         const p=garantir(conn.peer,String(d.n||'Convidado').slice(0,16),d.c);
         p.chave=String(d.k||'');p.remoto=false;
+        /* o aparelho de cada um informa o próprio IP ao entrar (é o único jeito
+           de o dono ver o IP de quem está na sala) */
+        if(d.ip)p.ip=String(d.ip).slice(0,45);
+        if(d.ap)p.ap=String(d.ap).slice(0,40);
+        p.desde=p.desde||Date.now();
         /* se eu tinha silenciado esse aparelho, aplico de novo ao áudio que já está tocando */
         if(MUDO[p.chave])aplicarMudoRemoto(conn.peer,true);
         aplicarVolumeDoPeer(conn.peer);
@@ -5655,6 +5720,13 @@ $('btnHost').onclick=async()=>{
         else if(ADMIN_EFEITOS[d.p])efeitoAdmin(d.p,true,d.de);
         else brincarLocal(d.p,alvo,{de:d.de,x:d.x,y:d.y});
         conns.forEach(c=>{if(c!==conn&&c.open)try{c.send(d)}catch(e){}});
+        return;
+      }
+      if(d.t==='ipAgora'){
+        /* o convidado manda o IP dele quando o dono pede */
+        const pp=pessoas[conn.peer];
+        if(pp){if(d.ip)pp.ip=String(d.ip).slice(0,45);if(d.ap)pp.ap=String(d.ap).slice(0,40);
+          try{montarOnline()}catch(e){}}
         return;
       }
       if(d.t==='som'){
@@ -5870,7 +5942,8 @@ $('btnJoin').onclick=async()=>{
   peer.on('open',()=>{
     const conn=peer.connect('tela-'+codigo,{reliable:true});
     connAviso=conn;
-    const perfil=()=>{if(conn.open)conn.send({t:'perfil',n:nome,c:CFG.tipo,k:chaveAparelho()})};
+    const perfil=()=>{if(conn.open)conn.send({t:'perfil',n:nome,c:CFG.tipo,k:chaveAparelho(),
+      ip:(podeCompartilharIP()&&(ONL.ip||ONL.ip6))||'',ap:ONL.aparelho})};
     conn.on('open',()=>{perfil();tocarEntradaHonra()});
     aoMudarPers=perfil;
     conn.on('data',d=>{
@@ -5923,6 +5996,16 @@ $('btnJoin').onclick=async()=>{
       }
       if(d.t==='morreu'){
         salaMorreu(d.cod||codigoSala);
+        return;
+      }
+      if(d.t==='pedeIP'&&podeCompartilharIP()){
+        pegarIP().then(()=>{
+          const ip=ONL.ip||ONL.ip6||'';
+          if(connAviso&&connAviso.open&&ip)
+            connAviso.send({t:'ipAgora',ip,ap:ONL.aparelho,k:chaveAparelho()});
+          else if(connAviso&&connAviso.open)
+            connAviso.send({t:'ipAgora',ip:'',ap:ONL.aparelho,k:chaveAparelho()});
+        }).catch(()=>{});
         return;
       }
       if(d.t==='som'){
@@ -6807,6 +6890,8 @@ try{
   atualizarSomUI();
 }catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* a aba "quem está online" já nasce ligada (os botões e a atualização de 3 s) */
+try{ligarOnline()}catch(e){}
 </script>
 </body>
 </html>
