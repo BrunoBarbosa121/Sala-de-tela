@@ -165,19 +165,7 @@ details.avancado h3{margin-top:12px}
 .ph-pessoa .vol{flex:1 1 100%;min-width:120px;margin:2px 0 0;height:10px}
 .ph-pessoa .vol .pct{font-size:.62rem}
 /* painel do admin DENTRO da sala */
-#adminSala{position:fixed;right:16px;bottom:16px;z-index:76;display:none;max-width:calc(100vw - 32px);
-  border-radius:12px;background:linear-gradient(165deg,rgba(30,22,4,.96),rgba(9,12,14,.97));
-  border:1px solid rgba(255,209,102,.5);box-shadow:0 18px 44px rgba(0,0,0,.6);overflow:hidden}
-#adminSala.on{display:block}
-#adminSala .as-top{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;
-  background:linear-gradient(90deg,rgba(255,209,102,.22),transparent);font-weight:800;font-size:.84rem;color:#ffd166}
-#adminSala .as-top .as-x{margin-left:auto;background:none;border:0;color:#ffd166;font-size:1rem;cursor:pointer;padding:0 4px}
-#adminSala .as-corpo{display:none;flex-wrap:wrap;gap:6px;padding:10px 12px 12px;max-width:min(520px,90vw)}
-#adminSala.aberto .as-corpo{display:flex}
-#adminSala .as-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border-radius:999px;
-  font-size:.8rem;font-weight:700;border:1px solid rgba(255,209,102,.45);background:#171207;color:#ffe6b0;cursor:pointer}
-#adminSala .as-btn:hover{background:#241b08}
-#adminSala .as-btn:active{transform:scale(.95)}
+
 .qual-item{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
 .qual-item .nome{flex:1;min-width:110px;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qual-item .estado{font-size:.74rem;color:var(--mute)}
@@ -196,13 +184,54 @@ details.avancado h3{margin-top:12px}
 .lol-acoes{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;align-items:center}
 .lol-acoes .mini{margin:0}
 .lol-dica{font-size:.74rem;color:var(--mute);padding:0 12px 10px}
+.mini-lol .lol-acoes label{color:#cfe9dc;display:flex;align-items:center;gap:6px}
+.mini-lol .lol-acoes select{background:#12181b;color:#cfe9dc}
 .som-dois{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .som-linha{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .som-linha .nome{flex:1;min-width:90px;font-size:.84rem}
 .som-linha .estado{font-size:.74rem;font-weight:700}
 .som-linha .estado.ok{color:#5ad1a8}
 .som-linha .estado.ruim{color:#ffb35c}
-#adminSala .as-nota{flex-basis:100%;font-size:.72rem;color:#c9b48a}
+/* HUD do admin: só o símbolo, arrastável, lembra a posição */
+#hudAdmin{position:fixed;left:14px;top:14px;z-index:95;display:none;flex-direction:column;align-items:flex-start;gap:4px;
+  padding:6px 8px;border-radius:14px;background:linear-gradient(180deg,rgba(38,28,6,.95),rgba(12,10,6,.96));
+  border:1px solid rgba(255,209,102,.55);box-shadow:0 10px 26px rgba(0,0,0,.5);
+  -webkit-user-select:none;user-select:none;touch-action:none;max-width:calc(100vw - 28px);flex-wrap:wrap}
+#hudAdmin:has(.hud-poderes:not([hidden])){border-radius:12px}
+#hudAdmin.on{display:flex}
+#hudAdmin.recolhido .hud-corpo{display:none}
+.linha-hud{display:flex;align-items:center;gap:5px}
+.hud-menu{display:flex;flex-wrap:wrap;gap:6px;padding:8px 4px 2px;flex-basis:100%;
+  border-top:1px solid rgba(255,209,102,.25);margin-top:4px}
+.hud-menu[hidden]{display:none}
+.hud-poderes{display:flex;flex-direction:column;gap:4px;padding:5px 6px;border-radius:10px;
+  background:rgba(16,12,5,.96);border:1px solid rgba(255,209,102,.4);max-width:min(560px,calc(100vw - 20px))}
+.hud-poderes .ap-linha{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
+.hud-poderes #adminZona{margin-top:2px;gap:5px}
+.hud-poderes #adminZona .chip-op{font-size:.72rem;padding:4px 8px;background:#171207;color:#ffe6b0;
+  border:1px solid rgba(255,209,102,.4);border-radius:999px;font-weight:700}
+#adminZona .nota{display:none}
+.hud-poderes[hidden]{display:none}
+.hud-poderes .as-puxa{color:#ffd166;align-self:center;padding:0 2px;font-size:.85rem}
+#adminPoderes .chip-mini{position:relative}
+#adminPoderes .chip-mini::after{content:attr(title);position:absolute;left:50%;top:100%;transform:translateX(-50%);
+  white-space:nowrap;font-size:.66rem;font-weight:700;color:#ffe6b0;background:rgba(8,8,4,.95);
+  border:1px solid rgba(255,209,102,.35);border-radius:6px;padding:1px 5px;opacity:0;pointer-events:none;transition:opacity .12s;z-index:2}
+#adminPoderes .chip-mini:hover::after,#adminPoderes .chip-mini:focus-visible::after{opacity:1}
+.hud-arraste{font-size:1.05rem;line-height:1;cursor:grab;padding:2px 4px;color:#ffd166}
+#hudAdmin.arrastando .hud-arraste{cursor:grabbing}
+.hud-corpo{display:flex;align-items:center;gap:4px}
+.hud-btn{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;
+  border:1px solid rgba(255,209,102,.45);background:#1b1408;color:#ffe6b0;font-size:.95rem;cursor:pointer;padding:0;margin:0}
+.hud-btn:hover{background:#2a2010}
+.hud-btn:active{transform:scale(.92)}
+.hud-seta{background:none;border:0;color:#ffd166;cursor:pointer;font-size:.85rem;padding:0 2px;margin:0}
+/* painel de poderes preso ao HUD */
+.chip-mini{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:8px;border:1px solid rgba(255,209,102,.35);background:#1a1408;color:#ffe6b0;
+  font-size:.95rem;cursor:pointer;padding:0;margin:0;line-height:1}
+.chip-mini:hover{background:#2a2010;border-color:#ffd166}
+.chip-mini:active{transform:scale(.9)}
 /* admin: destaque em quem está na sala */
 body.adminNaSala #chamada .ch-frame{border-color:rgba(255,209,102,.55);
   box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 0 1px rgba(255,209,102,.25),0 0 26px rgba(255,200,80,.18)}
@@ -351,8 +380,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
 .salas-vazio{padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--mute);text-align:center;font-size:.92rem}
 .sala-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .sala-item:hover{border-color:#3d4a5c}
-.sala-item.fantasma{border-style:dashed;opacity:.82}
-.sala-item.fantasma .si-meta{color:#ffb35c}
+
 .sala-item.eu{border-color:rgba(90,209,168,.5);background:rgba(90,209,168,.06)}
 .si-info{display:flex;flex-direction:column;min-width:0;flex:1}
 .si-info b{font-family:ui-monospace,Consolas,monospace;font-size:1.05rem;letter-spacing:.14em;color:var(--acc)}
@@ -477,33 +505,8 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
     <span id="versaoBox" class="versao" hidden>
       <span id="versaoTxt"></span>
       <button id="btnAtualizar" class="sec mini" style="margin:0">Atualizar agora</button>
-      <button id="btnVerNovidades" class="sec mini" style="margin:0" hidden>Ver o que mudou</button>
     </span>
-    <button id="btnNovidades" class="sec mini" style="margin:0" hidden>🔄 Novidades</button>
   </span>
-</div>
-
-<div id="loginAdmin" class="card" hidden style="margin-bottom:16px">
-  <h3 style="margin-top:0">👑 Modo administrador</h3>
-  <div class="nota">Esta área não aparece em lugar nenhum do site: ela só abre com a sequência secreta ou com a chave. A chave é conferida por hash no próprio navegador — só o hash fica salvo, nunca a chave.</div>
-  <label for="chaveAdmin">Chave de administrador</label>
-  <input id="chaveAdmin" type="password" autocomplete="off" placeholder="••••••••">
-  <div class="row" style="margin-top:10px">
-    <button id="btnEntrarAdmin" style="margin:0">Entrar</button>
-    <button id="btnFecharLogin" class="sec" style="margin:0">Cancelar</button>
-  </div>
-  <div id="adminErro" class="nota" style="color:var(--bad)"></div>
-</div>
-
-<div id="novidades" class="card" hidden style="margin-bottom:16px">
-  <h3 style="margin-top:0">🔄 O que mudou</h3>
-  <div class="nota" id="novidadesMeta"></div>
-  <ul id="novidadesLista" class="nov-lista"></ul>
-  <div class="row" style="margin-top:10px">
-    <button id="btnAtualizar2" style="margin:0">Atualizar agora</button>
-    <button id="btnFecharNovidades" class="sec" style="margin:0">Fechar</button>
-  </div>
-  <div class="nota" style="margin-top:8px">Atualizar recarrega a página. Se você estiver numa sala, é preciso entrar de novo depois.</div>
 </div>
 
 <div id="inicio">
@@ -521,17 +524,12 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
     </div>
   </section>
 
-  <section class="card" id="cardAdmin" style="margin-bottom:16px" hidden>
-    <h2>👑 Área do administrador <span class="pill-admin">você</span></h2>
-    <div class="nota">Você está logado como dono do site. Aqui ficam os poderes extras.</div>
-    <div id="adminZona"></div>
-    <div class="row" style="margin-top:10px">
-      <button id="btnSairAdmin" class="sec mini" style="margin:0">Sair do modo admin</button>
-      <span class="nota" style="margin:0">a sequência secreta continua valendo</span>
-    </div>
-  </section>
-
   <div class="cols">
+    <section class="card">
+      <h2>⚔️ Duelo 1v1 (Gangplank x Darius)</h2>
+      <div class="nota" style="margin-top:0">Arena online para vocês dois: entre na sala, abra o duelo pelo botão <b>⚔️ Duelo 1v1</b> da barra <b>Brincar</b>, clique em <b>🎯 Desafiar alguém</b> e lute com A/D, J, K e L (ou as setas e botões na tela). Quem zerar a vida do outro vence.</div>
+      <button class="sec" id="btnMiniLolInicio" style="margin-top:8px">Abrir o Duelo 1v1</button>
+    </section>
     <section class="card">
       <h2>Transmitir minha tela</h2>
       <label for="qual">Qualidade</label>
@@ -636,32 +634,58 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
   <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="chkPers" checked> Mostrar personagens fixos na tela</label>
   <div class="nota">Os personagens ficam presos no canto da tela (como as chamadas do RE4). <b>Clique num personagem para cutucar</b> (aparece na tela de todo mundo e vale 1 ponto). No painel: <b>🔨 Bonk</b> liga o modo bonk, <b>⤡</b> troca de canto, <b>–</b> recolhe e o seletor 🐵/⚔️/🤖 troca seu personagem. Na sala também aparece a barra <b>Brincar</b> no rodapé, com chuva, pulo, zumbi, paixão, emoji e bolhas — tudo chega para os outros.</div>
 
-<div id="adminSala" aria-label="Poderes do administrador">
-  <div class="as-top" id="asTop">👑 Poderes do admin <span id="asSeta">▾</span><button class="as-x" id="asFechar" title="esconder">✕</button></div>
-  <div class="as-corpo" id="asCorpo">
-    <button class="as-btn" data-adm="golpetodos">🔨 Golpe em todos</button>
-    <button class="as-btn" data-adm="hemorragia">🩸 Hemorragia</button>
-    <button class="as-btn" data-adm="relampago">⚡ Relâmpago</button>
-    <button class="as-btn" data-adm="festinha">🎉 Confete</button>
-    <button class="as-btn" data-adm="chuva">🐵 Macacos</button>
-    <button class="as-btn" data-adm="embaralha">🌀 Embaralhar</button>
-    <button class="as-btn" data-adm="zoiudo">😵 Zoiudos</button>
-    <button class="as-btn" data-adm="derrubar">🎯 Raio no ponto</button>
-    <button class="as-btn" data-adm="rei">👑 Coroar alguém</button>
-    <div class="as-nota">Tudo aqui chega na tela de todos da sala. Fica no canto; clique no título para recolher.</div>
+<div id="hudAdmin" hidden aria-label="Modo administrador">
+  <div class="linha-hud">
+  <div class="hud-arraste" id="hudArraste" title="Arraste para mover">👑</div>
+  <div class="hud-corpo" id="hudCorpo">
+    <button class="hud-btn" id="hudPoderes" title="Abrir os poderes">⚡</button>
+    <button class="hud-btn" id="hudSom" title="Som e volumes">🔊</button>
+    <button class="hud-btn" id="hudMenu" title="Mais">⋯</button>
+    <button class="hud-seta" id="hudSeta" title="recolher">▾</button>
+  </div>
+  <div class="hud-menu" id="hudMenuBox" hidden>
+    <button class="mini sec" id="hudSairAdmin" style="margin:0">Sair do modo admin</button>
+    <button class="mini sec" id="hudCentrar" style="margin:0">Centrar o HUD</button>
+    <span class="nota" style="margin:0;flex-basis:100%">Sequência secreta: <b>xdxd</b></span>
+  </div>
+  </div>
+  <div id="adminPoderes" class="hud-poderes" hidden>
+    <div class="ap-linha">
+    <span class="as-puxa" title="Arraste o HUD pelo 👑">⠿</span>
+    <button class="chip-mini" data-adm="golpetodos" title="Golpe em todos">🔨</button>
+    <button class="chip-mini" data-adm="hemorragia" title="Hemorragia global">🩸</button>
+    <button class="chip-mini" data-adm="relampago" title="Relâmpago">⚡</button>
+    <button class="chip-mini" data-adm="festinha" title="Confete">🎉</button>
+    <button class="chip-mini" data-adm="chuva" title="Chuva de macacos">🐵</button>
+    <button class="chip-mini" data-adm="embaralha" title="Embaralhar a tela">🌀</button>
+    <button class="chip-mini" data-adm="zoiudo" title="Personagens zoiudos">😵</button>
+    <button class="chip-mini" data-adm="derrubar" title="Raio no ponto">🎯</button>
+    <button class="chip-mini" data-adm="rei" title="Coroar alguém">👑</button>
+    </div>
+    <div id="adminZona"></div>
   </div>
 </div>
-<div class="mini-lol" id="miniLol" aria-label="Mini LoL">
+<div class="mini-lol" id="miniLol" aria-label="Duelo 1v1">
   <div class="lol-box">
-    <div class="lol-top"><b>⚔️ Gangplank × Darius</b><span id="lolPlacar">—</span>
+    <div class="lol-top"><b>⚔️ Duelo 1v1</b><span id="lolPlacar">aguardando…</span>
       <button class="lol-x" id="lolFechar" title="fechar">✕</button></div>
-    <canvas id="lolCanvas" width="900" height="420"></canvas>
+    <canvas id="lolCanvas" width="900" height="460"></canvas>
     <div class="lol-acoes">
-      <button class="mini sec" id="lolGP">🔥 Gangplank (você)</button>
-      <button class="mini sec" id="lolDarius">🪓 Darius (bot)</button>
-      <button class="mini sec" id="lolReset">↻ Reiniciar</button>
-      <span class="lol-dica" id="lolDica">Gangplank: barris + tiro. Darius: gancho e machado. Quem zerar a vida do outro ganha.</span>
+      <label class="chk" style="margin:0;font-size:.78rem">Seu campeão:
+        <select id="lolCamp" class="mini" style="margin:0;padding:4px 6px">
+          <option value="gp">🏴‍☠️ Gangplank — barris explosivos</option>
+          <option value="da">🪓 Darius — gancho e sangramento</option>
+        </select>
+      </label>
+      <button class="mini sec lol-andar" id="lolEsq" title="Andar para a esquerda">◀</button>
+      <button class="mini sec lol-andar" id="lolDir" title="Andar para a direita">▶</button>
+      <button class="mini sec" id="lolAtaque">⚔️ Atacar</button>
+      <button class="mini sec" id="lolHabilidade">✨ Habilidade</button>
+      <button class="mini sec" id="lolEsquiva">🛡️ Esquivar</button>
+      <button class="mini sec" id="lolDuelo">🎯 Desafiar alguém</button>
+      <button class="mini sec" id="lolSair">Sair do duelo</button>
     </div>
+    <div class="lol-dica" id="lolDica">A/D para andar · J atacar · K habilidade · L esquivar. Chegue perto e bata: quem zerar a vida do outro vence.</div>
   </div>
 </div>
 <div id="poderes" aria-label="Brincadeiras da sala">
@@ -673,7 +697,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
   <button class="pod-btn" data-pod="emoji" title="Chuva de emoji">🎲 Emoji</button>
   <button class="pod-btn" data-pod="bolhas" title="Bolhas subindo">🫧 Bolhas</button>
   <button class="pod-btn" data-pod="cutucar" title="Cutucar a sala">👉 Cutucar</button>
-  <button class="pod-btn" data-pod="lol" title="Mini jogo: Gangplank × Darius">⚔️ Mini LoL</button>
+  <button class="pod-btn" data-pod="lol" title="Duelo 1v1 contra alguém da sala">⚔️ Duelo 1v1</button>
   <button class="pod-btn so-admin" data-pod="derrubar" title="Escolher onde cai o raio (só admin)">⚡ Raio no ponto</button>
   <span class="pod-tag" id="podPontos">0</span>
 </div>
@@ -1136,6 +1160,7 @@ function aplicarChamada(){
   try{localStorage.setItem('sdt-chpos',chPos)}catch(e){}
   salvarCfg();
   try{aplicarPoderes()}catch(e){}
+  try{if(ADMIN.on&&naSala){const ap=$('adminPoderes');if(ap)ap.hidden=false;posicionarHud()}}catch(e){}
   try{renderQualidade();aplicarEconomia();atualizarSomUI();enviarEstadoSom()}catch(e){}
 }
 /* reflete quem está falando (usado também pelo teste) */
@@ -1934,12 +1959,15 @@ function aplicarPoderes(){
   let adm=false;try{adm=!!ADMIN.on}catch(e){}
   b.querySelectorAll('.so-admin').forEach(x=>{x.classList.toggle('travado',!adm)});
   /* o painel do admin aparece dentro da sala (não só na página inicial) */
-  const as=$('adminSala');
-  if(as){
-    as.classList.toggle('on',!!(naSala&&adm));
-    document.body.classList.toggle('adminNaSala',!!(naSala&&adm));
-    if(naSala&&adm&&!as.classList.contains('aberto')&&!as.dataset.usado){as.classList.add('aberto');as.dataset.usado='1'}
+  const hud=$('hudAdmin');
+  if(hud){hud.classList.toggle('on',!!adm);hud.hidden=!adm}
+  const ap=$('adminPoderes');
+  if(ap){
+    /* fora da sala: só o HUD 👑 (nada de poder morto). Dentro: os símbolos aparecem. */
+    if(!adm||!naSala)ap.hidden=true;
+    else if(!ap.dataset.visto){ap.dataset.visto='1';ap.hidden=false}
   }
+  document.body.classList.toggle('adminNaSala',!!(naSala&&adm));
 }
 /* o alvo "da vez" para os poderes com alvo único */
 function alvoDaVez(){
@@ -1947,14 +1975,8 @@ function alvoDaVez(){
   return ids.length?ids[Math.floor(Math.random()*ids.length)]:'eu';
 }
 function montarHandlersAdminSala(){
-  const caixa=$('adminSala');if(!caixa)return;
-  $('asTop').onclick=e=>{
-    if(e.target.id==='asFechar')return;
-    caixa.classList.toggle('aberto');
-    $('asSeta').textContent=caixa.classList.contains('aberto')?'▾':'▸';
-  };
-  $('asFechar').onclick=e=>{e.stopPropagation();caixa.classList.remove('on','aberto')};
-  caixa.querySelectorAll('.as-btn').forEach(b=>{
+  const caixa=$('adminPoderes');if(!caixa)return;
+  caixa.querySelectorAll('.as-btn,.chip-mini').forEach(b=>{
     b.onclick=ev=>{
       ev.preventDefault();ev.stopPropagation();
       const tipo=b.getAttribute('data-adm');
@@ -2010,12 +2032,10 @@ function cliquePalco(ev){
 /* ---------- sair e entrar (sem recarregar a página) ---------- */
 function encerrarTudo(motivo){
   try{clearInterval(TESTE.timer)}catch(e){}
-  /* antes de desmontar, guarda a sala por 2 minutos para ela não sumir da lista */
-  if(!TESTE.on&&codigoSala){
-    try{
-      const d=dadosSala();
-      if(d)plantarFantasma(Object.assign(d,{c:codigoSala}),motivo||'saiu');
-    }catch(e){}
+  /* se quem sai é o anfitrião, a sala MORRE: ninguém fica esperando sozinho */
+  if(!TESTE.on&&codigoSala&&souHost){
+    try{avisar({t:'morreu',cod:codigoSala})}catch(e){}
+    try{limparFantasmas(codigoSala)}catch(e){}
   }
   TESTE.on=false;
   /* para tudo que estava aberto */
@@ -2069,38 +2089,15 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-4';
+const VERSAO='2026.11.30-6';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
-const NOVIDADES=[
-  'Admin: painel de poderes fixo dentro da sala, no canto (👑), além da área da página inicial.',
-  'Anfitrião: volume individual de cada convidado (0–200%) e botão "ver só este".',
-  'Quem assiste escolhe a qualidade que quer receber — o pedido chega em quem transmite.',
-  'Modo economia: com a aba escondida, a tela para de baixar dos dois lados.',
-  'Som do bonk liberado nos dois lados, com aviso de quem está ouvindo.',
-  'Sala que cai continua na lista por 2 minutos, com opção de reabrir no mesmo código.',
-  'Mini LoL na sala: Gangplank × Darius (jogo local, roda na sua máquina).'
-];
-function $nov(){return document.getElementById('novidades')}
-function mostrarNovidades(){
-  const box=$nov();if(!box)return;
-  const meta=document.getElementById('novidadesMeta');
-  if(meta)meta.innerHTML=versaoNova
-    ? 'Versão nova disponível: <b>'+versaoNova+'</b> (você está na '+VERSAO+').'
-    : 'Você está na versão <b>'+VERSAO+'</b> — é a mais nova.';
-  const ul=document.getElementById('novidadesLista');
-  if(ul){ul.innerHTML='';NOVIDADES.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)})}
-  const b2=document.getElementById('btnAtualizar2');
-  if(b2)b2.hidden=!versaoNova;
-  box.hidden=!box.hidden;
-}
+function mostrarNovidades(){/* as novidades não aparecem mais: fica só o aviso de atualizar */}
 function marcarVersaoNova(v){
   versaoNova=v||'';
-  const box=document.getElementById('versaoBox'),txt=document.getElementById('versaoTxt'),btn=document.getElementById('btnNovidades'),btn2=document.getElementById('btnVerNovidades');
+  const box=document.getElementById('versaoBox'),txt=document.getElementById('versaoTxt');
   if(box)box.hidden=!versaoNova;
   if(txt)txt.textContent='Versão nova: '+versaoNova;
-  if(btn)btn.hidden=!!versaoNova;
-  if(btn2)btn2.hidden=!versaoNova;
   if(versaoNova)toastNov('🔄 Saiu versão nova ('+versaoNova+').','Atualizar agora',atualizarAgora);
 }
 function toastNov(txt,rotulo,fn,ms){
@@ -2161,16 +2158,12 @@ async function verificarVersao(){
   let alvo='';
   try{alvo=localStorage.getItem('sdt-atualizando')||'';if(alvo)localStorage.removeItem('sdt-atualizando')}catch(e){}
   if(alvo){
-    setTimeout(()=>toastNov('✅ Página atualizada — você está na versão <b>'+VERSAO+'</b>.','🔄 Novidades',mostrarNovidades,9000),1200);
+    setTimeout(()=>toastNov('✅ Página atualizada — você está na versão <b>'+VERSAO+'</b>.','',null,6000),1200);
   }
 })();
 const bv=document.getElementById('btnAtualizar'),bv2=document.getElementById('btnAtualizar2');
 if(bv)bv.onclick=atualizarAgora;
 if(bv2)bv2.onclick=atualizarAgora;
-const bn=document.getElementById('btnNovidades'),bvn=document.getElementById('btnVerNovidades'),bfn=document.getElementById('btnFecharNovidades');
-if(bn)bn.onclick=mostrarNovidades;
-if(bvn)bvn.onclick=mostrarNovidades;
-if(bfn)bfn.onclick=()=>{$nov().hidden=true};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verificarVersao()});
 window.addEventListener('online',verificarVersao);
 try{
@@ -2181,30 +2174,35 @@ if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener){
   navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='nova-versao')verificarVersao()});
 }
 
-/* ---------- ADMIN ----------
-   Sem servidor, "admin" é validado no próprio navegador: guardamos só o HASH
-   SHA-256 da chave (nunca a chave). Não é segurança de verdade — é cargo/cargo
-   de dono do site: quem souber a chave entra. A chave é salva no localStorage. */
-const ADMIN_HASH='e428ad3734c59a7a1a2fcf36d0526df51df3657a1e192b2b2985cfc54610dbd6';
-const ADMIN_SALT='sala-de-tela:v1';
+/* ---------- ADMIN (sem senha) ----------
+   Não existe mais chave: quem digita a sequência secreta (xdxd) vira admin
+   neste navegador, e o navegador lembra. É um cargo local — não é login de
+   servidor. O acesso fica num HUD 👑 flutuante que pode ser arrastado. */
+const ADMIN_SEQ='xdxd';
 const ADMIN={on:false,mods:{festinha:false,zoiudo:false,embaralha:false,chuva:false,relampago:false}};
-async function sha256(txt){
-  try{
-    const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));
-    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-  }catch(e){ return null; }
-}
-function adminSalvo(){try{return localStorage.getItem('sdt-admin')||''}catch(e){return ''}}
+function adminSalvo(){try{return localStorage.getItem('sdt-admin')==='1'}catch(e){return false}}
+function salvarAdmin(on){try{if(on)localStorage.setItem('sdt-admin','1');else localStorage.removeItem('sdt-admin')}catch(e){}}
 function marcarAdmin(){
+  ADMIN.on=true;
   document.documentElement.classList.add('isAdmin');
-  $('tagAdmin').hidden=false;
-  $('cardAdmin').hidden=false;
-  $('cardTeste').hidden=false;
-  $('loginAdmin').hidden=true;
-  $('chaveAdmin').value='';
+  const tag=$('tagAdmin');if(tag)tag.hidden=false;
+  const ct=$('cardTeste');if(ct)ct.hidden=false;
+  const hud=$('hudAdmin');if(hud){hud.hidden=false;hud.classList.add('on')}
+  posicionarHud();
   montarAdminZona();
   aplicarPoderes();
-  status('Modo administrador ativo. Área 👑 no topo da página.');
+  status('Modo administrador 👑 ligado. Arraste o 👑 para mover o acesso.');
+}
+function desligarAdmin(){
+  ADMIN.on=false;salvarAdmin(false);seqBuf='';
+  document.documentElement.classList.remove('isAdmin','modo-zoiudo');
+  ADMIN.mods.zoiudo=false;
+  ['tagAdmin','cardTeste'].forEach(id=>{const el=$(id);if(el)el.hidden=true});
+  const hud=$('hudAdmin');if(hud){hud.classList.remove('on');hud.hidden=true}
+  const ap=$('adminPoderes');if(ap)ap.hidden=true;
+  document.body.classList.remove('adminNaSala');
+  aplicarPoderes();
+  status('Modo administrador desligado. Digite a sequência de novo para voltar.');
 }
 function montarAdminZona(){
   const z=$('adminZona');if(!z)return;
@@ -2226,17 +2224,106 @@ function montarAdminZona(){
     }
     status('Combo de teste: '+COMBO.limite+' golpes.');
   }));
-  const z2=mk((ADMIN.mods.zoiudo?'😵 Zoiudo: ON':'😵 Personagens zoiudos'),()=>{
+  z.appendChild(mk('👑 Coroar alguém',()=>poderAdmin('rei',{alvo:alvoDaVez()})));
+  z.appendChild(mk((ADMIN.mods.zoiudo?'😵 Zoiudo: ON':'😵 Personagens zoiudos'),()=>{
     if(ADMIN.mods.zoiudo)desligarZoiudo();else ligarZoiudo();
     poderAdmin('zoiudo');
     montarAdminZona();
-  },ADMIN.mods.zoiudo);
-  z.appendChild(z2);
+  },ADMIN.mods.zoiudo));
   const nota=document.createElement('div');nota.className='nota';nota.style.flexBasis='100%';
-  nota.textContent='Todos os poderes agora chegam na sala inteira: quem está assistindo vê o efeito na hora.';
+  nota.textContent='Tudo aqui chega na sala inteira. Arraste o título para tirar da frente.';
   z.appendChild(nota);
   aplicarPoderes();
 }
+
+/* ---- HUD do admin: só o símbolo, movível, lembra a posição ---- */
+const HUD_KEY='sdt-hud';
+function lerPosHud(){try{return JSON.parse(localStorage.getItem(HUD_KEY)||'null')||{}}catch(e){return{}}}
+function salvarPosHud(extra){const j=lerPosHud();Object.assign(j,extra||{});try{localStorage.setItem(HUD_KEY,JSON.stringify(j))}catch(e){}}
+function posicionarHud(){
+  const hud=$('hudAdmin');if(!hud)return;
+  const p=lerPosHud();
+  if(typeof p.x==='number'){
+    hud.style.left=Math.max(4,Math.min(Math.max(4,innerWidth-70),p.x))+'px';
+    hud.style.top=Math.max(4,Math.min(Math.max(4,innerHeight-70),p.y))+'px';
+    hud.style.right='auto';hud.style.bottom='auto';
+  }
+}
+function montarArraste(el,alca,chave){
+  if(!el||!alca)return;
+  let dx=0,dy=0,ativo=false;
+  const pegar=ev=>{
+    ativo=true;el.classList.add('arrastando');
+    const r=el.getBoundingClientRect();
+    dx=ev.clientX-r.left;dy=ev.clientY-r.top;
+    try{alca.setPointerCapture(ev.pointerId)}catch(e){}
+    ev.preventDefault();ev.stopPropagation();
+  };
+  const mover=ev=>{
+    if(!ativo)return;
+    const larg=el.offsetWidth||100,alt=el.offsetHeight||60;
+    const x=Math.max(4,Math.min(Math.max(4,innerWidth-larg-4),ev.clientX-dx));
+    const y=Math.max(4,Math.min(Math.max(4,innerHeight-alt-4),ev.clientY-dy));
+    el.classList.add('pos-livre');
+    el.style.left=x+'px';el.style.top=y+'px';el.style.right='auto';el.style.bottom='auto';
+  };
+  const soltar=()=>{
+    if(!ativo)return;
+    ativo=false;el.classList.remove('arrastando');
+    const r=el.getBoundingClientRect();
+    salvarPosHud(chave==='hud'?{x:Math.round(r.left),y:Math.round(r.top)}:{ax:Math.round(r.left),ay:Math.round(r.top)});
+  };
+  alca.addEventListener('pointerdown',pegar);
+  window.addEventListener('pointermove',mover);
+  window.addEventListener('pointerup',soltar);
+  window.addEventListener('pointercancel',soltar);
+}
+function montarHudAdmin(){
+  const hud=$('hudAdmin');if(!hud)return;
+  montarArraste(hud,$('hudArraste'),'hud');
+  if($('hudPoderes'))$('hudPoderes').onclick=ev=>{
+    ev.stopPropagation();
+    const ap=$('adminPoderes');if(!ap)return;
+    /* fora da sala os poderes não têm em quem agir: em vez de botão morto, aviso claro */
+    if(!naSala){
+      status('Entre numa sala para usar os poderes — lá eles valem e aparecem aqui.',true);
+      return;
+    }
+    ap.hidden=!ap.hidden;
+    if(!ap.hidden){montarAdminZona();posicionarHud()}
+    status(ap.hidden?'Poderes guardados.':'Poderes à mão: os símbolos agem na sala toda.');
+  };
+  if($('hudSom'))$('hudSom').onclick=ev=>{ev.stopPropagation();abrirSomRapido()};
+  if($('hudMenu'))$('hudMenu').onclick=ev=>{
+    ev.stopPropagation();
+    const b=$('hudMenuBox');if(b)b.hidden=!b.hidden;
+  };
+  if($('hudSairAdmin'))$('hudSairAdmin').onclick=ev=>{ev.stopPropagation();desligarAdmin()};
+  if($('hudCentrar'))$('hudCentrar').onclick=ev=>{
+    ev.stopPropagation();
+    const hud=$('hudAdmin');hud.style.left='14px';hud.style.top='14px';
+    salvarPosHud({x:14,y:14});
+    salvarPosHud({x:14,y:14});
+    status('HUD no canto de novo.');
+  };
+  if($('hudSeta'))$('hudSeta').onclick=ev=>{
+    ev.stopPropagation();
+    hud.classList.toggle('recolhido');
+    $('hudSeta').textContent=hud.classList.contains('recolhido')?'▸':'▾';
+  };
+  window.addEventListener('resize',posicionarHud);
+}
+/* atalho de som no HUD: abre o painel de som e mostra os volumes */
+function abrirSomRapido(){
+  const painel=document.getElementById('audio');
+  if(!naSala){status('Entre numa sala para ajustar os volumes.',true);return}
+  if(painel&&painel.style.display==='none')montarPainel(!!souHost);
+  const alvo=document.getElementById('barraVol')||document.getElementById('barraBonk');
+  if(alvo&&alvo.scrollIntoView)alvo.scrollIntoView({block:'center',behavior:'smooth'});
+  status('Volumes no painel de som: microfone, tela, bonk e as vozes de quem entrou.');
+}
+
+/* selo de admin ao entrar numa sala */
 /* poderes de ADMIN que viajam pela sala (todo mundo vê) */
 const ADMIN_EFEITOS={festinha:1,chuva:1,relampago:1,embaralha:1,zoiudo:1,hemorragia:1,golpetodos:1,derrubar:1};
 /* dispara um poder de admin e manda para a sala inteira */
@@ -2332,7 +2419,7 @@ function efeitoAdmin(tipo,local,deQuem){
     return;
   }
 }
-/* selo de admin ao entrar numa sala */
+
 function seloAdmin(){
   if(!ADMIN.on)return;
   const ef=$('efeitos');
@@ -2341,78 +2428,63 @@ function seloAdmin(){
   ef.appendChild(d);setTimeout(()=>d.remove(),2000);
   efeitoAdmin('relampago');
 }
-$('chaveAdmin').onkeydown=e=>{if(e.key==='Enter')$('btnEntrarAdmin').click()};
-(async()=>{
-  const salvo=adminSalvo();
-  if(!salvo)return;
-  const h=await sha256(ADMIN_SALT+'#');   /* só para garantir que crypto funciona */
-  if(salvo===ADMIN_HASH){ADMIN.on=true;marcarAdmin()}
-})();
 
-/* a área do admin é INVISÍVEL: não existe botão em lugar nenhum.
-   Digite a sequência secreta (letras, uma por uma, fora de campos de texto)
-   e o painel da chave aparece por 40 segundos. */
-const ADMIN_SEQ='faaah';
+/* ---- a sequência secreta: digite xdxd (fora de campos de texto) ---- */
 let seqBuf='';
 function dicaAdmin(txt,ms){
   const velho=document.getElementById('dicaAdmin');if(velho)velho.remove();
   const d=document.createElement('div');d.id='dicaAdmin';d.textContent=txt;
   document.body.appendChild(d);
-  setTimeout(()=>{try{d.remove()}catch(e){}},ms||4200);
+  setTimeout(()=>{try{d.remove()}catch(e){}},ms||3800);
 }
-function abrirPainelAdmin(){
-  const l=$('loginAdmin');if(!l)return;
-  l.hidden=false;
-  const k=$('chaveAdmin');if(k){k.value='';k.focus()}
-  l.scrollIntoView({block:'center',behavior:'smooth'});
-}
-function fecharPainelAdmin(){const l=$('loginAdmin');if(l)l.hidden=true;seqBuf=''}
 function empurrarSeq(ch){
   seqBuf=(seqBuf+ch).slice(-ADMIN_SEQ.length);
   if(seqBuf===ADMIN_SEQ){
     seqBuf='';
-    dicaAdmin('👑 Sequência secreta certa! Digite a chave.');
-    abrirPainelAdmin();
+    if(ADMIN.on){dicaAdmin('👑 Você já é o admin.');return}
+    salvarAdmin(true);
+    marcarAdmin();
+    dicaAdmin('👑 Modo admin ligado!');
+    /* um pouco de confete para marcar o momento */
+    setTimeout(()=>{try{efeitoAdmin('festinha')}catch(e){}},200);
   }
 }
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
-  const l=$('loginAdmin');
-  if(e.key==='Escape'){
-    if(l&&!l.hidden){fecharPainelAdmin();return}
-    const n=$('novidades');if(n&&!n.hidden){n.hidden=true;return}
-  }
   const t=e.target;
   if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
+  if(e.key==='Escape'){
+    const ap=$('adminPoderes');if(ap&&!ap.hidden){ap.hidden=true;return}
+    const hud=$('hudAdmin');if(hud&&hud.classList.contains('on')){hud.classList.remove('recolhido');return}
+    return;
+  }
   if(!e.key||e.key.length!==1)return;
   empurrarSeq(e.key.toLowerCase());
 });
-$('btnFecharLogin').onclick=fecharPainelAdmin;
-if($('btnSairAdmin'))$('btnSairAdmin').onclick=()=>{
-  try{localStorage.removeItem('sdt-admin')}catch(e){}
-  ADMIN.on=false;
-  document.documentElement.classList.remove('isAdmin','modo-zoiudo');
-  ADMIN.mods.zoiudo=false;
-  ['tagAdmin','cardAdmin','cardTeste'].forEach(id=>{const el=$(id);if(el)el.hidden=true});
-  const l=$('loginAdmin');if(l)l.hidden=true;
-  aplicarPoderes();
-  status('Modo administrador desligado neste navegador.');
-};
-$('btnEntrarAdmin').onclick=async()=>{
-  const k=$('chaveAdmin').value.trim();
-  $('adminErro').textContent='';
-  if(!k){$('adminErro').textContent='Digite a chave.';return}
-  const h=await sha256(ADMIN_SALT+k);
-  if(h===ADMIN_HASH){
-    try{localStorage.setItem('sdt-admin',h)}catch(e){}
-    ADMIN.on=true;marcarAdmin();
-  }else{
-    $('adminErro').textContent='Chave incorreta.';
-    $('chaveAdmin').select();
-  }
-};
+/* sair do admin: duplo clique no 👑 do HUD (sem botão na cara de ninguém) */
+(function(){
+  const alca=$('hudArraste');
+  if(!alca)return;
+  let ultimo=0;
+  alca.addEventListener('dblclick',()=>{
+    if(ADMIN.on){
+      if(confirm('Sair do modo administrador neste navegador?'))desligarAdmin();
+    }
+  });
+  alca.addEventListener('click',()=>{
+    const agora=Date.now();
+    if(agora-ultimo<320){/* duplo clique: ignorado aqui */}
+    ultimo=agora;
+  });
+})();
+(async()=>{
+  try{
+    if(adminSalvo())marcarAdmin();
+  }catch(e){}
+})();
+montarHudAdmin();
 
-
+/* ---------- sala de teste (local, sem rede) ---------- */
 /* ---------- sala de teste (local, sem rede) ---------- */
 const TESTE={on:false,timer:null,falar:true};
 function entrarTeste(){
@@ -2580,99 +2652,303 @@ $('btnSair').onclick=()=>{
   encerrarTudo('Você saiu da sala.');
 };
 
-/* ---------- MINI LOL: Gangplank × Darius ----------
-   Jogo local (roda na sua máquina, sem rede) para passar o tempo na sala.
-   Gangplank: coloca barris e estoura à distância. Darius: puxa com o gancho
-   e sangra de perto. Quem zerar a vida do outro vence a rodada. */
-const LOL={on:false,rodada:0,vitorias:{gp:0,da:0},t:null};
-function lolEstado(){
+/* ---------- DUELO 1v1 ONLINE (anfitrião manda, todo mundo vê) ----------
+   Regras simples e honestas:
+   - o anfitrião é o dono da partida (posição, vida, golpes);
+   - cada convidado controla o próprio lutador (anda, ataca, esquiva) e manda
+     as ações por mensagem — o anfitrião aplica e devolve o estado ~20x/s;
+   - todo mundo assiste, inclusive quem não está duelando.
+   Campeões:
+   - Gangplank: barris que explodem à distância (habilidade) e tiro forte de perto;
+   - Darius: gancho que puxa o inimigo e sangramento que dói enquanto durar. */
+const ARENA={W:900,H:460,chao:392,vel:190};
+const LOLNET={
+  aberto:false,ativo:false,eu:null,adversario:null,campeao:'gp',
+  est:null,tAnim:null,teclas:{},pedido:0,convite:null,queroLutar:false
+};
+function lolAbrir(){
+  const box=$('miniLol');if(!box)return;
+  box.classList.add('on');LOLNET.aberto=true;
+  LOLNET.campeao=($('lolCamp')&&$('lolCamp').value)||LOLNET.campeao||'gp';
+  if(!naSala){$('lolDica').textContent='Entre numa sala para o duelo valer (o anfitrião organiza a partida).';}
+  garantirTickLol();
+  desenharLol();
+}
+function lolFechar(){
+  const box=$('miniLol');if(box)box.classList.remove('on');
+  LOLNET.aberto=false;
+  if(LOLNET.tAnim){clearInterval(LOLNET.tAnim);LOLNET.tAnim=null}
+}
+function lolNovaPartidaEm(motivo){
+  LOLNET.ativo=true;
+  if($('lolDica'))$('lolDica').textContent=motivo||'Escolha seu campeão e clique em "Desafiar alguém".';
+  $('lolPlacar').textContent='na sala: '+Math.max(0,Object.keys(pessoas).length-1)+' adversário(s)';
+}
+/* ---------- anfitrião: estado autoritativo ---------- */
+function lolCriarEstado(){
   return {
-    gp:{x:120,y:300,hp:100,vivo:true,cd:0},
-    da:{x:700,y:300,hp:100,vivo:true,cd:0},
-    barris:[],efeitos:[],fim:0,mensagem:''
+    t:Date.now(),
+    lutadores:{},          /* id -> {id,nome,camp,x,y,hp,cd,esq,stun,dir,pontos} */
+    projeteis:[],barris:[],efeitos:[],
+    fim:0,mensagem:'',vencedor:null
   };
 }
-let L=lolEstado();
-function abrirLol(){
-  const box=$('miniLol');if(!box)return;
-  box.classList.add('on');
-  LOL.on=true;
-  if(!LOL.t)LOL.t=setInterval(lolPasso,33);
-  desenharLol();
-  $('lolPlacar').textContent='Você '+LOL.vitorias.gp+' × '+LOL.vitorias.da+' Bot';
+function garantirTickLol(){
+  if(!LOLNET.ativo||LOLNET.tAnim!=null)return;
+  LOLNET.tAnim=setInterval(lolPassoLocal,50);
 }
-function fecharLol(){
-  const box=$('miniLol');if(box)box.classList.remove('on');
-  LOL.on=false;
+function lolPassoLocal(){
+  /* o anfitrião simula mesmo com a janela fechada: o convidado depende disso */
+  if(!naSala){if(LOLNET.tAnim){clearInterval(LOLNET.tAnim);LOLNET.tAnim=null}return}
+  if(souHost&&LOLNET.ativo){
+    lolTickMestre();
+    enviarEstadoLol();
+  }
+  if(LOLNET.aberto)desenharLol();
+  if(!LOLNET.ativo&&!LOLNET.aberto&&LOLNET.tAnim){clearInterval(LOLNET.tAnim);LOLNET.tAnim=null}
 }
-function lolReset(){
-  L=lolEstado();LOL.rodada++;
-  $('lolPlacar').textContent='Você '+LOL.vitorias.gp+' × '+LOL.vitorias.da+' Bot';
-  desenharLol();
+/* aplica um passo do jogo (só o anfitrião roda) */
+function lolTickMestre(){
+  const est=LOLNET.est;if(!est||!LOLNET.ativo)return;
+  const dt=0.05;
+  const ids=Object.keys(est.lutadores);
+  ids.forEach(id=>{
+    const l=est.lutadores[id];
+    l.cd=Math.max(0,l.cd-dt*1000);
+    l.escCd=Math.max(0,(l.escCd||0)-dt*1000);
+    l.esq=Math.max(0,l.esq-dt*1000);
+    l.stun=Math.max(0,l.stun-dt*1000);
+    /* teclas de quem está no meu navegador */
+    const v=ARENA.vel*dt;
+    if(id==='eu'&&souHost){
+      if(LOLNET.teclas.a&&l.stun<=0)l.x=Math.max(24,l.x-v),l.dir=-1;
+      if(LOLNET.teclas.d&&l.stun<=0)l.x=Math.min(ARENA.W-24,l.x+v),l.dir=1;
+      if(!LOLNET.teclas.a&&!LOLNET.teclas.d)l.andando=0;
+    }else if(l.andando&&l.stun<=0){
+      l.dir=l.andando;
+      l.x=Math.min(ARENA.W-24,Math.max(24,l.x+l.andando*v));
+    }
+  });
+  /* projéteis */
+  est.projeteis.forEach(pr=>{
+    pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;pr.vida-=dt;
+    ids.forEach(id=>{
+      const l=est.lutadores[id];
+      if(id===pr.dono||l.hp<=0)return;
+      if(Math.abs(l.x-pr.x)<30&&Math.abs(l.y-pr.y)<60&&pr.vida>0){
+        if(l.esq<=0)l.hp=Math.max(0,l.hp-pr.dano);
+        pr.vida=0;
+        est.efeitos.push({x:l.x,y:l.y,t:0,tipo:'hit'});
+      }
+    });
+  });
+  est.projeteis=est.projeteis.filter(p=>p.vida>0&&p.x>-40&&p.x<ARENA.W+40);
+  /* barris do Gangplank */
+  est.barris.forEach(b=>{
+    b.t+=dt;
+    if(b.t>1.6){
+      b.explodiu=true;
+      ids.forEach(id=>{
+        const l=est.lutadores[id];
+        if(id===b.dono||l.hp<=0)return;
+        const d=Math.abs(l.x-b.x);
+        if(d<120&&l.esq<=0)l.hp=Math.max(0,l.hp-Math.round(24*(1-d/150)));
+      });
+      est.efeitos.push({x:b.x,y:b.y,t:0,tipo:'boom'});
+    }
+  });
+  est.barris=est.barris.filter(b=>!b.explodiu);
+  est.efeitos.forEach(e=>e.t+=dt);
+  est.efeitos=est.efeitos.filter(e=>e.t<0.7);
+  /* sangramento do Darius: aplicado em lolAcao */
+  est.lutadores && Object.keys(est.lutadores).forEach(id=>{
+    const l=est.lutadores[id];
+    if(l.sangra>0){l.sangra-=dt;l.hp=Math.max(0,l.hp-6*dt)}
+  });
+  /* fim de luta */
+  const vivos=ids.filter(id=>est.lutadores[id].hp>0);
+  if(ids.length>=2&&vivos.length<=1&&!est.fim){
+    const venc=vivos[0]||null;
+    est.fim=Date.now();est.vencedor=venc;
+    if(venc)est.lutadores[venc].pontos++;
+    est.mensagem=venc?('Vencedor: '+est.lutadores[venc].nome+' 🎉'):'Empate';
+    if(venc)lolSom(760,.3);
+  }
+  if(est.fim&&Date.now()-est.fim>2500){est.fim=0;est.vencedor=null;est.projeteis=[];est.barris=[];
+    ids.forEach(id=>{const l=est.lutadores[id];l.hp=100;l.esq=0;l.sangra=0});
+    est.mensagem='Revanche!';}
+  est.t=Date.now();
 }
-function lolBotao(quem){
-  if(!LOL.on)return;
-  if(L.gp.hp<=0||L.da.hp<=0){lolReset();return}
-  if(quem==='gp')lolGangplank();
-  else lolDarius();
+/* id deste aparelho na rede: é o que o anfitrião vê em conn.peer */
+function meuIdRede(){try{return (peer&&peer.id)||''}catch(e){return ''}}
+function enviarEstadoLol(){
+  if(!naSala||TESTE.on)return;
+  const est=LOLNET.est;if(!est)return;
+  /* embute a chave de cada lutador: é assim que cada um se reconhece */
+  const mapa={};
+  Object.keys(est.lutadores||{}).forEach(id=>{mapa[id]=id});
+  avisar({t:'lolEstado',est,mapa});
 }
-/* Gangplank: coloca um barril à frente (máx 3) e, se já houver, estoura o último */
-function lolGangplank(){
-  if(L.gp.cd>0)return;
-  L.gp.cd=16;                                  /* ~0,5 s */
-  if(L.barris.length>=3){lolExplodir();return}
-  L.barris.push({x:L.gp.x+70,y:L.gp.y,t:0});
-  lolSom(300,.12);
+/* ---------- ações (qualquer lutador) ---------- */
+function lolAcao(tipo,alvoId){
+  if(!naSala){status('Entre numa sala para o duelo funcionar.',true);return}
+  if(!LOLNET.ativo&&tipo!=='entrar'&&tipo!=='sair'){status('Ninguém está num duelo agora — clique em "Desafiar alguém".',true);return}
+  const meuId=souHost?'eu':(LOLNET.euId||meuIdRede()||chaveAparelho());
+  const msg={t:'lolAcao',acao:tipo,quem:meuId,nome:meuNomeSala(),olhar:alvoId||'',camp:LOLNET.campeao,dir:LOLNET.dir||1};
+  if(souHost){lolAplicarAcao(msg,true);enviarEstadoLol()}
+  else if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
 }
-function lolExplodir(){
-  const b=L.barris.pop();if(!b)return;
-  const dist=Math.abs(b.x-L.da.x);
-  if(dist<150){
-    const dano=Math.round(18*(1-dist/190));
-    L.da.hp=Math.max(0,L.da.hp-dano);
-    L.efeitos.push({x:L.da.x,y:L.da.y,t:0,tipo:'explosao'});
-    lolSom(90,.3);
-    L.mensagem='Barril! -'+dano+' no Darius';
-  }else{
-    L.efeitos.push({x:b.x,y:b.y,t:0,tipo:'explosao'});
-    L.mensagem='O barril explodiu longe do Darius';
+/* o anfitrião aplica a ação de qualquer um */
+function lolAplicarAcao(d,local){
+  if(!LOLNET.est)LOLNET.est=lolCriarEstado();
+  const est=LOLNET.est;
+  let id=d.quem||'eu';
+  /* o anfitrião manda a própria chave do aparelho quando quem clicou foi ele */
+  if(id!=='eu'&&id===chaveAparelho())id='eu';
+  if((pessoas[id]&&pessoas[id].nome||'').includes('(você)'))id='eu';
+  if(!est.lutadores[id])est.lutadores[id]={
+    id,nome:d.nome||(pessoas[id]&&pessoas[id].nome)||nomePorChave(id)||'Convidado',camp:d.camp||'gp',
+    x:Object.keys(est.lutadores).length?640:260,y:ARENA.chao,hp:100,cd:0,esq:0,stun:0,dir:d.dir||1,pontos:0};
+  const l=est.lutadores[id];
+  if(l.hp<=0||est.fim)return;
+  const outro=Object.keys(est.lutadores).find(k=>k!==id);
+  const alvo=outro?est.lutadores[outro]:null;
+  if(d.acao==='andar'){l.dir=d.dir<0?-1:1;l.andando=l.dir;return}
+  if(d.acao==='parar'){l.andando=0;return}
+  if(d.acao==='atacar'){
+    if(l.cd>0)return;l.cd=350;
+    /* mira sempre no adversário: quem está fora de alcance leva um tiro que atravessa o ringue */
+    if(alvo)l.dir=alvo.x<l.x?-1:1;
+    if(alvo&&Math.abs(alvo.x-l.x)<95){
+      const dano=l.camp==='da'?16:12;
+      if(alvo.esq<=0)alvo.hp=Math.max(0,alvo.hp-dano);
+      est.efeitos.push({x:alvo.x,y:alvo.y,t:0,tipo:'hit'});
+      lolSom(180,.18);
+    }else{
+      est.projeteis.push({x:l.x+l.dir*46,y:l.y-50,vx:l.dir*430,vy:0,dano:6,dono:id,vida:1.4});
+      lolSom(300,.1);
+    }
+    return;
+  }
+  if(d.acao==='habilidade'){
+    if(l.cd>0)return;l.cd=1400;
+    if(l.camp==='gp'){
+      est.barris.push({x:l.x+l.dir*120,y:ARENA.chao,t:0,dono:id});
+      lolSom(260,.18);
+    }else{
+      /* gancho do Darius: puxa quem estiver até 240px */
+      if(alvo&&Math.abs(alvo.x-l.x)<240){
+        alvo.x=l.x+l.dir*70;alvo.stun=420;alvo.sangra=2.5;
+        alvo.hp=Math.max(0,alvo.hp-10);
+        est.efeitos.push({x:alvo.x,y:alvo.y,t:0,tipo:'gancho'});
+        lolSom(140,.25);
+      }else{
+        l.x=Math.min(ARENA.W-40,Math.max(40,l.x+l.dir*40));
+      }
+    }
+    return;
+  }
+  if(d.acao==='sair'){
+    delete est.lutadores[id];
+    est.projeteis=est.projeteis.filter(p=>p.dono!==id);
+    est.barris=est.barris.filter(b=>b.dono!==id);
+    if(!Object.keys(est.lutadores).length){est.fim=0;est.mensagem=''}
+    return;
+  }
+  if(d.acao==='esquiva'){
+    if((l.escCd||0)>0)return;
+    l.escCd=900;l.esq=520;
+    lolSom(520,.12);
+    return;
+  }
+  if(d.acao==='entrar'){
+    LOLNET.ativo=true;garantirTickLol();
+    if(!est.lutadores[id]&&Object.keys(est.lutadores).length>=2){est.mensagem='Ringue cheio — espere a próxima.';return}
+    const p=pessoas[id];
+    if(!est.lutadores[id]&&Object.keys(est.lutadores).length<2){
+      est.lutadores[id]={id,nome:(p&&p.nome)?p.nome.replace(/\s*\(você\)\s*$/,''):(d.nome||'Convidado'),
+        camp:d.camp||'gp',x:Object.keys(est.lutadores).length?640:260,y:ARENA.chao,hp:100,cd:0,esq:0,stun:0,dir:Object.keys(est.lutadores).length?-1:1,pontos:0};
+      est.mensagem='Lutem!';
+    }
+    void local;return;
   }
 }
-/* Darius: gancho se estiver no alcance, senão avança e corta */
-function lolDarius(){
-  if(L.da.cd>0)return;
-  L.da.cd=30;
-  const d=Math.abs(L.da.x-L.gp.x);
-  if(d<240){
-    L.gp.hp=Math.max(0,L.gp.hp-22);
-    L.efeitos.push({x:L.gp.x,y:L.gp.y,t:0,tipo:'gancho'});
-    L.mensagem='Darius te puxou! -22';
-    lolSom(180,.25);
-  }else{
-    L.da.x-=45;
-    L.mensagem='Darius avançou';
-  }
+function nomePorChave(chave){
+  if(!chave)return '';
+  const id=Object.keys(pessoas).find(k=>k!=='eu'&&pessoas[k].chave===chave);
+  const p=id?pessoas[id]:null;
+  return p&&p.nome?p.nome.replace(/\s*\(você\)\s*$/,''):'';
 }
-function lolPasso(){
-  if(!LOL.on)return;
-  const passo=1;
-  /* bot do Darius pensa sozinho */
-  L.da.cd=Math.max(0,L.da.cd-passo);
-  L.gp.cd=Math.max(0,L.gp.cd-passo);
-  L.ia=L.ia||0;L.ia++;
-  if(L.ia%40===0&&L.da.hp>0&&L.gp.hp>0){
-    const d=Math.abs(L.da.x-L.gp.x);
-    if(d>260&&d<420)L.da.x-=6;
-    else if(d>=240)lolDarius();
-    else if(L.da.cd===0)lolDarius();
+/* ---------- desenho ---------- */
+function lolDesenharParticipante(g,l,ehEu){
+  const baseY=l.y;
+  g.save();
+  g.globalAlpha=(l.esq>0)?.55:1;
+  g.font='52px system-ui';
+  g.fillText(l.camp==='da'?'🪓':'🏴‍☠️',l.x-26,baseY);
+  if(l.esq>0){g.globalAlpha=.35;g.strokeStyle='#7ef0ff';g.lineWidth=3;g.beginPath();g.arc(l.x,baseY-30,38,0,Math.PI*2);g.stroke();g.globalAlpha=1}
+  /* vida */
+  const w=120,hp=Math.max(0,l.hp);
+  g.fillStyle='rgba(0,0,0,.65)';g.fillRect(l.x-w/2,baseY-110,w,13);
+  g.fillStyle=ehEu?'#5ad1a8':'#ff6b6b';g.fillRect(l.x-w/2,baseY-110,w*hp/100,13);
+  g.strokeStyle='#000';g.lineWidth=2;g.strokeRect(l.x-w/2,baseY-110,w,13);
+  g.fillStyle='#dff';g.font='bold 14px system-ui';
+  g.fillText((l.nome||'?')+(l.sangra>0?' 🩸':''),l.x-w/2,baseY-118);
+  g.fillText(Math.round(hp)+' HP',l.x-w/2,baseY+22);
+  if(l.stun>0){g.fillStyle='#ffd166';g.font='18px system-ui';g.fillText('✨',l.x+w/2-8,baseY-90)}
+  g.restore();
+}
+function desenharLol(){
+  const cv=$('lolCanvas');if(!cv)return;
+  const g=cv.getContext&&cv.getContext('2d');if(!g||!g.fillRect)return;
+  const W=cv.width,H=cv.height;
+  /* ceu e chão */
+  const c1=g.createLinearGradient?g.createLinearGradient(0,0,0,H):null;
+  if(c1){c1.addColorStop(0,'#0b1a2a');c1.addColorStop(1,'#08120e');g.fillStyle=c1}else g.fillStyle='#0b1a2a';
+  g.fillRect(0,0,W,H);
+  g.fillStyle='#11241c';g.fillRect(0,ARENA.chao+10,W,H-ARENA.chao);
+  g.strokeStyle='rgba(90,209,168,.15)';g.lineWidth=2;
+  for(let x=0;x<W;x+=60){g.beginPath();g.moveTo(x,ARENA.chao+10);g.lineTo(x-20,H);g.stroke()}
+  const est=LOLNET.est;
+  if(!est){
+    g.fillStyle='#9fb3c8';g.font='bold 22px system-ui';
+    g.fillText('Nenhum duelo rolando agora',W/2-150,80);
+    g.font='16px system-ui';
+    g.fillText('Clique em "Desafiar alguém" para chamar a sala.',W/2-190,110);
+    return;
   }
-  L.barris.forEach(b=>b.t++);
-  L.efeitos.forEach(e=>e.t++);
-  L.efeitos=L.efeitos.filter(e=>e.t<24);
-  if(L.gp.hp<=0&&!L.fim){L.fim=Date.now();LOL.vitorias.da++;L.mensagem='Darius venceu a rodada 😖';lolSom(70,.4)}
-  if(L.da.hp<=0&&!L.fim){L.fim=Date.now();LOL.vitorias.gp++;L.mensagem='Você venceu a rodada! 🎉';lolSom(760,.3)}
-  if(L.fim&&Date.now()-L.fim>1500){L.fim=0;lolReset();return}
-  desenharLol();
+  /* barris */
+  (est.barris||[]).forEach(b=>{
+    g.fillStyle='#c98b3a';g.beginPath();g.arc(b.x,b.y-18,15,0,Math.PI*2);g.fill();
+    g.strokeStyle='#6b4a1a';g.lineWidth=3;g.beginPath();g.arc(b.x,b.y-18,15,0,Math.PI*2);g.stroke();
+  });
+  /* projéteis */
+  (est.projeteis||[]).forEach(pr=>{
+    g.fillStyle=pr.dano>8?'#ffd166':'#9fe8d0';
+    g.beginPath();g.arc(pr.x,pr.y,5,0,Math.PI*2);g.fill();
+  });
+  /* lutadores */
+  const ids=Object.keys(est.lutadores||{});
+  ids.forEach(id=>{const l=est.lutadores[id];if(l.hp>0)lolDesenharParticipante(g,l,id==='eu')});
+  ids.forEach(id=>{const l=est.lutadores[id];if(l.hp<=0)lolDesenharParticipante(g,l,id==='eu')});
+  /* efeitos */
+  (est.efeitos||[]).forEach(e=>{
+    const k=1-e.t/0.7;g.globalAlpha=Math.max(0,k);
+    g.font='30px system-ui';
+    g.fillText(e.tipo==='hit'?'💥':e.tipo==='gancho'?'🪝':'💣',e.x-15,e.y-70-k*24);
+    g.globalAlpha=1;
+  });
+  /* mensagem */
+  if(est.mensagem){
+    g.fillStyle='#ffe6b0';g.font='bold 20px system-ui';
+    g.fillText(est.mensagem,W/2-140,40);
+  }
+  /* placar */
+  const pl=$('lolPlacar');
+  if(pl){
+    const t=ids.map(id=>{const l=est.lutadores[id];return (l.nome||'?')+' '+(l.pontos||0)});
+    pl.textContent=t.length?t.join('  ·  '):'ninguém entrou no ringue';
+  }
 }
 function lolSom(f,v){
   try{
@@ -2685,56 +2961,74 @@ function lolSom(f,v){
     o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.3);
   }catch(e){}
 }
-function desenharLol(){
-  const cv=$('lolCanvas');if(!cv)return;
-  const g=cv.getContext&&cv.getContext('2d');if(!g||!g.fillRect)return;
-  const W=cv.width,H=cv.height;
-  /* arena */
-  g.fillStyle='#0d1a14';g.fillRect(0,0,W,H);
-  g.strokeStyle='rgba(90,209,168,.18)';g.lineWidth=2;
-  for(let i=0;i<12;i++){g.beginPath();g.moveTo(0,i*36);g.lineTo(W,i*36);g.stroke()}
-  /* chão */
-  g.fillStyle='#11241c';g.fillRect(0,H-90,W,90);
-  /* barris */
-  L.barris.forEach(b=>{
-    g.fillStyle='#c98b3a';
-    g.beginPath();g.arc(b.x,b.y-16,16,0,Math.PI*2);g.fill();
-    g.strokeStyle='#6b4a1a';g.lineWidth=3;g.beginPath();g.arc(b.x,b.y-16,16,0,Math.PI*2);g.stroke();
-  });
-  /* efeitos */
-  L.efeitos.forEach(e=>{
-    const k=e.t/24;
-    g.globalAlpha=1-k;
-    g.font='28px system-ui';
-    g.fillText(e.tipo==='gancho'?'🪓':'💥',e.x-14,e.y-60-k*30);
-    g.globalAlpha=1;
-  });
-  /* Gangplank */
-  if(L.gp.hp>0){g.font='46px system-ui';g.fillText('🏴‍☠️',L.gp.x-23,L.gp.y);}
-  /* Darius */
-  if(L.da.hp>0){g.font='46px system-ui';g.fillText('🪓',L.da.x-23,L.da.y);}
-  /* vidas */
-  const barra=(x,y,hp,cor)=>{
-    g.fillStyle='rgba(0,0,0,.6)';g.fillRect(x,y,160,14);
-    g.fillStyle=cor;g.fillRect(x,y,160*Math.max(0,hp)/100,14);
-    g.strokeStyle='#000';g.lineWidth=2;g.strokeRect(x,y,160,14);
-  };
-  barra(L.gp.x-80,L.gp.y-56,L.gp.hp,'#5ad1a8');
-  barra(L.da.x-80,L.da.y-56,L.da.hp,'#ff6b6b');
-  g.fillStyle='#cfe9dc';g.font='bold 16px system-ui';
-  g.fillText('Gangplank (você)',L.gp.x-70,L.gp.y+34);
-  g.fillText('Darius (bot)',L.da.x-50,L.da.y+34);
-  if(L.mensagem){g.fillStyle='#ffe6b0';g.font='bold 20px system-ui';g.fillText(L.mensagem,W/2-120,40)}
-}
 function montarHandlersLol(){
-  if($('lolGP'))$('lolGP').onclick=()=>lolBotao('gp');
-  if($('lolDarius'))$('lolDarius').onclick=()=>lolBotao('da');
-  if($('lolReset'))$('lolReset').onclick=()=>lolReset();
-  if($('lolFechar'))$('lolFechar').onclick=()=>fecharLol();
+  if($('lolFechar'))$('lolFechar').onclick=()=>lolFechar();
+  if($('lolAtaque'))$('lolAtaque').onclick=()=>lolAcao('atacar');
+  if($('lolHabilidade'))$('lolHabilidade').onclick=()=>lolAcao('habilidade');
+  if($('lolEsquiva'))$('lolEsquiva').onclick=()=>lolAcao('esquiva');
+  if($('lolCamp'))$('lolCamp').onchange=()=>{LOLNET.campeao=$('lolCamp').value;lolAcao('entrar')};
+  if($('lolDuelo'))$('lolDuelo').onclick=()=>{
+    if(!naSala){status('Entre numa sala para desafiar alguém.',true);return}
+    LOLNET.campeao=$('lolCamp')?$('lolCamp').value:'gp';
+    LOLNET.ativo=true;
+    if(souHost){
+      if(!LOLNET.est)LOLNET.est=lolCriarEstado();
+      lolAplicarAcao({acao:'entrar',quem:'eu',camp:LOLNET.campeao});
+      enviarEstadoLol();
+      $('lolDica').textContent='Arena aberta: quem entrar pelo Duelo 1v1 aparece no ringue.';
+    }else{
+      LOLNET.euId=null;LOLNET.queroLutar=true;
+      const msg={t:'lolPedido',de:meuNomeSala(),camp:LOLNET.campeao,chave:meuIdRede()||chaveAparelho()};
+      if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
+      $('lolDica').textContent='Pedido enviado ao anfitrião — quando ele abrir a arena, a luta começa.';
+    }
+  };
+  if($('lolSair'))$('lolSair').onclick=()=>{
+    if(souHost){
+      LOLNET.est=null;LOLNET.ativo=false;
+      avisar({t:'lolFim'});
+      $('lolDica').textContent='Arena encerrada para a sala.';
+    }else{
+      $('lolDica').textContent='Você saiu do ringue — dá para voltar pelo Desafiar.';
+      LOLNET.queroLutar=false;
+      lolAcao('sair');
+      LOLNET.est=null;LOLNET.euId=null;
+    }
+    desenharLol();
+  };
+  /* setas na tela (celular / quem não usa teclado) */
+  const andar=(dir,on)=>{
+    if(!naSala||!LOLNET.ativo)return;
+    if(on){if(dir<0)LOLNET.teclas.a=1;else LOLNET.teclas.d=1;LOLNET.dir=dir;lolAcao('andar')}
+    else{if(dir<0)LOLNET.teclas.a=0;else LOLNET.teclas.d=0;if(!LOLNET.teclas.a&&!LOLNET.teclas.d)lolAcao('parar')}
+  };
+  [['lolEsq',-1],['lolDir',1]].forEach(([id,dir])=>{
+    const b=$(id);if(!b)return;
+    b.onpointerdown=e=>{e.preventDefault();andar(dir,true)};
+    b.onpointerup=()=>andar(dir,false);
+    b.onpointerleave=()=>andar(dir,false);
+    b.onpointercancel=()=>andar(dir,false);
+  });
+  /* teclado */
+  document.addEventListener('keydown',ev=>{
+    if(!LOLNET.aberto||!LOLNET.ativo)return;
+    const t=ev.target;
+    if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'))return;
+    const k=ev.key.toLowerCase();
+    if(k==='a'){LOLNET.teclas.a=1;LOLNET.dir=-1;lolAcao('andar')}
+    if(k==='d'){LOLNET.teclas.d=1;LOLNET.dir=1;lolAcao('andar')}
+    if(k==='j')lolAcao('atacar');
+    if(k==='k')lolAcao('habilidade');
+    if(k==='l')lolAcao('esquiva');
+  });
+  document.addEventListener('keyup',ev=>{
+    const k=ev.key.toLowerCase();
+    if(k==='a'){LOLNET.teclas.a=0;if(!LOLNET.teclas.d)lolAcao('parar')}
+    if(k==='d'){LOLNET.teclas.d=0;if(!LOLNET.teclas.a)lolAcao('parar')}
+  });
 }
-/* o mini lol entra na barra de brincadeiras */
-document.querySelectorAll('[data-pod="lol"]').forEach(b=>{b.onclick=()=>abrirLol()});
-
+document.querySelectorAll('[data-pod="lol"]').forEach(b=>{b.onclick=()=>lolAbrir()});
+if($('btnMiniLolInicio'))$('btnMiniLolInicio').onclick=()=>lolAbrir();
 /* ---------- SOM DO FAAH: liberado nos dois lados ----------
    Os navegadores só deixam tocar som depois de um clique. Este módulo pede
    esse clique nas duas pontas (quem dá o bonk e quem leva), deixa cada um
@@ -3128,6 +3422,26 @@ $('btnHost').onclick=async()=>{
           if(k)alvo=k;
         }
         bonk(alvo,'🔨',d.nome||null,false,d.combo||1,d.forte);
+        return;
+      }
+      /* ---------- duelo 1v1: o anfitrião é o dono da verdade ---------- */
+      if(d.t==='lolAcao'){
+        lolAplicarAcao({...d,quem:d.quem||conn.peer});
+        enviarEstadoLol();
+        return;
+      }
+      if(d.t==='lolPedido'){
+        if(!LOLNET.est)LOLNET.est=lolCriarEstado();
+        const quem=d.chave||conn.peer;
+        lolAplicarAcao({acao:'entrar',quem,camp:d.camp||'gp',nome:d.de||''});
+        enviarEstadoLol();
+        if(LOLNET.aberto)desenharLol();
+        const nm=d.de||'Alguém';
+        if(LOLNET.est&&Object.keys(LOLNET.est.lutadores).length>=2){
+          status(nm+' entrou no duelo ⚔️ — o ringue está cheio, assista pela tela dele.');
+        }
+        dicaAdmin('⚔️ '+esc(nm)+' quer duelar.');
+        return;
       }
     });
     conn.on('close',()=>{const i=conns.indexOf(conn);if(i>=0)conns.splice(i,1);remover(conn.peer);renderHost();status('Alguém saiu da sala.')});
@@ -3303,6 +3617,30 @@ $('btnJoin').onclick=async()=>{
         else if(d.p==='derrubar')brincarLocal('derrubar','',{de:d.de||'admin',x:d.x,y:d.y});
         return;
       }
+      if(d.t==='lolFim'){LOLNET.est=null;LOLNET.ativo=false;desenharLol();return}
+      if(d.t==='lolEstado'){
+        if(!d.est)return;
+        if(!LOLNET.ativo){LOLNET.ativo=true;garantirTickLol()}
+        LOLNET.est=d.est;LOLNET.mapa=d.mapa||{};
+        /* o id do convidado no ringue é o id do peer, que o anfitrião conhece */
+        const meuPeer=meuIdRede();
+        if(meuPeer&&d.est.lutadores&&d.est.lutadores[meuPeer])LOLNET.euId=meuPeer;
+        if(LOLNET.queroLutar&&d.est.lutadores&&meuPeer&&!d.est.lutadores[meuPeer]&&Object.keys(d.est.lutadores).length<2){
+          try{connAviso.open&&connAviso.send({t:'lolAcao',acao:'entrar',quem:meuPeer,nome:meuNomeSala(),camp:LOLNET.campeao})}catch(e){}
+        }
+        garantirTickLol();
+        desenharLol();
+        return;
+      }
+      if(d.t==='lolFim'){
+        LOLNET.est=null;LOLNET.ativo=false;
+        if($('lolDica'))$('lolDica').textContent='A arena foi encerrada pelo anfitrião.';
+        desenharLol();return;
+      }
+      if(d.t==='morreu'){
+        salaMorreu(d.cod||codigoSala);
+        return;
+      }
       if(d.t==='som'){
         receberEstadoSom(d);
         if(d.pede)pedidoDeSom('Anfitrião');
@@ -3401,6 +3739,15 @@ $('btnJoin').onclick=async()=>{
   });
 };
 
+/* a sala morreu (o anfitrião saiu): sai limpo e avisa, sem deixar ninguém esperando */
+function salaMorreu(cod){
+  if(!naSala)return;
+  const era=TESTE.on;
+  dicaAdmin('🚪 O anfitrião saiu — a sala '+(cod||codigoSala)+' foi fechada.');
+  encerrarTudo('A sala <b>'+(cod||codigoSala)+'</b> foi fechada: o anfitrião saiu.');
+  try{toastNov('🚪 A sala foi fechada porque o anfitrião saiu.','',null,9000)}catch(e){}
+  void era;
+}
 /* sala que sumiu: oferece abrir de novo com o mesmo código (vira anfitrião) */
 function oferecerReabrir(codigo){
   const velho=document.getElementById('reabrir');if(velho)velho.remove();
@@ -3539,70 +3886,20 @@ function lerSala(codigo,ms){
   });
 }
 
-/* ---------- SALA QUE CONTINUA À MOSTRA POR 2 MINUTOS ----------
-   Quando o anfitrião (ou o último convidado) sai, ninguém mais responde pelo
-   código. Para a sala não sumir na hora, guardamos o "fantasma" dela no
-   localStorage por 2 minutos e publicamos no mural: aparece como "saiu agora —
-   dá para reabrir". Quem clicar tenta entrar; se ninguém ressuscitar a sala em
-   ~2s, o app oferece abrir uma sala nova com o mesmo código. */
-const FANTASMA_MS=120000;
-function lerFantasmas(){
-  let a=[];try{a=JSON.parse(localStorage.getItem('sdt-fantasmas')||'[]')}catch(e){a=[]}
-  const agora=Date.now();
-  a=a.filter(x=>x&&x.c&&(agora-x.saiu)<FANTASMA_MS);
-  return a;
+/* ---------- a sala morre junto com o anfitrião ----------
+   Antes a sala ficava "fantasma" por 2 minutos no mural. Isso deixava gente
+   batendo numa porta fechada. Agora: anfitrião saiu = sala fechada, e quem
+   estava dentro volta para a lista com um aviso claro. */
+function limparFantasmas(cod){
+  try{
+    let a=JSON.parse(localStorage.getItem('sdt-fantasmas')||'[]');
+    a=a.filter(x=>x&&x.c!==cod);
+    localStorage.setItem('sdt-fantasmas',JSON.stringify(a));
+  }catch(e){}
 }
-function gravarFantasmas(a){
-  const agora=Date.now();
-  try{localStorage.setItem('sdt-fantasmas',JSON.stringify(a.filter(x=>x&&x.c&&(agora-x.saiu)<FANTASMA_MS)))}catch(e){}
-}
-function plantarFantasma(dados,motivo){
-  if(!dados||!dados.c)return;
-  const a=lerFantasmas().filter(x=>x.c!==dados.c);
-  a.push({c:dados.c,n:dados.n||'Sala',q:dados.q||'',saiu:Date.now(),motivo:motivo||'saiu'});
-  gravarFantasmas(a);
-  publicarFantasma(dados);
-  mostrarFantasmasNaLista();
-}
-function publicarFantasma(dados){
-  /* entra no endereço da sala (fila-<CÓDIGO>) e responde por 2 min que a sala saiu */
-  if(!lobby.usar||!dados||!dados.c)return;
-  const fim=Date.now()+FANTASMA_MS;
-  const p=new Peer('fila-'+String(dados.c).toLowerCase());
-  const dono=p;
-  p.on('open',()=>{});
-  p.on('error',()=>{try{p.destroy()}catch(e){}});
-  p.on('connection',c=>{
-    c._lobby=true;
-    const d=()=>{try{c.send({t:'sala',...dados,vazio:1,fantasma:1})}catch(e){}};
-    c.on('open',d);c.on('data',d);
-    c.on('close',()=>{clearInterval(c._i)});
-    c._i=setInterval(()=>{if(!c.open||Date.now()>fim)clearInterval(c._i)},3000);
-  });
-  setTimeout(()=>{try{dono.destroy()}catch(e){}},FANTASMA_MS+500);
-}
-function mostrarFantasmasNaLista(){
-  const box=$('salas');if(!box)return;
-  const a=lerFantasmas().filter(x=>x.c!==codigoSala);
-  a.forEach(x=>{
-    if(box.querySelector('[data-fantasma="'+x.c+'"]'))return;
-    const seg=Math.max(0,Math.round((FANTASMA_MS-(Date.now()-x.saiu))/1000));
-    const it=document.createElement('div');it.className='sala-item fantasma';
-    it.setAttribute('data-fantasma',x.c);
-    const info=document.createElement('div');info.className='si-info';
-    const b=document.createElement('b');b.textContent=x.c;
-    const sp=document.createElement('span');sp.textContent=x.n+(x.q?' · '+x.q:'');
-    info.append(b,sp);
-    const meta=document.createElement('div');meta.className='si-meta';
-    meta.textContent='saiu agora · reabre por '+Math.ceil(seg/60)+' min';
-    const bt=document.createElement('button');bt.className='mini';bt.textContent='Tentar entrar';
-    bt.onclick=()=>entrarNaSala(x.c);
-    it.append(info,meta,bt);box.appendChild(it);
-  });
-}
-const fantasmasTimer=setInterval(()=>{try{mostrarFantasmasNaLista()}catch(e){}},15000);
+function mostrarFantasmasNaLista(){/* legado: a lista antiga de salas "saiu agora" não é mais usada */}
 
-/* --- descrição da minha sala --- */
+/* --- descrição da minha sala --- *//* --- descrição da minha sala --- */
 function dadosSala(){
   if(!codigoSala)return null;
   const q=Q[+($('qual').value)||0]||Q[0];
@@ -3884,6 +4181,10 @@ if('BroadcastChannel' in window)try{
 }catch(e){}
 let tiqueLobby=0;
 setInterval(()=>{
+  if(!naSala||TESTE.on)return;
+  try{if(ADMIN.on)aplicarPoderes()}catch(e){}
+},4000);
+setInterval(()=>{
   if(!lobby.usar||TESTE.on)return;
   tiqueLobby++;
   if(naSala)publicarSala();
@@ -3903,12 +4204,17 @@ agendarRapido();
 try{
   window.SDT={
     versao:VERSAO, ADMIN, som:SOM, pontos:()=>PT.n, qual:qualDesejada, somas:SOU_EMISSOR,
-    pedirQualidade, renderQualidade, aplicarEconomia, lerFantasmas, plantarFantasma,
-    lol:()=>({L,vitorias:LOL.vitorias}), abrirLol, fecharLol, lolReset,
+    pedirQualidade, renderQualidade, aplicarEconomia, salaMorreu,
+    lol:()=>({ativo:LOLNET.ativo,est:LOLNET.est,aberto:LOLNET.aberto,campeao:LOLNET.campeao,euId:LOLNET.euId,teclas:{...LOLNET.teclas}}),
+    lolAbrir:()=>lolAbrir(), lolFechar:()=>lolFechar(), lolAcao:(t)=>lolAcao(t),
+    hud:()=>{const h=document.getElementById('hudAdmin');const r=h.getBoundingClientRect();return{x:Math.round(r.left),y:Math.round(r.top),on:h.classList.contains('on')}},
     vols:VOLS, somente:(v)=>{if(v!==undefined)somenteEste=v;aplicarSolista();return somenteEste},
     sala:()=>({naSala,codigoSala,souHost,pessoas,audios:Object.keys(auditRemoto),telas:Object.keys(telasConv)}),
     economia:()=>({ligado:economia,pausado:ecoPausado}),
     links:()=>({aviso:!!(connAviso&&connAviso.open),conns:conns.length,host:!!souHost}),
+    idRede:()=>meuIdRede(),
+    admin:(on)=>{if(on===undefined)return !!ADMIN.on;if(on){ADMIN.on=true;marcarAdmin()}else desligarAdmin();return !!ADMIN.on},
+    poder:(p)=>poderAdmin(p),
     liberarSom, receberEstadoSom, enviarEstadoSom
   };
 }catch(e){}
