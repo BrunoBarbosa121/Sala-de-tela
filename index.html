@@ -221,6 +221,20 @@ details.avancado h3{margin-top:12px}
 #adminZona .chip-op{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
   border:1px solid var(--line);background:var(--bg);font-size:.82rem}
 #adminZona .chip-op.on{border-color:#ffd166;box-shadow:0 0 12px rgba(255,209,102,.35);color:#ffd166}
+.versao{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.78rem;color:#ffd166}
+#btnNovidades{color:#ffd166;border-color:rgba(255,209,102,.5)}
+.nov-lista{margin:8px 0 0;padding-left:18px;font-size:.88rem;color:var(--text)}
+.nov-lista li{margin:4px 0}
+.toast-nov{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;
+  max-width:calc(100vw - 24px);padding:10px 14px;border-radius:12px;font-size:.86rem;
+  background:#161616;border:1px solid rgba(255,209,102,.55);color:var(--text);
+  box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast-nov button{margin:0}
+#dicaAdmin{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:91;
+  padding:8px 14px;border-radius:999px;font-size:.8rem;font-weight:700;
+  background:linear-gradient(90deg,#ffe29a,#ffb347);color:#3a2400;
+  box-shadow:0 8px 24px rgba(255,180,60,.4);pointer-events:none}
 /* efeitos exclusivos do admin */
 .anel-choque{position:fixed;z-index:72;pointer-events:none;border:6px solid #7ef0ff;border-radius:50%;
   animation:anel .9s ease-out forwards;box-shadow:0 0 30px #7ef0ff,inset 0 0 30px #7ef0ff}
@@ -368,13 +382,18 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
   <span class="sessao-acoes">
     <button id="btnEntrarRapido" class="sec mini" style="margin:0" hidden>Entrar de novo</button>
     <button id="btnSairRapido" class="sec mini" style="margin:0">Sair</button>
-    <button id="btnAdmin" class="sec mini" style="margin:0">Entrar como admin</button>
+    <span id="versaoBox" class="versao" hidden>
+      <span id="versaoTxt"></span>
+      <button id="btnAtualizar" class="sec mini" style="margin:0">Atualizar agora</button>
+      <button id="btnVerNovidades" class="sec mini" style="margin:0" hidden>Ver o que mudou</button>
+    </span>
+    <button id="btnNovidades" class="sec mini" style="margin:0" hidden>🔄 Novidades</button>
   </span>
 </div>
 
 <div id="loginAdmin" class="card" hidden style="margin-bottom:16px">
-  <h3 style="margin-top:0">Entrar como administrador</h3>
-  <div class="nota">A chave fica salva só neste navegador (localStorage) e é validada por hash — não é login de servidor.</div>
+  <h3 style="margin-top:0">👑 Modo administrador</h3>
+  <div class="nota">Esta área não aparece em lugar nenhum do site: ela só abre com a sequência secreta ou com a chave. A chave é conferida por hash no próprio navegador — só o hash fica salvo, nunca a chave.</div>
   <label for="chaveAdmin">Chave de administrador</label>
   <input id="chaveAdmin" type="password" autocomplete="off" placeholder="••••••••">
   <div class="row" style="margin-top:10px">
@@ -382,6 +401,17 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
     <button id="btnFecharLogin" class="sec" style="margin:0">Cancelar</button>
   </div>
   <div id="adminErro" class="nota" style="color:var(--bad)"></div>
+</div>
+
+<div id="novidades" class="card" hidden style="margin-bottom:16px">
+  <h3 style="margin-top:0">🔄 O que mudou</h3>
+  <div class="nota" id="novidadesMeta"></div>
+  <ul id="novidadesLista" class="nov-lista"></ul>
+  <div class="row" style="margin-top:10px">
+    <button id="btnAtualizar2" style="margin:0">Atualizar agora</button>
+    <button id="btnFecharNovidades" class="sec" style="margin:0">Fechar</button>
+  </div>
+  <div class="nota" style="margin-top:8px">Atualizar recarrega a página. Se você estiver numa sala, é preciso entrar de novo depois.</div>
 </div>
 
 <div id="inicio">
@@ -403,6 +433,10 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
     <h2>👑 Área do administrador <span class="pill-admin">você</span></h2>
     <div class="nota">Você está logado como dono do site. Aqui ficam os poderes extras.</div>
     <div id="adminZona"></div>
+    <div class="row" style="margin-top:10px">
+      <button id="btnSairAdmin" class="sec mini" style="margin:0">Sair do modo admin</button>
+      <span class="nota" style="margin:0">a sequência secreta continua valendo</span>
+    </div>
   </section>
 
   <div class="cols">
@@ -1534,6 +1568,118 @@ let ultimaSala='';
 /* guarda o último código que entrei/criei */
 function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'</b>');}
 
+/* ---------- VERSÃO E ATUALIZAÇÃO AUTOMÁTICA ----------
+   Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
+   atualização. Então a página pergunta sozinha, de tempos em tempos, se
+   publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
+const VERSAO='2026.11.30-2';
+const VERSAO_KEY='sdt-versao-vista';
+let versaoNova='';
+const NOVIDADES=[
+  'Área do administrador agora é secreta: só abre com a sequência de teclas.',
+  'Aviso de versão nova: aparece um botão "Atualizar agora" quando eu publico algo.',
+  'A página se atualiza sozinha quando está aberta em outra aba (sem atrapalhar quem está na sala).'
+];
+function $nov(){return document.getElementById('novidades')}
+function mostrarNovidades(){
+  const box=$nov();if(!box)return;
+  const meta=document.getElementById('novidadesMeta');
+  if(meta)meta.innerHTML=versaoNova
+    ? 'Versão nova disponível: <b>'+versaoNova+'</b> (você está na '+VERSAO+').'
+    : 'Você está na versão <b>'+VERSAO+'</b> — é a mais nova.';
+  const ul=document.getElementById('novidadesLista');
+  if(ul){ul.innerHTML='';NOVIDADES.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)})}
+  const b2=document.getElementById('btnAtualizar2');
+  if(b2)b2.hidden=!versaoNova;
+  box.hidden=!box.hidden;
+}
+function marcarVersaoNova(v){
+  versaoNova=v||'';
+  const box=document.getElementById('versaoBox'),txt=document.getElementById('versaoTxt'),btn=document.getElementById('btnNovidades'),btn2=document.getElementById('btnVerNovidades');
+  if(box)box.hidden=!versaoNova;
+  if(txt)txt.textContent='Versão nova: '+versaoNova;
+  if(btn)btn.hidden=!!versaoNova;
+  if(btn2)btn2.hidden=!versaoNova;
+  if(versaoNova)toastNov('🔄 Saiu versão nova ('+versaoNova+').','Atualizar agora',atualizarAgora);
+}
+function toastNov(txt,rotulo,fn,ms){
+  const antigo=document.querySelector('.toast-nov');if(antigo)antigo.remove();
+  const d=document.createElement('div');d.className='toast-nov';
+  const sp=document.createElement('span');sp.innerHTML=txt;d.appendChild(sp);
+  if(rotulo){
+    const b=document.createElement('button');b.className='sec mini';b.style.margin='0';b.textContent=rotulo;b.onclick=fn;d.appendChild(b);
+    const x=document.createElement('button');x.className='sec mini';x.style.margin='0';x.textContent='✕';
+    x.onclick=()=>d.remove();d.appendChild(x);
+  }
+  document.body.appendChild(d);
+  setTimeout(()=>{try{d.remove()}catch(e){}},ms||12000);
+  return d;
+}
+function atualizarAgora(){
+  try{localStorage.setItem('sdt-atualizando',versaoNova||VERSAO)}catch(e){}
+  /* pede ao service worker que jogue fora o cache antigo antes de recarregar */
+  const ir=()=>location.reload();
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller){
+    try{
+      const c=new MessageChannel();
+      c.port1.onmessage=ir;
+      navigator.serviceWorker.controller.postMessage({t:'limpar'},[c.port2]);
+      setTimeout(ir,900);
+      return;
+    }catch(e){}
+  }
+  ir();
+}
+async function lerVersaoRemota(){
+  try{
+    const r=await fetch('versao.json?ts='+Date.now(),{cache:'no-store'});
+    if(!r.ok)return null;
+    const j=await r.json();
+    return (j&&j.v)?j:null;
+  }catch(e){return null}
+}
+let checandoVersao=false;
+async function verificarVersao(){
+  if(checandoVersao||!navigator.onLine)return;
+  checandoVersao=true;
+  try{
+    const j=await lerVersaoRemota();
+    if(!j){marcarVersaoNova('');return}
+    if(j.v&&j.v!==VERSAO){
+      marcarVersaoNova(j.v);
+      /* se a aba está escondida (ninguém olhando) e não está numa sala,
+         atualiza sozinha: é o "sem dar F5" de verdade. */
+      if(document.visibilityState==='hidden'&&!naSala)atualizarAgora();
+    }else{
+      marcarVersaoNova('');
+    }
+  }finally{checandoVersao=false}
+}
+/* aviso "atualizado!" depois do reload */
+(function(){
+  let alvo='';
+  try{alvo=localStorage.getItem('sdt-atualizando')||'';if(alvo)localStorage.removeItem('sdt-atualizando')}catch(e){}
+  if(alvo){
+    setTimeout(()=>toastNov('✅ Página atualizada — você está na versão <b>'+VERSAO+'</b>.','🔄 Novidades',mostrarNovidades,9000),1200);
+  }
+})();
+const bv=document.getElementById('btnAtualizar'),bv2=document.getElementById('btnAtualizar2');
+if(bv)bv.onclick=atualizarAgora;
+if(bv2)bv2.onclick=atualizarAgora;
+const bn=document.getElementById('btnNovidades'),bvn=document.getElementById('btnVerNovidades'),bfn=document.getElementById('btnFecharNovidades');
+if(bn)bn.onclick=mostrarNovidades;
+if(bvn)bvn.onclick=mostrarNovidades;
+if(bfn)bfn.onclick=()=>{$nov().hidden=true};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verificarVersao()});
+window.addEventListener('online',verificarVersao);
+try{
+  const t=setTimeout(()=>{verificarVersao();setInterval(verificarVersao,180000)},6000);
+  window.addEventListener('beforeunload',()=>clearTimeout(t));
+}catch(e){}
+if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener){
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='nova-versao')verificarVersao()});
+}
+
 /* ---------- ADMIN ----------
    Sem servidor, "admin" é validado no próprio navegador: guardamos só o HASH
    SHA-256 da chave (nunca a chave). Não é segurança de verdade — é cargo/cargo
@@ -1553,7 +1699,6 @@ function marcarAdmin(){
   $('tagAdmin').hidden=false;
   $('cardAdmin').hidden=false;
   $('cardTeste').hidden=false;
-  $('btnAdmin').hidden=true;
   $('loginAdmin').hidden=true;
   $('chaveAdmin').value='';
   montarAdminZona();
@@ -1623,8 +1768,62 @@ function seloAdmin(){
   ef.appendChild(d);setTimeout(()=>d.remove(),2000);
   efeitoAdmin('relampago');
 }
-$('btnAdmin').onclick=()=>{$('loginAdmin').hidden=!$('loginAdmin').hidden;$('chaveAdmin').focus()};
-$('btnFecharLogin').onclick=()=>{$('loginAdmin').hidden=true};
+$('chaveAdmin').onkeydown=e=>{if(e.key==='Enter')$('btnEntrarAdmin').click()};
+(async()=>{
+  const salvo=adminSalvo();
+  if(!salvo)return;
+  const h=await sha256(ADMIN_SALT+'#');   /* só para garantir que crypto funciona */
+  if(salvo===ADMIN_HASH){ADMIN.on=true;marcarAdmin()}
+})();
+
+/* a área do admin é INVISÍVEL: não existe botão em lugar nenhum.
+   Digite a sequência secreta (letras, uma por uma, fora de campos de texto)
+   e o painel da chave aparece por 40 segundos. */
+const ADMIN_SEQ='faaah';
+let seqBuf='';
+function dicaAdmin(txt,ms){
+  const velho=document.getElementById('dicaAdmin');if(velho)velho.remove();
+  const d=document.createElement('div');d.id='dicaAdmin';d.textContent=txt;
+  document.body.appendChild(d);
+  setTimeout(()=>{try{d.remove()}catch(e){}},ms||4200);
+}
+function abrirPainelAdmin(){
+  const l=$('loginAdmin');if(!l)return;
+  l.hidden=false;
+  const k=$('chaveAdmin');if(k){k.value='';k.focus()}
+  l.scrollIntoView({block:'center',behavior:'smooth'});
+}
+function fecharPainelAdmin(){const l=$('loginAdmin');if(l)l.hidden=true;seqBuf=''}
+function empurrarSeq(ch){
+  seqBuf=(seqBuf+ch).slice(-ADMIN_SEQ.length);
+  if(seqBuf===ADMIN_SEQ){
+    seqBuf='';
+    dicaAdmin('👑 Sequência secreta certa! Digite a chave.');
+    abrirPainelAdmin();
+  }
+}
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const l=$('loginAdmin');
+  if(e.key==='Escape'){
+    if(l&&!l.hidden){fecharPainelAdmin();return}
+    const n=$('novidades');if(n&&!n.hidden){n.hidden=true;return}
+  }
+  const t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
+  if(!e.key||e.key.length!==1)return;
+  empurrarSeq(e.key.toLowerCase());
+});
+$('btnFecharLogin').onclick=fecharPainelAdmin;
+if($('btnSairAdmin'))$('btnSairAdmin').onclick=()=>{
+  try{localStorage.removeItem('sdt-admin')}catch(e){}
+  ADMIN.on=false;
+  document.documentElement.classList.remove('isAdmin','modo-zoiudo');
+  ADMIN.mods.zoiudo=false;
+  ['tagAdmin','cardAdmin','cardTeste'].forEach(id=>{const el=$(id);if(el)el.hidden=true});
+  const l=$('loginAdmin');if(l)l.hidden=true;
+  status('Modo administrador desligado neste navegador.');
+};
 $('btnEntrarAdmin').onclick=async()=>{
   const k=$('chaveAdmin').value.trim();
   $('adminErro').textContent='';
@@ -1638,13 +1837,7 @@ $('btnEntrarAdmin').onclick=async()=>{
     $('chaveAdmin').select();
   }
 };
-$('chaveAdmin').onkeydown=e=>{if(e.key==='Enter')$('btnEntrarAdmin').click()};
-(async()=>{
-  const salvo=adminSalvo();
-  if(!salvo)return;
-  const h=await sha256(ADMIN_SALT+'#');   /* só para garantir que crypto funciona */
-  if(salvo===ADMIN_HASH){ADMIN.on=true;marcarAdmin()}
-})();
+
 
 /* ---------- sala de teste (local, sem rede) ---------- */
 const TESTE={on:false,timer:null,falar:true};
