@@ -553,16 +553,8 @@ html.souRei .pers.eu .moldura{border-color:#ffd166;box-shadow:0 0 20px rgba(255,
 #iaChat .ia-linha input{flex:1;min-width:0;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.16);
   border-radius:9px;color:#eaf7f1;padding:8px 10px;font:600 .82rem system-ui,sans-serif}
 #iaChat .ia-linha input:focus{outline:none;border-color:#5ad1a8}
-#testeSite{position:fixed;right:16px;bottom:16px;z-index:130;width:min(420px,94vw);max-height:70vh;overflow:auto;
   background:linear-gradient(170deg,rgba(16,26,22,.99),rgba(8,12,14,.99));border:1px solid rgba(90,209,168,.5);
   border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.7);padding:10px 12px;color:#dff7ee}
-#testeSite .ts-topo{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.88rem}
-#testeSite .ts-x{background:none;border:0;color:#5ad1a8;font-size:1rem;cursor:pointer}
-#testeSite .ts-lista{margin:8px 0;display:flex;flex-direction:column;gap:4px}
-#testeSite .ts-item{font:600 .74rem/1.3 system-ui,sans-serif;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.04)}
-#testeSite .ts-item.ok{border-left:3px solid #5ad1a8}
-#testeSite .ts-item.ruim{border-left:3px solid #ff7a7a;color:#ffd7d7}
-#testeSite .ts-fim{font-weight:800;font-size:.8rem;color:#8fffcf;border-top:1px solid rgba(90,209,168,.3);padding-top:6px}
 #regAdmin{flex-basis:100%;max-height:120px;overflow:auto;font:600 .66rem/1.35 ui-monospace,monospace;
   color:#9fb3c8;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08);border-radius:6px;
   padding:6px 8px;white-space:pre-wrap}
@@ -778,15 +770,6 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
 </div>
 
 <div id="inicio">
-  <section class="card" id="cardTeste" style="margin-bottom:16px" hidden>
-    <h2>🧪 Testar sem ninguém <span class="pill-admin">admin</span></h2>
-    <div class="nota">Entra numa sala de teste com 3 personagens de mentira (que falam sozinhos) para conferir os botões: bonk, mutar, trocar personagem, mover o painel. Não usa rede nem microfone.</div>
-    <div class="row" style="margin-top:10px">
-      <button id="btnTeste" class="sec" style="margin:0">Entrar na sala de teste</button>
-      <button id="btnTesteSair" class="sec" style="margin:0" hidden>Sair do teste</button>
-      <label class="chk" style="margin:0"><input type="checkbox" id="chkFalarFake" checked> personagens falam sozinhos</label>
-    </div>
-  </section>
 
   <section class="card painel-inicio" aria-label="Entrar ou criar sala">
     <div class="pi-topo">
@@ -1151,14 +1134,11 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
 const Q=[{w:1280,h:720,fps:30,kbps:3500},{w:960,h:540,fps:24,kbps:1800},{w:1920,h:1080,fps:30,kbps:6000},
   {w:1920,h:1080,fps:60,kbps:9000},{w:2560,h:1440,fps:30,kbps:12000},{w:3840,h:2160,fps:30,kbps:20000}];
 const $=id=>document.getElementById(id);
-/* os dois sinais que todo o site consulta (admin e sala de teste) existem antes
-   de qualquer função: assim ninguém tropeça em "undefined" durante o carregamento */
-const TESTE={on:false,timer:null,falar:true};
+/* o sinal do admin existe antes de qualquer função: assim ninguém tropeça em
+   "undefined" durante o carregamento */
 const ADMIN={on:false,mods:{zoiudo:false,embaralha:false,relampago:false},
   expira:0,timer:null,fim:null,
   alvo:'' /* em quem os poderes batem: vazio = a sala inteira */};
-/* a sala de teste (personagens de mentira) é do dono; o sinal existe desde o
-   começo porque o resto do site pergunta por ele antes de carregar o resto */
 let peer,mic,ctx,cad=null,gtela=null,mudo=false,tracksToStop=[],souHost=false,naSala=false,codigoSala='',vozHost=null;
 let vtHost=null,callsHost=[];
 const MUDO={};            /* quem o anfitrião silenciou: {chave:true} */
@@ -1433,7 +1413,7 @@ function criarCadeia(c,stream){
 }
 const buf=new Float32Array(1024);let aberto=Date.now();
 setInterval(()=>{
-  if(!cad||TESTE.on)return;
+  if(!cad)return;
   cad.an.getFloatTimeDomainData(buf);
   let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
   const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-8);
@@ -1568,7 +1548,7 @@ function refletirFala(){
 }
 setInterval(()=>{
   if(!CFG.on)return;
-  if(TESTE.on)return;            /* na sala de teste quem manda é o simulador */
+  
   let gr=null;
   const agoraFalantes=new Set();
   for(const id in pessoas){
@@ -2381,7 +2361,7 @@ function elementoFonte(c,el){
 /* um laço só para todos: lê o nível e corrige o ganho devagar */
 function medirAuto(){
   if(!ctx)return;
-  const agir=AUTO.ligado&&(naSala||TESTE.on);
+  const agir=AUTO.ligado&&naSala;
   AUTO.canal.forEach(ch=>{
     try{
       if(!ch.el.isConnected){AUTO.canal.delete(ch.id);return}
@@ -2560,12 +2540,36 @@ function tocarGrito(pitch){
 /* a música de entrada é UMA por visita: entrar, voltar à aba ou abrir outra
    conexão não pode recomeçar o tema (era o que enchia o saco). Das próximas
    vezes só toca se alguém pedir (🎵) ou se passar bastante tempo. */
-const ENTRADA={feita:0,ultima:0,minimo:15*60*1000};
+const ENTRADA={feita:0,ultima:0};
+/* marca de "já tocou nesta visita": um F5 conta como visita nova, mas trocar de
+   tela, entrar numa sala ou abrir outra conexão NÃO. */
+function marcaVisita(){try{return sessionStorage.getItem('sdt-entrada')||''}catch(e){return ''}}
+function marcarEntrada(){try{sessionStorage.setItem('sdt-entrada',String(Date.now()))}catch(e){}}
 function tocarEntradaHonra(){
-  try{if(!SOM.escuta)return}catch(e){}
-  const agora=Date.now();
-  if(ENTRADA.feita&&agora-ENTRADA.ultima<ENTRADA.minimo)return false;
-  ENTRADA.feita=1;ENTRADA.ultima=agora;
+  try{if(!SOM.escuta)return false}catch(e){}
+  /* navegador só deixa tocar depois de um gesto: se ainda não houve, espera o
+     primeiro toque na tela e toca uma vez só (nunca duas músicas juntas) */
+  try{
+    const c=ctx;
+    if(!c||c.state==='suspended'){
+      if(ENTRADA.esperando)return false;
+      ENTRADA.esperando=1;
+      const soltar=()=>{
+        document.removeEventListener('pointerdown',soltar,true);
+        ENTRADA.esperando=0;
+        const visita=marcaVisita();
+        if(visita&&Date.now()-Number(visita)<5000)return;
+        marcarEntrada();ENTRADA.feita=1;ENTRADA.ultima=Date.now();
+        try{tocarInteracao('honra',{dur:5,pitch:1.35,vol:.7,bus:'tema'})}catch(e){}
+      };
+      document.addEventListener('pointerdown',soltar,true);
+      return false;
+    }
+  }catch(e){}
+  const visita=marcaVisita();
+  if(visita&&Date.now()-Number(visita)<5000)return false;   /* já tocou agora */
+  marcarEntrada();
+  ENTRADA.feita=1;ENTRADA.ultima=Date.now();
   /* 5 segundos a 1.35×: acelerado o bastante para dar energia, sem virar
      aquela musiquinha de desenho animado (1.7× ficava corrido demais) */
   const ok=tocarInteracao('honra',{dur:5,pitch:1.35,vol:.8,bus:'tema'});
@@ -2632,7 +2636,7 @@ function subirPonto(txt,x,y){
 }
 /* manda a brincadeira para a sala inteira; quem recebe chama brincarLocal */
 function brincar(tipo,alvo,atraso){
-  if(TESTE.on){brincarLocal(tipo,alvo,{de:quemNome(),meu:true});return true}
+  
   if(!naSala)return false;
   const msg={t:'poder',p:tipo,alvo:alvo||'',de:quemNome(),x:Math.round(lastX),y:Math.round(lastY)};
   if(souHost)avisar(msg);
@@ -2915,13 +2919,13 @@ function cliquePalco(ev){
 function encerrarTudo(motivo){
   /* limpa o ajuste automático de voz: nada de canal pendurado na próxima sala */
   try{AUTO.canal.clear();AUTO.bus.clear()}catch(e){}
-  try{clearInterval(TESTE.timer)}catch(e){}
+  
   /* se quem sai é o anfitrião, a sala MORRE: ninguém fica esperando sozinho */
-  if(!TESTE.on&&codigoSala&&souHost){
+  if(codigoSala&&souHost){
     try{avisar({t:'morreu',cod:codigoSala})}catch(e){}
     try{limparFantasmas(codigoSala)}catch(e){}
   }
-  TESTE.on=false;
+  
   try{fecharPortaSala()}catch(e){}
   clearInterval(lobby.timerBate);
   /* para tudo que estava aberto */
@@ -2947,7 +2951,6 @@ function encerrarTudo(motivo){
   $('inicio').style.display='block';
   $('qualSalaBox').hidden=true;$('painelHost').hidden=true;$('souHostTag').hidden=true;
   $('chkRelay').checked=false;$('lblRelay').hidden=true;
-  $('btnTesteSair').hidden=true;$('btnTeste').disabled=false;
   $('video').srcObject=null;$('extras').innerHTML='';
   $('pessoas').className='nota';$('pessoas').textContent='Ninguém entrou ainda.';
   $('lista').innerHTML='';$('qtd').textContent='0';$('qtd2').textContent='0';
@@ -2957,7 +2960,7 @@ function encerrarTudo(motivo){
   status('');
   /* volta a garantir tela cheia desligada */
   if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
-  try{renderSalas();mostrarFantasmasNaLista();if(lobby.usar&&!TESTE.on)ligarLobby()}catch(e){}
+  try{renderSalas();mostrarFantasmasNaLista();if(lobby.usar)ligarLobby()}catch(e){}
   try{setTimeout(()=>{if(naSala)cuidarMural()},200)}catch(e){}   /* sala vazia sai do mural */
 }
 function atualizarSessao(txt){
@@ -2975,11 +2978,12 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-20';
+const VERSAO='2026.11.30-21';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
+  ['2026.11.30-21','🚫 acabou o teste automático: nada roda sozinho quando você entra (o "teste do site" e a sala de teste de mentira saíram de vez) · 🤫 a música de entrada toca UMA vez por visita e só depois do seu primeiro toque na tela · 🔄 conserto da atualização: o site agora vem sempre da rede (o cache do navegador estava servindo a versão velha, com o teste) e a página se corrige sozinha na primeira visita · 🏷️ botão "Versão" no painel do dono mostra o que está rodando · versão 2026.11.30-21'],
   ['2026.11.30-20','🧹 saiu o analisador automático (e a aba Auto de vez) — nada de teste rodando sozinho · 🎵 a música de entrada toca UMA vez por visita (entrar, voltar à aba ou abrir outra conexão não recomeça) e quem pede o tema é quem ouve, sem eco duplicado · 👑 no modo admin o Zé da Sala sai da tela e para de falar · 🚪 admin de verdade: escolha o alvo 🎯, relâmpago/dia na pessoa, golpe em todos, coroar, expulsar, liberar ou silenciar a sala · versão 2026.11.30-20'],
   ['2026.11.30-19','📐 a chamada ficou compacta (372 px): cabeçalho em ícones, brincadeiras numa linha só e o resto no ⋯ · 🧹 painel do dono sem fila de testes (só online, analisar, mural e encerrar) · 🤖 o teste do site agora roda SOZINHO de tempos em tempos, conserta o que acha e mostra o resultado na aba Auto · 🐵 o personagem troca no botão do cabeçalho · versão 2026.11.30-19'],
   ['2026.11.30-18','🎨 layout novo: o painel Som virou 4 abas (Voz · Sons · Quem está online · Auto) com cartões e muito menos texto · 🔊 volume automático: cada voz é medida e nivelada na hora (e um limitador impede grito estourado) · 🟢 aba "Quem está online" só para o dono, com IP público, aparelho e salas · 🤖 auto analisador do site: acha o defeito, conserta o que dá e revisa a cada minuto · 🗣️ a IA fala certo (voz pt-BR, sem ler emoji, com pausa) · ⚡ efeitos agora aparecem na frente de tudo e o botão Grito não dispara mais brincadeira aleatória'],
@@ -3033,6 +3037,16 @@ function atualizarAgora(){
   try{localStorage.setItem('sdt-atualizando',versaoNova||VERSAO)}catch(e){}
   /* pede ao service worker que jogue fora o cache antigo antes de recarregar */
   const ir=()=>location.reload();
+  /* primeiro manda o service worker novo assumir: sem isso o velho continuava
+     servindo o index antigo (era o que fazia o site parecer que não atualizava) */
+  try{
+    if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){
+      navigator.serviceWorker.getRegistration().then(r=>{
+        if(r)r.update().catch(()=>{});
+        if(r&&r.waiting)r.waiting.postMessage({t:'assumir'});
+      }).catch(()=>{});
+    }
+  }catch(e){}
   if(navigator.serviceWorker&&navigator.serviceWorker.controller){
     try{
       const c=new MessageChannel();
@@ -3052,6 +3066,7 @@ async function lerVersaoRemota(){
     return (j&&j.v)?j:null;
   }catch(e){return null}
 }
+try{setTimeout(()=>{conferirSeEstouVelho()},1500)}catch(e){}
 let checandoVersao=false;
 async function verificarVersao(){
   if(checandoVersao||!navigator.onLine)return;
@@ -3069,6 +3084,18 @@ async function verificarVersao(){
     }
   }finally{checandoVersao=false}
 }
+/* Se esta página é de uma versão anterior (cache antigo do navegador), some com
+   ela: recarrega uma vez, sem barulho e sem rodar nada antes. É o que impede o
+   site velho de reaparecer com aquele teste automático. */
+async function conferirSeEstouVelho(){
+  if(sessionStorage.getItem('sdt-velho-checado'))return false;
+  try{sessionStorage.setItem('sdt-velho-checado','1')}catch(e){}
+  const j=await lerVersaoRemota();
+  if(!j||!j.v||j.v===VERSAO)return false;
+  try{localStorage.setItem('sdt-atualizando',j.v)}catch(e){}
+  try{location.reload()}catch(e){}
+  return true;
+}
 /* aviso "atualizado!" depois do reload */
 (function(){
   let alvo='';
@@ -3083,7 +3110,7 @@ if(bv2)bv2.onclick=atualizarAgora;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verificarVersao()});
 window.addEventListener('online',verificarVersao);
 try{
-  const t=setTimeout(()=>{verificarVersao();setInterval(verificarVersao,180000)},6000);
+  const t=setTimeout(()=>{verificarVersao();setInterval(verificarVersao,45000)},4000);
   window.addEventListener('beforeunload',()=>clearTimeout(t));
 }catch(e){}
 if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener){
@@ -3096,8 +3123,6 @@ if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener){
    servidor. O acesso fica num HUD 👑 flutuante que pode ser arrastado. */
 const ADMIN_SEQ='xdxd';
 const ADMIN_DURACAO=10*60*1000;   /* os poderes valem 10 minutos e desligam sozinhos */
-/* a sala de teste (personagens de mentira) é do dono; o sinal existe desde o
-   começo porque o resto do site pergunta por ele antes de carregar tudo */
 /* nada de cargo salvo: quem não digitou xdxd não tem admin, nunca "por engano" */
 function adminSalvo(){return false}
 function salvarAdmin(){try{localStorage.removeItem('sdt-admin')}catch(e){}}
@@ -3143,7 +3168,6 @@ function marcarAdmin(semPrazo){
   if(!semPrazo)armarPrazoAdmin();
   document.documentElement.classList.add('isAdmin');
   const tag=$('tagAdmin');if(tag)tag.hidden=false;
-  const ct=$('cardTeste');if(ct)ct.hidden=false;
   const hud=$('hudAdmin');if(hud){hud.hidden=false;hud.classList.add('on')}
   posicionarHud();
   montarAdminZona();
@@ -3161,7 +3185,7 @@ function desligarAdmin(aviso){
   document.documentElement.classList.remove('isAdmin','modo-zoiudo');
   ADMIN.mods.zoiudo=false;
   try{ZOI.on=false;desligarSomChapado()}catch(e){}
-  ['tagAdmin','cardTeste'].forEach(id=>{const el=$(id);if(el)el.hidden=true});
+  ['tagAdmin'].forEach(id=>{const el=$(id);if(el)el.hidden=true});
   const hud=$('hudAdmin');if(hud){hud.classList.remove('on');hud.hidden=true}
   const ap=$('adminPoderes');if(ap)ap.hidden=true;
   const az=$('adminZona');if(az)az.classList.remove('on');
@@ -3227,7 +3251,7 @@ function montarAdminZona(){
   add('⏱️ Combo de 5',()=>{
     const o=Object.keys(pessoas).find(k=>k!=='eu');
     for(let i=1;i<=COMBO.limite;i++)setTimeout(()=>o?golpe(o,'🔨',true):bonk('eu','🔨','admin',false,i,i>=COMBO.limite),420*i);
-    if(naSala&&!TESTE.on){
+    if(naSala){
       const msg={t:'admin',p:'golpetodoscombo',de:'admin'};
       if(souHost)avisar(msg);else if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
     }
@@ -3293,6 +3317,19 @@ function montarPainelTecnico(){
     try{pararLobby()}catch(e){}
     setTimeout(()=>{try{ligarLobby();registrar('mural reiniciado')}catch(e){}},400);
   });
+  bt('🏷️ Versão',()=>{
+    const sp=document.getElementById('sdt-versao-rodando');
+    const noAr=(sp&&sp.dataset.remota)||'';
+    const txt='rodando '+VERSAO+(noAr?(' · no ar '+noAr+(noAr!==VERSAO?' (desatualizado!)':'')):'');
+    registrar(txt);
+    toastNov('🏷️ <b>'+esc(txt)+'</b>',noAr&&noAr!==VERSAO?'Atualizar agora':'',noAr&&noAr!==VERSAO?atualizarAgora:null,9000);
+  });
+  /* guarda a versão que está no ar (para comparar com a que roda aqui) */
+  try{
+    let sp=document.getElementById('sdt-versao-rodando');
+    if(!sp){sp=document.createElement('span');sp.id='sdt-versao-rodando';sp.hidden=true;document.body.appendChild(sp)}
+    if(!sp.dataset.remota)lerVersaoRemota().then(j=>{if(j&&j.v)sp.dataset.remota=j.v}).catch(()=>{});
+  }catch(e){}
   bt('🚪 Encerrar a sala',()=>{
     if(!naSala)return registrar('você não está numa sala');
     try{avisar({t:'morreu',motivo:'O dono do site encerrou a sala.'})}catch(e){}
@@ -3613,7 +3650,7 @@ function iaMandar(txt){
   IA.timer=setTimeout(()=>{
     iaDigitando(false);iaBolha(r||'…','ia');iaFalar(r);
     /* dentro da sala, a conversa também aparece para quem está junto */
-    if(naSala&&!TESTE.on)try{avisar({t:'ia',texto:'🤖 '+r,de:'ia'})}catch(e){}
+    if(naSala)try{avisar({t:'ia',texto:'🤖 '+r,de:'ia'})}catch(e){}
   },220+Math.min(900,r.length*12));
   return r;
 }
@@ -3958,7 +3995,7 @@ function poderAdmin(tipo,extra){
     /* coroar a mim mesmo também vale: a coroa entrega os poderes na hora */
     if(alvo==='eu'||pessoas[alvo]===pessoas.eu)ganharCoroa(ADMIN_DURACAO);
     else try{COROADOS[(pessoas[alvo]&&pessoas[alvo].chave)||'']=Date.now()+ADMIN_DURACAO}catch(e){}
-    if(naSala&&!TESTE.on){
+    if(naSala){
       /* o coroado recebe os poderes de verdade: a coroa leva junto o prazo */
       const msg={t:'poder',p:'rei',alvo:(pessoas[alvo]&&pessoas[alvo].chave)||'',de:'admin',x:lastX,y:lastY,
         coroa:(ADMIN.expira&&ADMIN.expira>Date.now())?ADMIN.expira-Date.now():ADMIN_DURACAO};
@@ -3977,7 +4014,7 @@ function poderAdmin(tipo,extra){
   }
   if(ADMIN_EFEITOS[tipo])efeitoAdmin(tipo,true);
   else brincarLocal(tipo,'eu',{de:'admin'});
-  if(naSala&&!TESTE.on){
+  if(naSala){
     const msg=Object.assign({t:'admin',p:tipo,de:'admin'},extra||{});
     if(tipo==='zoiudo')msg.on=!!ADMIN.mods.zoiudo;
     if(souHost)avisar(msg);
@@ -4008,7 +4045,7 @@ function tocarHonraSala(){
     if(!ok)setTimeout(()=>tocarAudio('honra',{dur:5,pitch:1.35,vol:.8}),700);
   }catch(e){}
   HONRA.ultima=Date.now();
-  if(naSala&&!TESTE.on){
+  if(naSala){
     const msg={t:'honra',de:'admin',k:chaveAparelho()};
     if(souHost)avisar(msg);else if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
   }
@@ -4379,63 +4416,8 @@ document.addEventListener('keydown',e=>{
 /* (sem admin automático: só digitando xdxd, e por 10 minutos) */
 montarHudAdmin();
 
-/* ---------- sala de teste (local, sem rede) ---------- */
-/* ---------- sala de teste (local, sem rede) ---------- */
-function entrarTeste(){
-  if(TESTE.on)return;
-  TESTE.on=true;souHost=true;naSala=true;codigoSala='TESTE';
-  CFG.on=true;$('chkPers').checked=true;
-  $('inicio').style.display='none';$('sala').style.display='block';
-  $('audio').style.display='block';
-  $('codeBig').textContent='TESTE';$('codeLbl').textContent='Sala de teste (local)';
-  aplicarPoderes();
-  $('codeTop').querySelector('#btnCopiar').hidden=true;
-  $('qualSala').value='2';$('qualSalaBox').hidden=false;
-  $('painelHost').hidden=false;$('souHostTag').hidden=false;
-  document.documentElement.classList.add('souHost');
-  montarPainel(true);            /* painel completo, inclusive volume do bonk */
-  montarPainelFake();            /* ajustes próprios do teste (sem exigir microfone) */
-  $('btnTesteSair').hidden=false;
-  $('btnTeste').disabled=true;
-  lembrarSala('TESTE');
-  status('Sala de teste: os personagens são de mentira. Brinque com o 🔨 Bonk, mutar e remover à vontade.');
-  aplicarChamada();
-  garantir('eu',(lerNome('Você'))+' (você)',CFG.tipo);
-  garantir('f1','Mono Darios','macaco');
-  garantir('f2','Nina','barbaro');
-  garantir('f3','Téo Robô','robo');
-  pessoas.f2.chave='fake-2';pessoas.f3.chave='fake-3';
-  renderHost();
-  clearInterval(TESTE.timer);
-  let i=0;
-  TESTE.timer=setInterval(()=>{
-    if(!TESTE.on)return;
-    i++;
-    if(TESTE.falar){
-      const ids=['eu','f1','f2','f3'];
-      const id=ids[(i*3)%4];
-      Object.keys(pessoas).forEach(k=>{pessoas[k].fala=(k===id&&TESTE.falar)});
-      if(i%3===0)reagir(id);
-      atualizarLegenda();
-    }
-  },1400);
-}
-function sairTeste(){encerrarTudo('Você saiu da sala de teste.');location.reload()}
-function montarPainelFake(){
-  /* painel de som sem exigir microfone/áudio de verdade */
-  $('grpMic').hidden=false;$('semMic').hidden=true;
-  $('btnMudo').onclick=()=>{mudo=!mudo;aplicar();status(mudo?'Microfone (fake) silenciado.':'Microfone (fake) ativado.');};
-  $('btnOuvido').onclick=()=>{
-    const d=$('dicaNivel');d.className='dica ok';
-    d.textContent='Sala de teste: o som do bonk você ouve no botão "Ouvir o bonk" acima.';
-  };
-  $('qualConv').onchange=e=>{S.qConv=+e.target.value;aplicar()};
-  $('chkFalarFake').onchange=e=>{TESTE.falar=e.target.checked;
-    if(!TESTE.falar)Object.keys(pessoas).forEach(k=>{pessoas[k].fala=false;atualizarLegenda()})};
-  $('btnTesteSair').onclick=sairTeste;
-  S.vol=S.vol||120;aplicar();
-}
-/* legenda do painel de chamada (usada também no teste) */
+/* a sala de teste (personagens de mentira) foi removida: o site não roda mais
+   simulação sozinho ao abrir. Quem quer conferir usa duas abas de verdade. */
 function atualizarLegenda(){
   const txt=$('chTxt'),ch=$('chamada');
   if(!txt)return;
@@ -4486,10 +4468,9 @@ pintarBotaoPers();
 
 $('chkPers').checked=CFG.on;
 $('chkPers').onchange=e=>{CFG.on=e.target.checked;aplicarChamada()};
-$('btnTeste').onclick=entrarTeste;
 atualizarSessao('Fora da sala · entre numa sala ou crie a sua');
 $('btnSairRapido').onclick=()=>{
-  if(!naSala&&!TESTE.on){status('Você não está numa sala.');return}
+  if(!naSala){status('Você não está numa sala.');return}
   encerrarTudo('Você saiu da sala.');
 };
 $('btnEntrarRapido').onclick=()=>{
@@ -4571,7 +4552,7 @@ $('btnCopiar').onclick=async()=>{
   $('copiado').hidden=false;setTimeout(()=>$('copiado').hidden=true,1400);
 };
 $('btnSair').onclick=()=>{
-  if(TESTE.on){location.reload();return}
+  
   encerrarTudo('Você saiu da sala.');
 };
 
@@ -4779,7 +4760,7 @@ function lolTickMestre(){
 /* id deste aparelho na rede: é o que o anfitrião vê em conn.peer */
 function meuIdRede(){try{return (peer&&peer.id)||''}catch(e){return ''}}
 function enviarEstadoLol(){
-  if(!naSala||TESTE.on)return;
+  if(!naSala)return;
   const est=LOLNET.est;if(!est)return;
   /* embute a chave de cada lutador: é assim que cada um se reconhece */
   const mapa={};
@@ -5160,7 +5141,7 @@ function liberarSom(){
   status('Som liberado neste aparelho ✔ — agora o outro lado também precisa clicar em "Liberar som".');
 }
 function enviarEstadoSom(){
-  if(!naSala||TESTE.on)return;
+  if(!naSala)return;
   const msg={t:'som',estado:SOM.meu,escuta:SOM.escuta?1:0};
   if(souHost)avisar(msg);
   else if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
@@ -5511,7 +5492,6 @@ $('btnHost').onclick=async()=>{
   const qInicial=String(+$('qual').value);
   $('qualSala').value=['0','1','2','3','4','5'].includes(qInicial)?qInicial:'0';
   $('qualSalaBox').hidden=false;
-  $('btnTesteSair').hidden=true;
   $('painelHost').hidden=false;$('souHostTag').hidden=false;
   document.documentElement.classList.add('souHost');
   renderHost();
@@ -5967,12 +5947,10 @@ $('btnJoin').onclick=async()=>{
 /* a sala morreu (o anfitrião saiu): sai limpo e avisa, sem deixar ninguém esperando */
 function salaMorreu(cod){
   if(!naSala)return;
-  const era=TESTE.on;
-  dicaAdmin('🚪 O anfitrião saiu — a sala '+(cod||codigoSala)+' foi fechada.');
+    dicaAdmin('🚪 O anfitrião saiu — a sala '+(cod||codigoSala)+' foi fechada.');
   encerrarTudo('A sala <b>'+(cod||codigoSala)+'</b> foi fechada: o anfitrião saiu.');
   try{toastNov('🚪 A sala foi fechada porque o anfitrião saiu.','',null,9000)}catch(e){}
-  void era;
-}
+  }
 /* sala que sumiu: oferece abrir de novo com o mesmo código (vira anfitrião) */
 function oferecerReabrir(codigo){
   const velho=document.getElementById('reabrir');if(velho)velho.remove();
@@ -6669,11 +6647,11 @@ if('BroadcastChannel' in window)try{
 }catch(e){}
 let tiqueLobby=0;
 setInterval(()=>{
-  if(!naSala||TESTE.on)return;
+  if(!naSala)return;
   try{if(ADMIN.on)aplicarPoderes()}catch(e){}
 },4000);
 setInterval(()=>{
-  if(!lobby.usar||TESTE.on)return;
+  if(!lobby.usar)return;
   tiqueLobby++;
   if(naSala)cuidarMural();
   if(!lobby.dentro)conectarLista();
