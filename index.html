@@ -83,6 +83,77 @@ details.avancado h3{margin-top:12px}
 .qual-linha select{flex:1;min-width:180px}
 .qual-linha .nota{flex:0 0 100%;margin:0}
 
+/* ---- bonk ---- */
+.pers.reage .susto{display:none}
+.pers .susto.emote{font:800 1.1rem/1 system-ui,sans-serif;color:#fff;background:#ff5a3c;
+  padding:3px 6px;border-radius:6px;box-shadow:0 0 14px rgba(255,90,60,.9);top:-14px;right:-8px}
+.pers.reage .susto.emote{animation:grito .9s ease-out}
+.pers.bonk .moldura{animation:bonk .6s cubic-bezier(.36,.07,.19,.97)}
+.pers.bonk .moldura i{border-color:#ffd166}
+.pers .batida{position:absolute;inset:-12px;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,rgba(255,209,102,.55),rgba(255,90,60,.15) 55%,transparent 70%)}
+.pers.bonk .batida{animation:onda .7s ease-out}
+.pers .estrelas{position:absolute;inset:0;pointer-events:none;opacity:0;font-size:.9rem;letter-spacing:2px;
+  color:#ffd166;text-align:center;top:-6px;text-shadow:0 0 6px rgba(0,0,0,.8)}
+.pers.bonk .estrelas{animation:estrelas 1s ease-out}
+.pers.tremendo{animation:tremor .4s linear;filter:brightness(1.25)}
+.efeitos{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.martelo{position:fixed;width:74px;height:74px;font-size:56px;line-height:74px;text-align:center;
+  transform-origin:80% 80%;animation:martelada .8s ease-in forwards;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+@keyframes martelada{
+  0%{transform:translate(-30%,-120%) rotate(-70deg) scale(.6);opacity:0}
+  18%{transform:translate(0,0) rotate(-35deg) scale(1.15);opacity:1}
+  38%{transform:translate(6px,6px) rotate(8deg) scale(1.05)}
+  52%{transform:translate(2px,2px) rotate(-10deg) scale(1)}
+  100%{transform:translate(0,-10px) rotate(-2deg) scale(1);opacity:0}
+}
+.bonk-flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,209,102,.35),transparent 60%);
+  animation:piscaflash .5s ease-out forwards}
+@keyframes piscaflash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.bonk-txt{position:fixed;left:50%;top:22%;transform:translate(-50%,0) rotate(-6deg);
+  font:900 clamp(1.6rem,6vw,3.2rem)/1 system-ui,sans-serif;color:#fff;letter-spacing:.04em;
+  text-shadow:0 0 18px #ff5a3c,0 4px 0 #b5341b,0 0 40px rgba(255,90,60,.8);
+  animation:bonkao .9s ease-out forwards;pointer-events:none;white-space:nowrap}
+.bonk-txt small{display:block;font-size:.32em;letter-spacing:.1em;color:#ffd166;margin-top:6px;text-shadow:0 0 10px rgba(0,0,0,.9)}
+@keyframes bonkao{0%{opacity:0;transform:translate(-50%,20px) scale(.5) rotate(-14deg)}
+  25%{opacity:1;transform:translate(-50%,0) scale(1.18) rotate(-4deg)}
+  45%{transform:translate(-50%,0) scale(1) rotate(-6deg)}
+  80%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px) scale(1.05) rotate(-3deg)}}
+@keyframes bonk{0%{transform:translateY(0) rotate(0)}
+  20%{transform:translateY(-12px) scale(1.1) rotate(-12deg)}
+  40%{transform:translateY(6px) scaleY(.9) scaleX(1.08) rotate(9deg)}
+  60%{transform:translateY(-4px) rotate(-5deg)}
+  80%{transform:translateY(2px) rotate(3deg)}
+  100%{transform:translateY(0) rotate(0)}}
+@keyframes onda{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes estrelas{0%{opacity:0;transform:translateY(4px) scale(.6)}30%{opacity:1;transform:translateY(-4px) scale(1)}
+  100%{opacity:0;transform:translateY(-14px) scale(1.1)}}
+@keyframes tremor{0%,100%{transform:translate(0)}20%{transform:translate(-2px,1px)}40%{transform:translate(2px,-1px)}
+  60%{transform:translate(-1px,-1px)}80%{transform:translate(1px,1px)}}
+#chamada.tremor{animation:tremor .4s linear}
+.efeitos.tremor{animation:tremor .4s linear}
+.efeitos.tremor>*{animation-name:none}
+.pers .botao-bonk{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);z-index:5;
+  display:none;padding:2px 8px;font-size:.8rem;font-weight:700;border-radius:999px;cursor:pointer;
+  background:#ff5a3c;color:#fff;border:1px solid rgba(255,255,255,.4);box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.pers:hover .botao-bonk,.pers:focus-within .botao-bonk{display:block}
+#souHostTag{display:inline-flex;align-items:center;gap:5px;font-size:.7rem;letter-spacing:.06em;
+  padding:2px 8px;border-radius:999px;background:rgba(90,209,168,.15);color:var(--acc);
+  border:1px solid rgba(90,209,168,.5);text-transform:none;margin-left:4px}
+/* painel do anfitrião */
+#painelHost{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#painelHost summary{cursor:pointer;padding:10px 12px;font-weight:700;color:var(--acc);list-style:none}
+#painelHost summary::-webkit-details-marker{display:none}
+#painelHost summary::before{content:"▸ ";display:inline-block;transition:transform .15s}
+#painelHost[open] summary::before{transform:rotate(90deg)}
+.ph-corpo{padding:0 12px 12px}
+.ph-lista{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ph-pessoa{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.ph-pessoa .nome{flex:1;min-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph-pessoa button{margin:0;padding:5px 9px;font-size:.78rem}
+.ph-pessoa .mudo{background:#ffb35c;color:#2a1a00}
+.ph-sep{font-size:.78rem;color:var(--mute);margin:10px 0 0}
+
 /* salas abertas */
 .salas{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .salas-vazio{padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--mute);text-align:center;font-size:.92rem}
@@ -280,13 +351,28 @@ details.avancado h3{margin-top:12px}
     <div id="lista"></div>
   </div>
 
+  <details id="painelHost" hidden>
+    <summary>👑 Controle do anfitrião</summary>
+    <div class="ph-corpo">
+      <div class="nota">Você criou a sala, então pode organizar a chamada sem pedir para ninguém.</div>
+      <div class="ph-lista" id="phLista"></div>
+      <div class="ph-sep">Sala</div>
+      <div class="row" style="margin-top:6px">
+        <button class="sec mini" id="phMudoTodos" style="margin:0">Silenciar todos</button>
+        <button class="sec mini" id="phRevelar" style="margin:0">Liberar som de todos</button>
+      </div>
+      <div class="nota" style="margin-top:8px">Passar o mouse num personagem mostra o martelo: clique para dar um <b>bonk</b> nele. O bonk aparece para você e para a pessoa.</div>
+    </div>
+  </details>
+
   <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="chkPers" checked> Mostrar personagens fixos na tela</label>
   <div class="nota">Os personagens ficam presos no canto da tela (como as chamadas do RE4) e não atrapalham o vídeo. No painel: <b>⤡</b> troca de canto, <b>–</b> recolhe e o seletor 🐵/⚔️/🤖 troca seu personagem.</div>
 
+<div id="efeitos" class="efeitos" aria-hidden="true"></div>
 <div id="chamada" aria-label="Personagens da sala">
   <div class="ch-frame">
     <div class="ch-top">
-      <span class="pt"></span><span>Chamada</span>
+      <span class="pt"></span><span>Chamada</span><span id="souHostTag" hidden>👑 anfitrião</span>
       <span class="ch-cnt"><b id="qtd2">0</b></span>
       <select id="selPersMini" title="Meu personagem" aria-label="Meu personagem">
         <option value="macaco">🐵</option>
@@ -391,7 +477,12 @@ const Q=[{w:1280,h:720,fps:30,kbps:2000},{w:960,h:540,fps:24,kbps:1000},{w:1920,
   {w:1920,h:1080,fps:60,kbps:6000},{w:2560,h:1440,fps:30,kbps:8000},{w:3840,h:2160,fps:30,kbps:15000}];
 const $=id=>document.getElementById(id);
 let peer,mic,ctx,cad=null,gtela=null,mudo=false,tracksToStop=[],souHost=false,naSala=false,codigoSala='',vozHost=null;
-let vtHost=null,callsHost=[];                      /* tela do anfitrião e chamadas para ajustar ao vivo */
+let vtHost=null,callsHost=[];
+const MUDO={};            /* quem o anfitrião silenciou: {chave:true} */
+const auditRemoto={};     /* <audio> de cada convidado (no anfitrião) */
+const audioVozHost=[];    /* <audio> da voz do anfitrião (no convidado) */
+const BONK_EMOJI=['🔨','🪄','🍳','🧦','🐟','🥖','🦆','🧸'];
+let marteloEscolhido=0;                      /* tela do anfitrião e chamadas para ajustar ao vivo */
 /* qualidade da tela de quem NÃO criou a sala (índice = value do seletor) */
 const QS=[{w:960,h:540,fps:15,kbps:800},{w:1280,h:720,fps:30,kbps:2000},
           {w:1920,h:1080,fps:30,kbps:3500},{w:1920,h:1080,fps:60,kbps:5500}];
@@ -629,6 +720,11 @@ const CHARS={
 let CFG={tipo:'macaco',on:true,min:false};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('sdt-pers')||'{}'))}catch(e){}
 function salvarCfg(){try{localStorage.setItem('sdt-pers',JSON.stringify(CFG))}catch(e){}}
+function chaveAparelho(){
+  let k='';try{k=localStorage.getItem('sdt-chave')||''}catch(e){}
+  if(!k){k='u'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('sdt-chave',k)}catch(e){}}
+  return k;
+}
 let meuNome='';
 try{meuNome=localStorage.getItem('sdt-nome')||''}catch(e){}
 $('nome').value=meuNome;
@@ -640,8 +736,11 @@ function garantir(id,nome,tipo){
   let p=pessoas[id];
   if(!p){
     const el=document.createElement('div');el.className='pers';
-    el.innerHTML='<div class="moldura"><i></i><i></i><i></i><i></i><div class="in"></div><span class="susto">!</span></div>'+
+    el.innerHTML='<div class="moldura"><i></i><i></i><i></i><i></i><div class="in"></div>'+
+      '<span class="batida"></span><span class="estrelas">✨✨✨</span><span class="susto">!</span>'+
+      '<button class="botao-bonk" title="Dar um bonk">🔨</button></div>'+
       '<div class="nome"></div><div class="eq"><b></b><b></b><b></b><b></b></div>';
+    el.querySelector('.botao-bonk').onclick=ev=>{ev.stopPropagation();souHost?darBonk(id):0};
     $('palco').appendChild(el);
     const chip=document.createElement('span');chip.className='chip';
     chip.innerHTML='<span class="dot"></span><span class="n"></span>';
@@ -744,6 +843,159 @@ setInterval(()=>{
   if(souHost&&gr&&agora-ultReacao>1500){ultReacao=agora;reagir(gr);gPend=(gr==='eu'?'host':gr)}
 },80);
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+/* ---------- poderes do anfitrião ---------- */
+function chaveDe(id){
+  const p=pessoas[id];
+  return (p&&p.chave)||String(id);
+}
+function aplicarMudoRemoto(id,ligado){
+  const a=auditRemoto[id];if(a)a.muted=!!ligado;
+}
+function alternarMudo(id){
+  if(!souHost)return;
+  const p=pessoas[id];if(!p)return;
+  const k=chaveDe(id);
+  const ligado=!MUDO[k];
+  if(ligado)MUDO[k]=true;else delete MUDO[k];
+  aplicarMudoRemoto(id,ligado);
+  avisar({t:'audio',mudo:ligado,k});
+  status(ligado?'Você silenciou '+nomeDe(id)+'.':'Você liberou o som de '+nomeDe(id)+'.');
+  renderHost();
+}
+function mudoTodos(ligado){
+  if(!souHost)return;
+  Object.keys(pessoas).forEach(id=>{
+    if(id===pessoas.eu?.id||id==='eu')return;
+    const k=chaveDe(id);
+    if(ligado)MUDO[k]=true;else delete MUDO[k];
+    aplicarMudoRemoto(id,ligado);
+  });
+  avisar({t:'audio',mudo:ligado,todos:true});
+  status(ligado?'Todo mundo silenciado (só você fala).':'Som de todos liberado.');
+  renderHost();
+}
+function trocarPersonagem(id,tipo){
+  if(!souHost||!CHARS[tipo])return;
+  garantir(id,null,tipo);
+  avisar({t:'pers',k:chaveDe(id),tipo});
+  status('Personagem de '+nomeDe(id)+' agora é '+tipo+'.');
+  renderHost();
+}
+function removerPessoa(id){
+  if(!souHost||id===pessoas.eu?.id||id==='eu')return;
+  if(!confirm('Remover '+nomeDe(id)+' da sala?'))return;
+  avisar({t:'remover',k:chaveDe(id)});
+  setTimeout(()=>{remover(id);renderHost()},200);
+  status(nomeDe(id)+' foi removido da sala (a ligação cai sozinha).');
+}
+function renderHost(){
+  if(!souHost)return;
+  const box=$('phLista');if(!box)return;
+  box.innerHTML='';
+  Object.keys(pessoas).forEach(id=>{
+    if(id===pessoas.eu?.id||id==='eu')return;
+    const p=pessoas[id];
+    const linha=document.createElement('div');linha.className='ph-pessoa';
+    const nm=document.createElement('span');nm.className='nome';nm.textContent=p.nome||'Convidado';
+    const bk=document.createElement('button');bk.className='mini';bk.textContent='🔨 Bonk';
+    bk.title='Dar um bonk em '+(p.nome||'convidado');
+    bk.onclick=()=>{
+      marteloEscolhido=Math.floor(Math.random()*BONK_EMOJI.length);
+      bonk(id,BONK_EMOJI[marteloEscolhido],'anfitrião');   /* bonk() já avisa a sala */
+    };
+    const mu=document.createElement('button');mu.className='mini mudo';
+    const mudoAgora=!!MUDO[chaveDe(id)];
+    mu.textContent=mudoAgora?'🔊 Liberar som':'🔇 Mutar';
+    mu.onclick=()=>alternarMudo(id);
+    const pe=document.createElement('select');pe.className='mini';pe.style.margin='0';pe.style.width='auto';
+    pe.style.padding='4px 6px';pe.style.fontSize='.78rem';
+    [['macaco','🐵'],['barbaro','⚔️'],['robo','🤖']].forEach(([v,t])=>{
+      const o=document.createElement('option');o.value=v;o.textContent=t;
+      if(p.tipo===v)o.selected=true;pe.appendChild(o);
+    });
+    pe.onchange=()=>trocarPersonagem(id,pe.value);
+    const rm=document.createElement('button');rm.className='mini';rm.textContent='Remover';
+    rm.onclick=()=>removerPessoa(id);
+    linha.append(nm,bk,mu,pe,rm);
+    box.appendChild(linha);
+  });
+  if(!box.children.length){
+    const v=document.createElement('div');v.className='nota';
+    v.textContent='Ninguém entrou ainda — quando alguém entrar, os controles aparecem aqui.';
+    box.appendChild(v);
+  }
+}
+
+/* ---------- canal de avisos do anfitrião (mudo, bonk, remover) ---------- */
+let conns=[];                 /* ligações de dados dos convidados (anfitrião) */
+function avisar(msg){
+  conns.forEach(c=>{if(c.open)try{c.send(msg)}catch(e){}});
+}
+
+/* ---------- bonk ---------- */
+function centroDe(id){
+  const p=pessoas[id]||pessoas[[...Object.keys(pessoas)].find(k=>id&&(k===id||k.endsWith(id)||id.endsWith(k)))];
+  if(!p)return null;
+  const r=p.el.querySelector('.moldura').getBoundingClientRect();
+  return {x:r.left+r.width/2,y:r.top+r.height/2,p};
+}
+function tocarBump(){
+  try{
+    const c=ctx||(ctx=new AudioContext());
+    const o=c.createOscillator(),g=c.createGain();
+    o.type='sine';o.frequency.setValueAtTime(240,c.currentTime);
+    o.frequency.exponentialRampToValueAtTime(60,c.currentTime+.18);
+    g.gain.setValueAtTime(.22,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.22);
+    o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.24);
+  }catch(e){}
+}
+function bonk(id,emoji,quem,local){
+  const alvo=centroDe(id);
+  const cor=emoji||BONK_EMOJI[marteloEscolhido%BONK_EMOJI.length];
+  /* personagem reage */
+  if(alvo){
+    const el=alvo.p.el;
+    el.classList.remove('bonk','reage');void el.offsetWidth;
+    el.classList.add('bonk');el.classList.add('reage');
+    setTimeout(()=>el.classList.remove('bonk','reage'),1100);
+    const s=el.querySelector('.susto');if(s)s.textContent='💥';
+    /* esconde o "!" para não competir; volta depois */
+    const so=el.querySelector('.susto'),antes=so?so.className:'';
+    if(so)so.classList.add('emote');
+    setTimeout(()=>{if(so){so.className=antes;so.textContent='!'}},1100);
+  }
+  /* martelo voando até o alvo */
+  const cx=alvo?alvo.x:innerWidth/2, cy=alvo?alvo.y:innerHeight/2;
+  const m=document.createElement('div');
+  m.className='martelo';m.textContent=cor;
+  m.style.left=(cx-37)+'px';m.style.top=(cy-40)+'px';
+  $('efeitos').appendChild(m);
+  setTimeout(()=>m.remove(),900);
+  /* flash + texto */
+  const f=document.createElement('div');f.className='bonk-flash';$('efeitos').appendChild(f);
+  setTimeout(()=>f.remove(),520);
+  const t=document.createElement('div');t.className='bonk-txt';
+  const quenome=String(quem||'').replace(/\s*\(você\)\s*$/,'');
+  const sub=quenome?esc(quenome)+' deu um bonk em '+esc(nomeDe(id).replace(/\s*\(você\)\s*$/,'')):'bonk em '+esc(nomeDe(id).replace(/\s*\(você\)\s*$/,''));
+  t.innerHTML='BONK!<small>'+sub+'</small>';
+  $('efeitos').appendChild(t);
+  setTimeout(()=>t.remove(),950);
+  /* tela treme (quem deu e quem levou) */
+  const c=$('chamada');c.classList.remove('tremor');void c.offsetWidth;c.classList.add('tremor');
+  setTimeout(()=>c.classList.remove('tremor'),450);
+  const ef=$('efeitos');ef.classList.remove('tremor');void ef.offsetWidth;ef.classList.add('tremor');
+  setTimeout(()=>ef.classList.remove('tremor'),450);
+  tocarBump();
+  /* avisa a sala quando é o anfitrião dando o bonk */
+  /* só o bonk dado por mim (anfitrião) é repassado, para não duplicar o efeito */
+  if(souHost&&local!==false){
+    const dono=pessoas[id];
+    avisar({t:'bonk',alvo:(dono&&dono.chave)?dono.chave:'host',de:'host',nome:nomeDe(pessoas.eu?.id||'eu')});
+  }
+}
+function nomeDe(id){const p=pessoas[id];return p&&p.nome?p.nome:'alguém'}
+
 /* ---------- utilidades ---------- */
 function status(t,err){const s=$('status');s.textContent=t;s.className=err?'erro':''}
 function mostrarSala(host){
@@ -879,6 +1131,7 @@ $('btnHost').onclick=async()=>{
   const qInicial=String(+$('qual').value);
   $('qualSala').value=['0','1','2','3','4','5'].includes(qInicial)?qInicial:'0';
   $('qualSalaBox').hidden=false;
+  $('painelHost').hidden=false;$('souHostTag').hidden=false;renderHost();
   let qAtual=$('qualSala').value;
   $('qualSala').onchange=()=>{
     const q=Q[+$('qualSala').value];
@@ -893,8 +1146,7 @@ $('btnHost').onclick=async()=>{
     if(naSala){publicarSala()}   /* a lista de salas mostra a resolução nova */
   };
 
-  const conns=[];
-  let n=0;
+  conns=[];let n=0;
   peer=new Peer('tela-'+codigo);
   peer.on('error',e=>status('Erro: '+e.type+(e.type==='unavailable-id'?' (recarregue e tente de novo)':''),true));
 
@@ -902,9 +1154,25 @@ $('btnHost').onclick=async()=>{
   peer.on('connection',conn=>{
     conns.push(conn);
     conn.on('data',d=>{
-      if(d&&d.t==='perfil'){const p=garantir(conn.peer,String(d.n||'Convidado').slice(0,16),d.c);p.remoto=false}
+      if(!d)return;
+      if(d.t==='perfil'){
+        const p=garantir(conn.peer,String(d.n||'Convidado').slice(0,16),d.c);
+        p.chave=String(d.k||'');p.remoto=false;
+        /* se eu tinha silenciado esse aparelho, aplico de novo ao áudio que já está tocando */
+        if(MUDO[p.chave])aplicarMudoRemoto(conn.peer,true);
+        renderHost();
+      }
+      if(d.t==='bonk'){
+        /* convidado deu bonk: o alvo é o anfitrião ou outro convidado (chega pela chave) */
+        let alvo='eu';
+        if(d.alvo){
+          const k=Object.keys(pessoas).find(x=>x!=='eu'&&chaveDe(x)===d.alvo);
+          if(k)alvo=k;
+        }
+        bonk(alvo,'🔨',d.nome||null,false);
+      }
     });
-    conn.on('close',()=>{const i=conns.indexOf(conn);if(i>=0)conns.splice(i,1);remover(conn.peer);status('Alguém saiu da sala.')});
+    conn.on('close',()=>{const i=conns.indexOf(conn);if(i>=0)conns.splice(i,1);remover(conn.peer);renderHost();status('Alguém saiu da sala.')});
   });
   setInterval(()=>{
     if(!conns.length)return;
@@ -939,6 +1207,9 @@ $('btnHost').onclick=async()=>{
     });
     call.on('stream',s=>{
       const a=document.createElement('audio');a.srcObject=s;a.autoplay=true;document.body.appendChild(a);
+      auditRemoto[call.peer]=a;
+      const pp=pessoas[call.peer];
+      if(pp&&MUDO[pp.chave])a.muted=true;
       n++;
       const p=garantir(call.peer,'Convidado '+n);
       ligarAnalisador(call.peer,s);
@@ -988,18 +1259,52 @@ $('btnJoin').onclick=async()=>{
     }
     c.on('stream',s=>{
       const a=document.createElement('audio');a.srcObject=s;a.autoplay=true;document.body.appendChild(a);
-      if(!vozFeita){vozFeita=true;
-        slider($('slView'),'Volume da voz do anfitrião',0,100,5,'%',100,v=>{a.volume=v/100});}
+      audioVozHost.push(a);
+      if(audioVozHost.length===1&&!vozFeita){
+        vozFeita=true;vozHost=a;
+        barra('barraVoz',v=>{audioVozHost.forEach(x=>x.volume=v/100);pintarBarra('barraVoz',v,100)});
+        pintarBarra('barraVoz',100,100);
+      }
     });
   });
 
   peer.on('open',()=>{
     const conn=peer.connect('tela-'+codigo,{reliable:true});
-    const perfil=()=>{if(conn.open)conn.send({t:'perfil',n:nome,c:CFG.tipo})};
+    const perfil=()=>{if(conn.open)conn.send({t:'perfil',n:nome,c:CFG.tipo,k:chaveAparelho()})};
     conn.on('open',perfil);
     aoMudarPers=perfil;
     conn.on('data',d=>{
-      if(!d||d.t!=='estado')return;
+      if(!d)return;
+      /* avisos do anfitrião */
+      if(d.t==='audio'){
+        audioVozHost.forEach(a=>{a.muted=d.todos?!!d.mudo:!!d.mudo&&d.k===chaveAparelho()});
+        if(d.todos){status(d.mudo?'O anfitrião silenciou todos (menos ele).':'O anfitrião liberou o som de todos.')}
+        else if(d.k===chaveAparelho())status(d.mudo?'O anfitrião te silenciou.':'O anfitrião liberou seu som.');
+        return;
+      }
+      if(d.t==='pers'&&d.k===chaveAparelho()&&CHARS[d.tipo]){
+        CFG.tipo=d.tipo;salvarCfg();$('selPersMini').value=d.tipo;
+        if(pessoas.eu)garantir('eu',null,d.tipo);
+        status('O anfitrião mudou seu personagem para '+d.tipo+'.');
+        return;
+      }
+      if(d.t==='remover'&&d.k===chaveAparelho()){
+        status('Você foi removido da sala pelo anfitrião.',true);
+        setTimeout(()=>{tracksToStop.forEach(t=>t.stop());if(peer)peer.destroy();location.reload()},1500);
+        return;
+      }
+      if(d.t==='bonk'){
+        /* no convidado, 'host' = personagem do anfitrião; senão procura pela chave */
+        let alvo='host';
+        if(d.alvo&&d.alvo!==chaveAparelho()){
+          const k=Object.keys(pessoas).find(id=>id!=='eu'&&chaveDe(id)===d.alvo);
+          if(k)alvo=k;
+        }
+        bonk(alvo,BONK_EMOJI[0],null,false);
+        if(d.alvo&&d.alvo===chaveAparelho())status('Você levou um bonk! 💥');
+        return;
+      }
+      if(d.t!=='estado')return;
       const vistos={eu:1};
       d.p.forEach(x=>{
         if(x.id===peer.id)return;
@@ -1016,6 +1321,18 @@ $('btnJoin').onclick=async()=>{
       if(callTela)try{callTela.close()}catch(e){}
       telaProp=callTela=null;$('btnTela').textContent='Compartilhar minha tela';
     };
+    /* interação engraçada: duplo clique no anfitrião dá um bonk (todo mundo vê) */
+    const bonkHost=()=>{
+      bonk('host','🔨',nome);
+      if(conn.open)try{conn.send({t:'bonk',alvo:'host',nome})}catch(e){}
+      status('Você deu um bonk no anfitrião! 💥');
+    };
+    $('palco').addEventListener('dblclick',ev=>{
+      const el=ev.target.closest('.pers');if(!el)return;
+      if(el===pessoas.eu?.el)return;
+      bonkHost();
+    });
+
     $('btnTela').hidden=false;
     $('btnTela').onclick=async()=>{
       if(callTela){pararTela();status('Você parou de compartilhar a tela.');return}
@@ -1349,6 +1666,8 @@ function pararLobby(){
 function avisarOutrasAbas(){
   try{const bc=new BroadcastChannel('sdt-lobby');bc.postMessage({t:'ping'});bc.close()}catch(e){}
 }
+if($('phMudoTodos'))$('phMudoTodos').onclick=()=>mudoTodos(true);
+if($('phRevelar'))$('phRevelar').onclick=()=>mudoTodos(false);
 $('btnSalas').onclick=()=>{
   if(!lobby.usar){lobby.usar=true;$('chkLobby').checked=true;salvarPref()}
   peerLobby();
