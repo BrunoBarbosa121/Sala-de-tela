@@ -6,13 +6,12 @@
 <title>Sala de Tela</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#0b0810">
+<meta name="theme-color" content="#161b22">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-:root{--bg:#0b0810;--panel:rgba(24,16,34,.88);--line:#3d2f52;--text:#ece4d0;--mute:#a597b8;--acc:#d9a441;--bad:#ff7a7a}
+:root{--bg:#161b22;--panel:#1f2630;--line:#2f3846;--text:#e8edf3;--mute:#93a0b2;--acc:#5ad1a8;--bad:#ff7a7a}
 *{box-sizing:border-box}
-html{background:var(--bg)}
-body{margin:0;background:transparent;color:var(--text);font:16px/1.5 system-ui,Segoe UI,sans-serif;min-height:100vh}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,Segoe UI,sans-serif;min-height:100vh}
 main{max-width:900px;margin:0 auto;padding:24px 16px}
 h1{font-size:1.6rem;margin:0 0 4px}
 p.sub{color:var(--mute);margin:0 0 20px}
@@ -26,7 +25,7 @@ label output{color:var(--text);font-weight:600}
 select,input[type=text],input:not([type]){width:100%;padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
 input[type=range]{width:100%;accent-color:var(--acc)}
 input#codigo{text-transform:uppercase;letter-spacing:.2em;text-align:center}
-button{padding:10px 14px;border:0;border-radius:6px;background:var(--acc);color:#1a1206;font:inherit;font-weight:600;cursor:pointer;margin-top:12px}
+button{padding:10px 14px;border:0;border-radius:6px;background:var(--acc);color:#0b1f17;font:inherit;font-weight:600;cursor:pointer;margin-top:12px}
 button.sec{background:var(--line);color:var(--text)}
 button.mini{margin:4px 4px 0 0;padding:6px 10px;font-size:.85rem}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -42,43 +41,65 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
 #marca{position:absolute;top:0;bottom:0;width:2px;background:var(--bad)}
 .chk{display:flex;gap:8px;align-items:center;color:var(--text);margin:12px 0 0}
 .nota{color:var(--mute);font-size:.9rem}
-#fundo{position:fixed;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated;background:#0b0810}
-#fundoFx{position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.65) 100%)}
-#fundoFlash{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#c0261c;opacity:0}
-#sfx{display:none;margin-top:16px}
-.snd{display:inline-flex;margin:0 6px 6px 0}
-.snd .mini{margin:0}
-.snd .mini:first-child{border-radius:6px 0 0 6px}
-.snd .x{border-radius:0 6px 6px 0;padding:6px 8px;border-left:1px solid var(--bg)}
-.snd:not(:has(.x)) .mini{border-radius:6px}
+.nomeBox{margin-bottom:16px}
+
+/* quem está na sala */
+#quem{margin-top:14px}
+#lista{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:.9rem}
+.chip .dot{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.chip.fala{border-color:var(--acc)}
+.chip.fala .dot{background:var(--acc)}
+
+#extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:4px}
+#extras video{max-height:40vh}
+/* personagens */
+.pers-ctrl{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:14px}
+.pers-ctrl>div{flex:1;min-width:160px}
+#palco{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+#palco.off{display:none}
+.pers{width:110px;text-align:center}
+.pers .in{transition:transform .15s}
+.pers svg{width:100%;height:auto;display:block}
+.pers .nome{font-size:.8rem;color:var(--mute);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pers.fala .nome{color:var(--acc);font-weight:600}
+.pers.fala .in{animation:pula .28s infinite alternate}
+.pers.olha:not(.fala) .in{transform:rotate(-5deg)}
+.pers.reage .in{animation:susto .55s}
+.boca{transform-box:fill-box;transform-origin:center;transform:scaleY(var(--b,.1));transition:transform .07s}
+@keyframes pula{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+@keyframes susto{0%{transform:scale(1)}30%{transform:scale(1.18) rotate(4deg)}60%{transform:scale(.95) rotate(-4deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.pers.fala .in,.pers.reage .in{animation:none}}
 </style>
 </head>
 <body>
-<canvas id="fundo" aria-hidden="true"></canvas>
-<div id="fundoFx" aria-hidden="true"></div>
-<div id="fundoFlash" aria-hidden="true"></div>
 <main>
 <h1>Sala de Tela</h1>
-<p class="sub" style="margin-bottom:8px">Transmita sua tela e converse por voz. A conexão é direta entre os computadores.</p>
-<div style="margin-bottom:16px"><button id="btnFundo" class="sec mini" aria-pressed="true">Fundo animado: ligado</button></div>
+<p class="sub">Transmita sua tela e converse por voz. A conexão é direta entre os computadores.</p>
 
-<div id="inicio" class="cols">
-  <section class="card">
-    <h2>Transmitir minha tela</h2>
-    <label for="qual">Qualidade</label>
-    <select id="qual">
-      <option value="0">Leve: 720p, 30 fps (PC fraco)</option>
-      <option value="1">Mais leve: 540p, 24 fps</option>
-      <option value="2">Alta: 1080p, 30 fps</option>
-    </select>
-    <button id="btnHost">Criar sala e escolher tela</button>
-  </section>
-  <section class="card">
-    <h2>Assistir uma transmissão</h2>
-    <label for="codigo">Código da sala</label>
-    <input id="codigo" maxlength="6" autocomplete="off" placeholder="ABC123">
-    <button id="btnJoin">Entrar na sala</button>
-  </section>
+<div id="inicio">
+  <div class="card nomeBox">
+    <label for="nome" style="margin-top:0">Seu nome (aparece para todo mundo na sala)</label>
+    <input id="nome" type="text" maxlength="16" autocomplete="off" placeholder="Ex.: Pedro">
+  </div>
+  <div class="cols">
+    <section class="card">
+      <h2>Transmitir minha tela</h2>
+      <label for="qual">Qualidade</label>
+      <select id="qual">
+        <option value="0">Leve: 720p, 30 fps (PC fraco)</option>
+        <option value="1">Mais leve: 540p, 24 fps</option>
+        <option value="2">Alta: 1080p, 30 fps</option>
+      </select>
+      <button id="btnHost">Criar sala e escolher tela</button>
+    </section>
+    <section class="card">
+      <h2>Assistir uma transmissão</h2>
+      <label for="codigo">Código da sala</label>
+      <input id="codigo" maxlength="6" autocomplete="off" placeholder="ABC123">
+      <button id="btnJoin">Entrar na sala</button>
+    </section>
+  </div>
 </div>
 
 <section id="sala" class="card">
@@ -89,21 +110,30 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
   <video id="video" autoplay playsinline controls></video>
   <div class="row">
     <button id="btnMic" class="sec">Silenciar microfone</button>
+    <button id="btnTela" class="sec" hidden>Compartilhar minha tela</button>
     <button id="btnSair" class="sec">Sair</button>
   </div>
+  <label class="chk" id="lblRelay" hidden><input type="checkbox" id="chkRelay"> Repassar a tela de um convidado para os outros convidados (usa mais internet e PC)</label>
   <div id="status"></div>
-</section>
+  <div id="extras"></div>
 
-<section id="sfx" class="card">
-  <h2>Efeitos sonoros</h2>
-  <div class="nota">Todos na call ouvem os efeitos que você tocar (quem assiste só é ouvido pelo anfitrião). Atalhos: teclas 1 a 9.</div>
-  <div id="sonsGrade" style="margin-top:10px"></div>
-  <div class="row">
-    <button id="btnAddSom" class="mini">Adicionar sons do computador</button>
-    <button id="btnParar" class="sec mini">Parar todos</button>
+  <div id="quem">
+    <div class="nota">Na sala: <b id="qtd">0</b></div>
+    <div id="lista"></div>
   </div>
-  <input type="file" id="addSom" accept="audio/*" multiple hidden>
-  <div id="slSfx"></div>
+
+  <div class="pers-ctrl">
+    <div>
+      <label for="selPers" style="margin-top:0">Meu personagem</label>
+      <select id="selPers">
+        <option value="macaco">Macaco</option>
+        <option value="barbaro">Bárbaro</option>
+        <option value="robo">Robô</option>
+      </select>
+    </div>
+    <label class="chk" style="margin:0 0 8px"><input type="checkbox" id="chkPers" checked> Mostrar personagens</label>
+  </div>
+  <div id="palco"></div>
 </section>
 
 <section id="audio" class="card">
@@ -136,7 +166,7 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
   </div>
 
   <div id="grpView" hidden>
-    <h3>Volume</h3>
+    <h3>Volumes (separados)</h3>
     <div id="slView"></div>
   </div>
 </section>
@@ -145,10 +175,10 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
 <script>
 const Q=[{w:1280,h:720,fps:30,kbps:2000},{w:960,h:540,fps:24,kbps:1000},{w:1920,h:1080,fps:30,kbps:3500}];
 const $=id=>document.getElementById(id);
-let peer,mic,ctx,destino,cad=null,gtela=null,mudo=false,tracksToStop=[];
+let peer,mic,ctx,cad=null,gtela=null,mudo=false,tracksToStop=[],souHost=false;
 
 /* ---------- configurações de áudio ---------- */
-const DEF={vol:120,bass:-3,pres:4,air:3,comp:true,gate:false,thr:-55,tela:100,sfx:100};
+const DEF={vol:120,bass:-3,pres:4,air:3,comp:true,gate:false,thr:-55,tela:100};
 const PRESETS={
   clara:{vol:120,bass:-3,pres:4,air:3,comp:true},
   abafado:{vol:140,bass:-5,pres:7,air:6,comp:true},
@@ -178,7 +208,6 @@ function aplicar(){
     cad.vol.gain.value=mudo?0:S.vol/100;
   }
   if(gtela)gtela.gain.value=S.tela/100;
-  if(sfx)sfx.gain.value=S.sfx/100;
   $('comp').checked=S.comp;$('gate').checked=S.gate;
   $('slGate').hidden=!S.gate;$('marca').hidden=!S.gate;
   Object.values(binds).forEach(f=>f());
@@ -186,7 +215,6 @@ function aplicar(){
 }
 function montarPainel(host){
   $('audio').style.display='block';
-  montarSfx();
   const set=k=>v=>{S[k]=v;aplicar()};
   slider($('slMic'),'Volume do meu microfone',0,200,5,'%',S.vol,set('vol'),'vol');
   slider($('slMic'),'Graves (menos = voz menos grossa)',-12,12,1,' dB',S.bass,set('bass'),'bass');
@@ -201,7 +229,9 @@ function montarPainel(host){
     slider($('slTela'),'Volume do som da tela/jogo',0,200,5,'%',S.tela,set('tela'),'tela');
   }else{
     $('grpView').hidden=false;
-    slider($('slView'),'Volume da transmissão',0,100,5,'%',100,v=>{$('video').volume=v/100});
+    /* CORREÇÃO: a tela/jogo e a voz do anfitrião agora chegam separadas,
+       então cada uma tem seu próprio volume */
+    slider($('slView'),'Volume do som da tela/jogo',0,100,5,'%',100,v=>{$('video').volume=v/100});
   }
   if(!cad){$('grpMic').hidden=true;$('semMic').hidden=false}
   aplicar();
@@ -233,9 +263,98 @@ setInterval(()=>{
   cad.gate.gain.setTargetAtTime(agora-aberto<350?1:0,cad.ctx.currentTime,0.03);
 },50);
 
+/* ---------- personagens ---------- */
+const CHARS={
+  macaco:`<svg viewBox="0 0 100 100"><circle cx="14" cy="50" r="12" fill="#8b5a2b"/><circle cx="86" cy="50" r="12" fill="#8b5a2b"/><circle cx="14" cy="50" r="6" fill="#e8c39e"/><circle cx="86" cy="50" r="6" fill="#e8c39e"/><circle cx="50" cy="50" r="36" fill="#8b5a2b"/><ellipse cx="50" cy="58" rx="26" ry="24" fill="#e8c39e"/><circle cx="38" cy="45" r="6" fill="#fff"/><circle cx="62" cy="45" r="6" fill="#fff"/><circle cx="39" cy="46" r="3" fill="#222"/><circle cx="61" cy="46" r="3" fill="#222"/><circle cx="46" cy="58" r="1.6" fill="#6b4423"/><circle cx="54" cy="58" r="1.6" fill="#6b4423"/><ellipse class="boca" cx="50" cy="71" rx="9" ry="7" fill="#5a1d1d"/></svg>`,
+  barbaro:`<svg viewBox="0 0 100 100"><path d="M22 40Q6 32 4 8Q22 12 32 30Z" fill="#f2ead3"/><path d="M78 40Q94 32 96 8Q78 12 68 30Z" fill="#f2ead3"/><circle cx="50" cy="50" r="30" fill="#e0a77c"/><path d="M20 46A30 30 0 0 1 80 46Z" fill="#7b8794"/><path d="M32 46L44 40M68 46L56 40" stroke="#3a2415" stroke-width="3" stroke-linecap="round"/><circle cx="39" cy="50" r="3" fill="#222"/><circle cx="61" cy="50" r="3" fill="#222"/><path d="M20 58Q22 96 50 96Q78 96 80 58Q50 68 20 58Z" fill="#b5451b"/><ellipse class="boca" cx="50" cy="76" rx="9" ry="6" fill="#3a0d0d"/><path d="M34 66Q50 60 66 66Q50 72 34 66Z" fill="#b5451b"/></svg>`,
+  robo:`<svg viewBox="0 0 100 100"><line x1="50" y1="8" x2="50" y2="20" stroke="#9fb3c8" stroke-width="3"/><circle cx="50" cy="8" r="5" fill="#ff7a7a"/><rect x="14" y="20" width="72" height="64" rx="10" fill="#9fb3c8"/><rect x="22" y="30" width="56" height="44" rx="6" fill="#10202b"/><rect x="31" y="38" width="12" height="12" rx="2" fill="#5ad1a8"/><rect x="57" y="38" width="12" height="12" rx="2" fill="#5ad1a8"/><rect class="boca" x="38" y="58" width="24" height="9" rx="2" fill="#5ad1a8"/><rect x="8" y="42" width="6" height="18" rx="2" fill="#7e93a8"/><rect x="86" y="42" width="6" height="18" rx="2" fill="#7e93a8"/></svg>`
+};
+let CFG={tipo:'macaco',on:true};
+try{Object.assign(CFG,JSON.parse(localStorage.getItem('sdt-pers')||'{}'))}catch(e){}
+function salvarCfg(){try{localStorage.setItem('sdt-pers',JSON.stringify(CFG))}catch(e){}}
+let meuNome='';
+try{meuNome=localStorage.getItem('sdt-nome')||''}catch(e){}
+$('nome').value=meuNome;
+
+const pessoas={};
+let ultReacao=0,gPend=null;
+
+function garantir(id,nome,tipo){
+  let p=pessoas[id];
+  if(!p){
+    const el=document.createElement('div');el.className='pers';
+    el.innerHTML='<div class="in"></div><div class="nome"></div>';
+    $('palco').appendChild(el);
+    const chip=document.createElement('span');chip.className='chip';
+    chip.innerHTML='<span class="dot"></span><span class="n"></span>';
+    $('lista').appendChild(chip);
+    p={id,el,chip,tipo:null,nome:null,an:null,buf:null,f:false,remoto:false};
+    pessoas[id]=p;
+  }
+  if(tipo&&tipo!==p.tipo&&CHARS[tipo]){p.tipo=tipo;p.el.querySelector('.in').innerHTML=CHARS[tipo]}
+  if(!p.tipo){p.tipo='macaco';p.el.querySelector('.in').innerHTML=CHARS.macaco}
+  if(nome&&nome!==p.nome){p.nome=nome;p.el.querySelector('.nome').textContent=nome;p.chip.querySelector('.n').textContent=nome}
+  contar();
+  return p;
+}
+function remover(id){
+  const p=pessoas[id];if(!p)return;
+  p.el.remove();p.chip.remove();delete pessoas[id];contar();
+}
+function contar(){$('qtd').textContent=Object.keys(pessoas).length}
+function ligarAnalisador(id,stream){
+  const p=pessoas[id];if(!p||!ctx)return;
+  const an=ctx.createAnalyser();an.fftSize=512;
+  ctx.createMediaStreamSource(stream).connect(an);
+  p.an=an;p.buf=new Float32Array(an.fftSize);
+}
+function lerDb(p){
+  if(!p.an)return -100;
+  p.an.getFloatTimeDomainData(p.buf);
+  let s=0;for(let i=0;i<p.buf.length;i++)s+=p.buf[i]*p.buf[i];
+  return 20*Math.log10(Math.sqrt(s/p.buf.length)+1e-8);
+}
+function reagir(exceto){
+  Object.keys(pessoas).forEach(id=>{
+    if(id===exceto)return;
+    const el=pessoas[id].el;el.classList.remove('reage');void el.offsetWidth;el.classList.add('reage');
+    setTimeout(()=>el.classList.remove('reage'),600);
+  });
+}
+setInterval(()=>{
+  if(!CFG.on)return;
+  let alguem=false,gr=null;
+  for(const id in pessoas){
+    const p=pessoas[id];let f,db;
+    if(p.remoto){f=!!p.f;db=f?-30:-100}
+    else{
+      db=lerDb(p);if(id==='eu'&&mudo)db=-100;
+      const lim=(id==='eu'&&S.gate)?Math.max(-48,S.thr):-48;
+      f=db>lim;
+      if(souHost&&f&&db>-22)gr=id;
+    }
+    p.fala=f;if(f)alguem=true;
+    p.el.classList.toggle('fala',f);p.chip.classList.toggle('fala',f);
+    p.el.style.setProperty('--b',f?Math.min(1,Math.max(.3,(db+50)/28)):.08);
+  }
+  for(const id in pessoas)pessoas[id].el.classList.toggle('olha',alguem);
+  const agora=Date.now();
+  if(souHost&&gr&&agora-ultReacao>1500){ultReacao=agora;reagir(gr);gPend=(gr==='eu'?'host':gr)}
+},80);
+
 /* ---------- utilidades ---------- */
 function status(t,err){const s=$('status');s.textContent=t;s.className=err?'erro':''}
 function mostrarSala(host){$('inicio').style.display='none';$('sala').style.display='block';$('infoHost').hidden=!host}
+function lerNome(padrao){
+  const n=$('nome').value.trim().slice(0,16)||padrao;
+  try{localStorage.setItem('sdt-nome',$('nome').value.trim())}catch(e){}
+  return n;
+}
+$('selPers').value=CHARS[CFG.tipo]?CFG.tipo:'macaco';
+$('chkPers').checked=CFG.on;$('palco').classList.toggle('off',!CFG.on);
+let aoMudarPers=()=>{};
+$('selPers').onchange=e=>{CFG.tipo=e.target.value;salvarCfg();if(pessoas.eu)garantir('eu',null,CFG.tipo);aoMudarPers()};
+$('chkPers').onchange=e=>{CFG.on=e.target.checked;salvarCfg();$('palco').classList.toggle('off',!CFG.on)};
 
 function limitarBitrate(call,kbps){
   setTimeout(()=>{
@@ -262,9 +381,31 @@ $('btnMic').onclick=()=>{
 };
 $('btnSair').onclick=()=>{tracksToStop.forEach(t=>t.stop());if(peer)peer.destroy();location.reload()};
 
+/* ---------- telas de convidados ---------- */
+const extras={},telasConv={};
+function addExtra(id,nome,stream){
+  removeExtra(id);
+  const fig=document.createElement('figure');fig.style.margin='0';
+  const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.controls=true;v.srcObject=stream;
+  const cap=document.createElement('figcaption');cap.className='nota';cap.textContent='Tela de '+nome;
+  fig.append(v,cap);$('extras').appendChild(fig);extras[id]=fig;v.play().catch(()=>{});
+}
+function removeExtra(id){if(extras[id]){extras[id].remove();delete extras[id]}}
+function fecharRel(src){const t=telasConv[src];if(t)t.rel.forEach(c=>{try{c.close()}catch(e){}});if(t)t.rel=[]}
+function repassar(src){
+  const t=telasConv[src];if(!t)return;
+  Object.keys(pessoas).forEach(id=>{
+    if(id==='eu'||id===src||pessoas[id].remoto)return;
+    t.rel.push(peer.call(id,t.stream,{metadata:{tipo:'tela',nome:t.nome,de:src}}));
+  });
+}
+$('chkRelay').onchange=()=>{Object.keys(telasConv).forEach(s=>{fecharRel(s);if($('chkRelay').checked)repassar(s)})};
+
 /* ---------- ANFITRIÃO ---------- */
 $('btnHost').onclick=async()=>{
+  souHost=true;$('lblRelay').hidden=false;
   ctx=new AudioContext();
+  const nome=lerNome('Anfitrião');
   const q=Q[+$('qual').value];
   let tela;
   try{
@@ -274,16 +415,18 @@ $('btnHost').onclick=async()=>{
   tracksToStop.push(...tela.getTracks());
   mic=await pegarMic();
 
-  destino=ctx.createMediaStreamDestination();
+  /* áudio da tela e voz do anfitrião saem em fluxos SEPARADOS */
+  const dTela=ctx.createMediaStreamDestination();
+  const dMic=ctx.createMediaStreamDestination();
   const temAudioTela=tela.getAudioTracks().length>0;
   if(temAudioTela){
     gtela=ctx.createGain();
     ctx.createMediaStreamSource(new MediaStream([tela.getAudioTracks()[0]])).connect(gtela);
-    gtela.connect(destino);
+    gtela.connect(dTela);
   }
-  if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(destino)}
+  if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(dMic)}
   const vt=tela.getVideoTracks()[0];vt.contentHint='motion';
-  const saida=new MediaStream([vt,...destino.stream.getAudioTracks()]);
+  const saidaTela=new MediaStream([vt,...dTela.stream.getAudioTracks()]);
 
   $('video').srcObject=tela;$('video').muted=true;$('video').controls=false;
   vt.onended=()=>location.reload();
@@ -293,21 +436,64 @@ $('btnHost').onclick=async()=>{
   mostrarSala(true);
   montarPainel(true);
   $('semAudioTela').hidden=temAudioTela;
+
+  const eu=garantir('eu',nome+' (você)',CFG.tipo);
+  if(cad){eu.an=cad.an;eu.buf=new Float32Array(cad.an.fftSize)}
   status(mic?'Aguardando pessoas entrarem...':'Sem microfone: você só transmite, não fala. Aguardando...');
 
+  const conns=[];
   let n=0;
   peer=new Peer('tela-'+codigo);
   peer.on('error',e=>status('Erro: '+e.type+(e.type==='unavailable-id'?' (recarregue e tente de novo)':''),true));
+
+  /* canal de dados: nome, personagem e quem está falando */
+  peer.on('connection',conn=>{
+    conns.push(conn);
+    conn.on('data',d=>{
+      if(d&&d.t==='perfil'){const p=garantir(conn.peer,String(d.n||'Convidado').slice(0,16),d.c);p.remoto=false}
+    });
+    conn.on('close',()=>{const i=conns.indexOf(conn);if(i>=0)conns.splice(i,1);remover(conn.peer);status('Alguém saiu da sala.')});
+  });
+  setInterval(()=>{
+    if(!conns.length)return;
+    const msg={t:'estado',g:gPend,p:Object.keys(pessoas).map(id=>{const p=pessoas[id];
+      return {id:id==='eu'?'host':id,n:(id==='eu'?nome:p.nome),c:p.tipo,f:!!p.fala}})};
+    gPend=null;
+    conns.forEach(c=>{if(c.open)c.send(msg)});
+  },300);
+
   peer.on('call',call=>{
-    call.answer(saida);
+    /* convidado compartilhando a própria tela */
+    if(call.metadata&&call.metadata.tipo==='tela'){
+      call.answer();
+      call.on('stream',s=>{
+        if(telasConv[call.peer])return;
+        const p=pessoas[call.peer];const nm=p?p.nome:'Convidado';
+        telasConv[call.peer]={stream:s,nome:nm,rel:[]};
+        addExtra(call.peer,nm,s);
+        status(nm+' começou a compartilhar a tela.');
+        if($('chkRelay').checked)repassar(call.peer);
+      });
+      call.on('close',()=>{removeExtra(call.peer);fecharRel(call.peer);delete telasConv[call.peer]});
+      return;
+    }
+    call.answer(saidaTela);
     limitarBitrate(call,q.kbps);
+    if(mic)peer.call(call.peer,dMic.stream,{metadata:{tipo:'voz'}});   // voz do anfitrião em chamada própria
+    if($('chkRelay').checked)Object.keys(telasConv).forEach(src=>{
+      const t=telasConv[src];
+      if(src!==call.peer)t.rel.push(peer.call(call.peer,t.stream,{metadata:{tipo:'tela',nome:t.nome,de:src}}));
+    });
     call.on('stream',s=>{
       const a=document.createElement('audio');a.srcObject=s;a.autoplay=true;document.body.appendChild(a);
-      const box=$('pessoas');if(!n)box.textContent='';
-      n++;slider(box,'Pessoa '+n,0,100,5,'%',100,v=>{a.volume=v/100});
+      n++;
+      const p=garantir(call.peer,'Convidado '+n);
+      ligarAnalisador(call.peer,s);
+      const box=$('pessoas');if(n===1)box.textContent='';
+      slider(box,'Volume de '+p.nome,0,100,5,'%',100,v=>{a.volume=v/100});
       status('Alguém entrou na sala.');
     });
-    call.on('close',()=>status('Alguém saiu da sala.'));
+    call.on('close',()=>{remover(call.peer);status('Alguém saiu da sala.')});
   });
 };
 
@@ -316,257 +502,88 @@ $('btnJoin').onclick=async()=>{
   ctx=new AudioContext();
   const codigo=$('codigo').value.trim().toUpperCase();
   if(codigo.length<4){alert('Digite o código da sala.');return}
+  const nome=lerNome('Convidado');
   mostrarSala(false);status('Conectando...');
   mic=await pegarMic();
 
-  destino=ctx.createMediaStreamDestination();
-  if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(destino)}
+  const dest=ctx.createMediaStreamDestination();
+  if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(dest)}
   montarPainel(false);
+
+  const eu=garantir('eu',nome+' (você)',CFG.tipo);
+  if(cad){eu.an=cad.an;eu.buf=new Float32Array(cad.an.fftSize)}
 
   const cv=document.createElement('canvas');cv.width=cv.height=2;
   const vFalso=cv.captureStream(1).getVideoTracks()[0];vFalso.enabled=false;
-  const meu=new MediaStream([destino.stream.getAudioTracks()[0],vFalso]);
+  const meu=new MediaStream([dest.stream.getAudioTracks()[0],vFalso]);
 
   peer=new Peer();
   peer.on('error',e=>status(e.type==='peer-unavailable'?'Sala não encontrada. Confira o código.':'Erro: '+e.type,true));
+
+  /* voz do anfitrião chega em chamada separada, com volume próprio */
+  let vozFeita=false;
+  peer.on('call',c=>{
+    c.answer();
+    const m=c.metadata||{};
+    if(m.tipo==='tela'){   // tela de outro convidado, repassada pelo anfitrião
+      const k=m.de||c.peer;
+      c.on('stream',s=>addExtra(k,m.nome||'convidado',s));
+      c.on('close',()=>removeExtra(k));
+      return;
+    }
+    c.on('stream',s=>{
+      const a=document.createElement('audio');a.srcObject=s;a.autoplay=true;document.body.appendChild(a);
+      if(!vozFeita){vozFeita=true;
+        slider($('slView'),'Volume da voz do anfitrião',0,100,5,'%',100,v=>{a.volume=v/100});}
+    });
+  });
+
   peer.on('open',()=>{
+    const conn=peer.connect('tela-'+codigo,{reliable:true});
+    const perfil=()=>{if(conn.open)conn.send({t:'perfil',n:nome,c:CFG.tipo})};
+    conn.on('open',perfil);
+    aoMudarPers=perfil;
+    conn.on('data',d=>{
+      if(!d||d.t!=='estado')return;
+      const vistos={eu:1};
+      d.p.forEach(x=>{
+        if(x.id===peer.id)return;
+        const p=garantir(x.id,x.n,x.c);p.remoto=true;p.f=x.f;vistos[x.id]=1;
+      });
+      Object.keys(pessoas).forEach(id=>{if(!vistos[id])remover(id)});
+      if(d.g)reagir(d.g===peer.id?'eu':d.g);
+    });
+
+    /* compartilhar a tela do convidado */
+    let telaProp=null,callTela=null;
+    const pararTela=()=>{
+      if(telaProp)telaProp.getTracks().forEach(x=>x.stop());
+      if(callTela)try{callTela.close()}catch(e){}
+      telaProp=callTela=null;$('btnTela').textContent='Compartilhar minha tela';
+    };
+    $('btnTela').hidden=false;
+    $('btnTela').onclick=async()=>{
+      if(callTela){pararTela();status('Você parou de compartilhar a tela.');return}
+      if(!navigator.mediaDevices.getDisplayMedia){status('Este aparelho não permite compartilhar a tela (celulares em geral não).',true);return}
+      try{
+        const t=await navigator.mediaDevices.getDisplayMedia({
+          video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:15,max:15}},audio:true});
+        telaProp=t;tracksToStop.push(...t.getTracks());
+        t.getVideoTracks()[0].contentHint='detail';
+        callTela=peer.call('tela-'+codigo,t,{metadata:{tipo:'tela'}});
+        limitarBitrate(callTela,1500);
+        t.getVideoTracks()[0].onended=pararTela;
+        $('btnTela').textContent='Parar de compartilhar minha tela';
+        status('Você está compartilhando sua tela.');
+      }catch(e){status('Compartilhamento cancelado.',true)}
+    };
+
     const call=peer.call('tela-'+codigo,meu);
     call.on('stream',s=>{$('video').srcObject=s;$('video').play().catch(()=>{});
       status(mic?'Conectado. Você pode falar.':'Conectado (sem microfone: só ouvindo).');});
     call.on('close',()=>status('A transmissão terminou.',true));
   });
 };
-
-/* ---------- efeitos sonoros ---------- */
-let sfx=null,sons=[],buffers={},ativos=new Set(),hot={};
-function tom(f,t,d,tipo,v,f2){
-  const o=ctx.createOscillator(),g=ctx.createGain();
-  o.type=tipo;const t0=ctx.currentTime+t;
-  o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);
-  g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
-  o.connect(g);g.connect(sfx);o.start(t0);o.stop(t0+d+0.05);
-  ativos.add(o);o.onended=()=>ativos.delete(o);
-}
-const NATIVOS=[];
-function dbAbrir(){return new Promise((ok,err)=>{try{const r=indexedDB.open('sdt-sons',1);r.onupgradeneeded=()=>r.result.createObjectStore('sons',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>err(r.error)}catch(e){err(e)}})}
-async function dbLer(){try{const d=await dbAbrir();return await new Promise(ok=>{const q=d.transaction('sons').objectStore('sons').getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>ok([])})}catch(e){return []}}
-async function dbSalvar(o){try{const d=await dbAbrir();return await new Promise((ok,er)=>{const q=d.transaction('sons','readwrite').objectStore('sons').add(o);q.onsuccess=()=>ok(q.result);q.onerror=()=>er(q.error)})}catch(e){return null}}
-async function dbApagar(id){try{const d=await dbAbrir();d.transaction('sons','readwrite').objectStore('sons').delete(id)}catch(e){}}
-
-async function tocar(s){
-  try{
-    await ctx.resume();
-    let b=buffers[s.id];
-    if(!b){b=buffers[s.id]=await ctx.decodeAudioData(await s.blob.arrayBuffer())}
-    const src=ctx.createBufferSource();src.buffer=b;src.connect(sfx);src.start();
-    ativos.add(src);src.onended=()=>ativos.delete(src);
-  }catch(e){status('Não consegui abrir este áudio: '+s.nome,true)}
-}
-function desenhar(){
-  const g=$('sonsGrade');g.textContent='';hot={};let k=0;
-  const add=(nome,fn,apagar)=>{
-    k++;const w=document.createElement('span');w.className='snd';
-    const b=document.createElement('button');b.className='sec mini';
-    b.textContent=(k<=9?'['+k+'] ':'')+nome;b.onclick=fn;w.appendChild(b);
-    if(apagar){
-      const x=document.createElement('button');x.className='sec mini x';x.textContent='×';
-      x.title='Remover';x.setAttribute('aria-label','Remover '+nome);x.onclick=apagar;w.appendChild(x);
-    }
-    g.appendChild(w);hot[k]=fn;
-  };
-  NATIVOS.forEach(n=>add(n.nome,n.f));
-  sons.forEach(s=>add(s.nome,()=>tocar(s),async()=>{
-    await dbApagar(s.id);sons=sons.filter(x=>x!==s);delete buffers[s.id];desenhar();
-  }));
-  if(!k){const p=document.createElement('div');p.className='nota';p.textContent='Nenhum som ainda. Clique em "Adicionar sons do computador".';g.appendChild(p)}
-}
-async function montarSfx(){
-  sfx=ctx.createGain();sfx.connect(destino);sfx.connect(ctx.destination);
-  $('sfx').style.display='block';
-  slider($('slSfx'),'Volume dos efeitos',0,200,5,'%',S.sfx,v=>{S.sfx=v;aplicar()},'sfx');
-  sons=await dbLer();desenhar();
-}
-$('btnAddSom').onclick=()=>$('addSom').click();
-$('btnParar').onclick=()=>{ativos.forEach(s=>{try{s.stop()}catch(e){}});ativos.clear()};
-$('addSom').onchange=async e=>{
-  for(const f of e.target.files){
-    if(f.size>8*1024*1024){status('Arquivo grande demais (máx. 8 MB): '+f.name,true);continue}
-    if(sons.length>=30){status('Limite de 30 sons.',true);break}
-    const o={nome:f.name.replace(/\.[^.]+$/,'').slice(0,24),blob:f};
-    const id=await dbSalvar(o);o.id=id??('t'+Date.now()+Math.random());sons.push(o);
-  }
-  e.target.value='';desenhar();
-};
-document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
-  if(hot[e.key]){hot[e.key]()}
-});
-
-/* ---------- fundo animado (estilo PS1/PS2) ---------- */
-(()=>{
-const cv=$('fundo'),g=cv.getContext('2d',{alpha:false}),flash=$('fundoFlash'),fx=$('fundoFx'),btn=$('btnFundo');
-const D=9,FOG=[16,10,26];
-const STONE=[58,47,77],EDGE=[150,110,200],BONE=[214,200,160],BONE2=[190,172,128],IRIS=[192,38,28],PUPIL=[8,4,8],SHARD=[96,22,36],EDGE2=[170,60,70];
-let W=320,H=180,F=270,ligado=false,raf=0,last=0,t=0,spinAng=0,spinVel=0,flashV=0,blinkT=-1,nextBlink=2,lastMove=0;
-const m={x:0,y:0,tx:0,ty:0};
-let polys=[],bgGrad=null,glow=null;
-function norm(v){const l=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/l,v[1]/l,v[2]/l]}
-const L=norm([-.4,.7,-.6]);
-const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-function rot(p,ax,ay){let x=p[0],y=p[1],z=p[2];let c=Math.cos(ay),s=Math.sin(ay);const nx=x*c+z*s;z=-x*s+z*c;x=nx;c=Math.cos(ax);s=Math.sin(ax);const ny=y*c-z*s;z=y*s+z*c;y=ny;return [x,y,z]}
-function rgb(b,sh,z){const f=Math.max(0,Math.min(.65,(z-6)/14));return 'rgb('+((b[0]*sh*(1-f)+FOG[0]*f)|0)+','+((b[1]*sh*(1-f)+FOG[1]*f)|0)+','+((b[2]*sh*(1-f)+FOG[2]*f)|0)+')'}
-function resize(){
-  H=180;F=H*1.3;W=Math.max(240,Math.min(480,Math.round(H*innerWidth/Math.max(1,innerHeight))));
-  cv.width=W;cv.height=H;
-  bgGrad=g.createLinearGradient(0,0,0,H);bgGrad.addColorStop(0,'#0b0810');bgGrad.addColorStop(1,'#1d1128');
-  glow=g.createRadialGradient(W/2,H/2,4,W/2,H/2,H*.75);glow.addColorStop(0,'rgba(192,38,28,.55)');glow.addColorStop(1,'rgba(192,38,28,0)');
-}
-function push(pts,n,base,a,cull,bias,edge){
-  let cx=0,cy=0,cz=0;for(const p of pts){cx+=p[0];cy+=p[1];cz+=p[2]}
-  const k=pts.length;cx/=k;cy/=k;cz/=k;
-  if(cz<1)return;
-  let sh=1;
-  if(n){if(cull&&dot(n,[cx,cy,cz])>=0)return;sh=.3+.7*Math.floor(Math.max(0,dot(n,L))*3.99)/3}
-  polys.push({p:pts,z:cz+(bias||0),c:rgb(base,sh,cz),a:a,e:edge?rgb(edge,1,cz):null});
-}
-function seg(a,b,col){const z=(a[2]+b[2])/2;if(z<1)return;polys.push({l:[a,b],z:z-.05,c:rgb(col,1,z),a:1})}
-function fnorm(q,c0){
-  const a=q[0],b=q[1],c=q[2];
-  let n=norm(cross([b[0]-a[0],b[1]-a[1],b[2]-a[2]],[c[0]-a[0],c[1]-a[1],c[2]-a[2]]));
-  let cx=0,cy=0,cz=0;for(const p of q){cx+=p[0];cy+=p[1];cz+=p[2]}
-  const k=q.length;
-  if(dot(n,[cx/k-c0[0],cy/k-c0[1],cz/k-c0[2]])<0)n=[-n[0],-n[1],-n[2]];
-  return n;
-}
-/* geometria fixa */
-const SV=[];for(let i=0;i<=6;i++){SV[i]=[];const la=(i/6-.5)*Math.PI;for(let j=0;j<=8;j++){const lo=j/8*Math.PI*2;SV[i][j]=[.95*Math.cos(la)*Math.cos(lo),.95*Math.sin(la),.95*Math.sin(lo)*Math.cos(la)]}}
-const CV=[];for(let i=0;i<8;i++)CV.push([(i&1?1:-1)*1.7,(i&2?1:-1)*1.7,(i&4?1:-1)*1.7]);
-const CE=[];for(let i=0;i<8;i++)for(let b=1;b<8;b<<=1)if(!(i&b))CE.push([i,i|b]);
-const CF=[[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]];
-const SH=[[.45,0,0],[-.45,0,0],[0,.6,0],[0,-.6,0],[0,0,.45],[0,0,-.45]];
-const SF=[[0,2,4],[4,2,1],[1,2,5],[5,2,0],[0,4,3],[4,1,3],[1,5,3],[5,0,3]];
-const SP=[.5,-.38,.62,-.55,.33,.7,-.45];
-const emb=[];for(let i=0;i<40;i++)emb.push({x:0,y:0,z:0,vx:0,vy:0,life:0});
-function nascer(e,burst){
-  if(burst){e.x=(Math.random()-.5)*1.5;e.y=(Math.random()-.5)*1.5;e.z=(Math.random()-.5)*1.5;e.vx=(Math.random()-.5)*5;e.vy=Math.random()*3+.5;e.life=1}
-  else{e.x=(Math.random()-.5)*12;e.y=-4.5;e.z=(Math.random()-.5)*8;e.vx=0;e.vy=.4+Math.random()*.9;e.life=.4+Math.random()*.6}
-}
-emb.forEach(e=>{nascer(e,false);e.y=(Math.random()-.5)*9});
-
-function build(){
-  polys.length=0;
-  const cp=-m.y*.10+Math.sin(t*.3)*.03,cy=m.x*.18;
-  const cm=p=>{const r=rot(p,cp,cy);return [r[0],r[1],r[2]+D]};
-  const cn=n=>rot(n,cp,cy);
-  const bs=blinkT<0?1:1-Math.sin(Math.PI*blinkT/.3)*.92;
-  const sy=p=>[p[0],p[1]*bs,p[2]];
-  const c0=cm([0,0,0]);
-  /* cubo de pedra translúcido */
-  const ax=t*.2+spinAng*.5,ay=t*.35+spinAng;
-  const cvv=CV.map(v=>cm(rot(v,ax,ay)));
-  for(const f of CF){const q=f.map(i=>cvv[i]);push(q,fnorm(q,c0),STONE,.34,false,0)}
-  for(const e of CE)seg(cvv[e[0]],cvv[e[1]],EDGE);
-  /* olho central */
-  for(let i=0;i<6;i++)for(let j=0;j<8;j++){
-    const q=[SV[i][j],SV[i][j+1],SV[i+1][j+1],SV[i+1][j]];
-    const n0=norm([(q[0][0]+q[2][0])/2,(q[0][1]+q[2][1])/2,(q[0][2]+q[2][2])/2]);
-    push(q.map(p=>cm(sy(p))),cn(n0),((i+j)&1)?BONE2:BONE,1,true,0);
-  }
-  const gz=norm([m.x*.85,m.y*.65,-1]);
-  const u=norm(cross([0,1,0],gz)),v=cross(gz,u);
-  const at=(C,a,b)=>[C[0]+u[0]*a+v[0]*b,C[1]+u[1]*a+v[1]*b,C[2]+u[2]*a+v[2]*b];
-  const C=[gz[0]*.93,gz[1]*.93,gz[2]*.93];
-  const disc=[];for(let k=0;k<10;k++){const a=k/10*Math.PI*2;disc.push(cm(sy(at(C,Math.cos(a)*.46,Math.sin(a)*.46))))}
-  push(disc,null,IRIS,1,false,-.25);
-  const C2=[gz[0]*.99,gz[1]*.99,gz[2]*.99];
-  push([cm(sy(at(C2,0,.36))),cm(sy(at(C2,.08,0))),cm(sy(at(C2,0,-.36))),cm(sy(at(C2,-.08,0)))],null,PUPIL,1,false,-.35);
-  /* estilhaços com olhinhos em órbita */
-  for(let k=0;k<7;k++){
-    const a=t*SP[k]+k*.9,r=4.2+(k%3)*.5;
-    const pos=[Math.cos(a)*r,Math.sin(t*.6+k*1.7)*1.6+(k%2?.9:-.7),Math.sin(a)*r];
-    const ra=t*.8+k,rb=t*.5+k*2;
-    const cs=cm(pos);
-    const V=SH.map(w=>{const q=rot(w,ra,rb);return cm([q[0]+pos[0],q[1]+pos[1],q[2]+pos[2]])});
-    for(const f of SF){const q=f.map(i=>V[i]);push(q,fnorm(q,cs),SHARD,1,true,0,EDGE2)}
-    const ez=cs[2]-.55;
-    const dsc=(x,y,rad)=>{const o=[];for(let n=0;n<8;n++){const b=n/8*Math.PI*2;o.push([x+Math.cos(b)*rad,y+Math.sin(b)*rad*bs,ez])}return o};
-    push(dsc(cs[0],cs[1],.32),null,BONE,1,false,-.3);
-    push(dsc(cs[0]+m.x*.1,cs[1]+m.y*.1,.17),null,IRIS,1,false,-.4);
-    push(dsc(cs[0]+m.x*.1,cs[1]+m.y*.1,.07),null,PUPIL,1,false,-.5);
-  }
-  polys.sort((a,b)=>b.z-a.z);
-  return cm;
-}
-function paint(cm){
-  g.globalAlpha=1;g.fillStyle=bgGrad;g.fillRect(0,0,W,H);
-  g.globalAlpha=.3+flashV*.5;g.fillStyle=glow;g.fillRect(0,0,W,H);
-  g.lineWidth=1;g.lineJoin='round';
-  const X=p=>Math.round(W/2+p[0]/p[2]*F),Y=p=>Math.round(H/2-p[1]/p[2]*F);
-  for(const q of polys){
-    g.globalAlpha=q.a;
-    if(q.l){g.strokeStyle=q.c;g.beginPath();g.moveTo(X(q.l[0]),Y(q.l[0]));g.lineTo(X(q.l[1]),Y(q.l[1]));g.stroke();continue}
-    g.beginPath();
-    for(let i=0;i<q.p.length;i++){const p=q.p[i];if(i)g.lineTo(X(p),Y(p));else g.moveTo(X(p),Y(p))}
-    g.closePath();g.fillStyle=q.c;g.fill();g.strokeStyle=q.e||q.c;g.stroke();
-  }
-  for(const e of emb){
-    const p=cm([e.x,e.y,e.z]);if(p[2]<1)continue;
-    g.globalAlpha=Math.max(0,Math.min(1,e.life))*(.6+.4*Math.sin(t*20+e.x*9));
-    g.fillStyle=e.life>.7?'#ffb040':'#ff6a1a';
-    const s=p[2]<7?2:1;g.fillRect(X(p),Y(p),s,s);
-  }
-  g.globalAlpha=1;
-  flash.style.opacity=(flashV*.2).toFixed(3);
-}
-function update(dt){
-  t+=dt;
-  if(performance.now()-lastMove>4000){m.tx=Math.sin(t*.5)*.6;m.ty=Math.sin(t*.37)*.35}
-  m.x+=(m.tx-m.x)*.12;m.y+=(m.ty-m.y)*.12;
-  spinAng+=spinVel*dt;spinVel*=Math.pow(.15,dt);
-  flashV=Math.max(0,flashV-dt*2.2);
-  nextBlink-=dt;if(nextBlink<=0&&blinkT<0){blinkT=0;nextBlink=2+Math.random()*3.5}
-  if(blinkT>=0){blinkT+=dt;if(blinkT>.3)blinkT=-1}
-  for(const e of emb){e.y+=e.vy*dt;e.x+=e.vx*dt;e.vx*=Math.pow(.3,dt);e.life-=dt*.18;if(e.y>4.5||e.life<=0)nascer(e,false)}
-}
-function loop(ts){
-  raf=requestAnimationFrame(loop);
-  if(ts-last<33)return;
-  const dt=Math.min(.1,(ts-last)/1000);last=ts;
-  update(dt);paint(build());
-}
-function liga(v,salvar){
-  ligado=v;
-  cv.style.display=fx.style.display=flash.style.display=v?'block':'none';
-  btn.textContent='Fundo animado: '+(v?'ligado':'desligado');
-  btn.setAttribute('aria-pressed',String(v));
-  cancelAnimationFrame(raf);
-  if(v&&!document.hidden){resize();last=0;raf=requestAnimationFrame(loop)}
-  if(salvar){try{localStorage.setItem('sdt-fundo',v?'1':'0')}catch(e){}}
-}
-function bang(){
-  spinVel+=5;flashV=1;if(blinkT<0)blinkT=0;
-  for(let i=0;i<24;i++)nascer(emb[i],true);
-}
-window.addEventListener('pointermove',e=>{
-  m.tx=e.clientX/Math.max(1,innerWidth)*2-1;m.ty=-(e.clientY/Math.max(1,innerHeight)*2-1);lastMove=performance.now();
-},{passive:true});
-window.addEventListener('pointerdown',e=>{
-  if(!ligado)return;
-  m.tx=e.clientX/Math.max(1,innerWidth)*2-1;m.ty=-(e.clientY/Math.max(1,innerHeight)*2-1);lastMove=performance.now();
-  if(!(e.target&&e.target.closest&&e.target.closest('button,input,select,label,video,a')))bang();
-});
-window.addEventListener('resize',()=>{if(ligado)resize()});
-document.addEventListener('visibilitychange',()=>{
-  if(!ligado)return;
-  cancelAnimationFrame(raf);
-  if(!document.hidden){last=0;raf=requestAnimationFrame(loop)}
-});
-btn.onclick=()=>liga(!ligado,true);
-let guardado=null;try{guardado=localStorage.getItem('sdt-fundo')}catch(e){}
-const reduz=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-liga(guardado===null?!reduz:guardado==='1',false);
-})();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
