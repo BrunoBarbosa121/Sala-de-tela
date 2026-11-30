@@ -2358,11 +2358,12 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-12';
+const VERSAO='2026.11.30-13';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
+  ['2026.11.30-13','🎵 Song of Honor virou brincadeira: qualquer um toca na sala (e todo mundo ouve) · 😱 grito e 💥 faah na barra Brincar · o painel mostra quando cada áudio carregou'],
   ['2026.11.30-12','🔊 o som das interações agora é o SEU áudio (ay ayy ayy, faah e o grito no máximo de hemorragia) em todo golpe e brincadeira — o bipe sintetizado só entra se o arquivo não carregar'],
   ['2026.11.30-11','🌿 fundo de plantinha (que fica doidão no modo chapado) · 🔊 o som do chapado agora toca de verdade · 🏠 criar e entrar no mesmo painel · 🖼️ nitidez: o pedido de qualidade vai direto e o transmissor obedece'],
   ['2026.11.30-9','👁️ Olhos do zoiudo gigantes de verdade · 🎵 Song of Honor em 5 s (mais lento) e botão no admin · 🖼️ tela mais nítida (1080p a 6 Mbps) · ⚡ uma barra só: poderes dentro de Brincar · 👑 quem é coroado recebe os poderes'],
@@ -2733,9 +2734,17 @@ function marcarRei(on,ate){
   try{aplicarPoderes()}catch(e){}
 }
 function honraRecebida(){
-  try{tocarAudio('honra',{dur:5,pitch:1.35,vol:.85})||setTimeout(()=>tocarAudio('honra',{dur:5,pitch:1.35,vol:.85}),800)}catch(e){}
+  /* chega de qualquer aparelho da sala: toca aqui (5 s); se o arquivo ainda
+     estiver carregando, carrega e tenta de novo */
+  const toca=()=>{
+    try{
+      if(!tocarAudio('honra',{dur:5,pitch:1.35,vol:.85})){carregarAudio('honra');return false}
+      return true;
+    }catch(e){return false}
+  };
+  if(!toca())setTimeout(toca,900);
   const d=document.createElement('div');d.className='honra-aviso';
-  d.textContent='👑 alguém mandou o tema de honra tocar';
+  d.textContent='🎵 alguém tocou o Song of Honor na sala';
   $('efeitos').appendChild(d);setTimeout(()=>d.remove(),2600);
 }
 /* coroa: quem foi coroado pelo anfitrião continua coroado mesmo se a
