@@ -162,6 +162,53 @@ details.avancado h3{margin-top:12px}
 .ph-pessoa .nome{flex:1;min-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ph-pessoa button{margin:0;padding:5px 9px;font-size:.78rem}
 .ph-pessoa .mudo{background:#ffb35c;color:#2a1a00}
+.ph-pessoa .vol{flex:1 1 100%;min-width:120px;margin:2px 0 0;height:10px}
+.ph-pessoa .vol .pct{font-size:.62rem}
+/* painel do admin DENTRO da sala */
+#adminSala{position:fixed;right:16px;bottom:16px;z-index:76;display:none;max-width:calc(100vw - 32px);
+  border-radius:12px;background:linear-gradient(165deg,rgba(30,22,4,.96),rgba(9,12,14,.97));
+  border:1px solid rgba(255,209,102,.5);box-shadow:0 18px 44px rgba(0,0,0,.6);overflow:hidden}
+#adminSala.on{display:block}
+#adminSala .as-top{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;
+  background:linear-gradient(90deg,rgba(255,209,102,.22),transparent);font-weight:800;font-size:.84rem;color:#ffd166}
+#adminSala .as-top .as-x{margin-left:auto;background:none;border:0;color:#ffd166;font-size:1rem;cursor:pointer;padding:0 4px}
+#adminSala .as-corpo{display:none;flex-wrap:wrap;gap:6px;padding:10px 12px 12px;max-width:min(520px,90vw)}
+#adminSala.aberto .as-corpo{display:flex}
+#adminSala .as-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border-radius:999px;
+  font-size:.8rem;font-weight:700;border:1px solid rgba(255,209,102,.45);background:#171207;color:#ffe6b0;cursor:pointer}
+#adminSala .as-btn:hover{background:#241b08}
+#adminSala .as-btn:active{transform:scale(.95)}
+.qual-item{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.qual-item .nome{flex:1;min-width:110px;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qual-item .estado{font-size:.74rem;color:var(--mute)}
+.selo-eco{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:78;pointer-events:none;
+  padding:6px 12px;border-radius:999px;font-size:.78rem;font-weight:700;background:rgba(9,14,16,.9);
+  border:1px solid rgba(125,255,106,.5);color:#9dff8f}
+.mini-lol{display:none;position:fixed;inset:0;z-index:120;background:rgba(4,6,8,.94);
+  align-items:center;justify-content:center;padding:12px}
+.mini-lol.on{display:flex}
+.lol-box{position:relative;width:min(900px,96vw);border-radius:14px;overflow:hidden;
+  border:1px solid rgba(255,209,102,.45);background:#0a1014;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.lol-box canvas{display:block;width:100%;height:auto;touch-action:none}
+.lol-top{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:.8rem;color:#ffe6b0;
+  background:linear-gradient(90deg,rgba(255,209,102,.2),transparent)}
+.lol-top .lol-x{margin-left:auto;background:none;border:0;color:#ffe6b0;font-size:1.1rem;cursor:pointer}
+.lol-acoes{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;align-items:center}
+.lol-acoes .mini{margin:0}
+.lol-dica{font-size:.74rem;color:var(--mute);padding:0 12px 10px}
+.som-dois{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.som-linha{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.som-linha .nome{flex:1;min-width:90px;font-size:.84rem}
+.som-linha .estado{font-size:.74rem;font-weight:700}
+.som-linha .estado.ok{color:#5ad1a8}
+.som-linha .estado.ruim{color:#ffb35c}
+#adminSala .as-nota{flex-basis:100%;font-size:.72rem;color:#c9b48a}
+/* admin: destaque em quem está na sala */
+body.adminNaSala #chamada .ch-frame{border-color:rgba(255,209,102,.55);
+  box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 0 1px rgba(255,209,102,.25),0 0 26px rgba(255,200,80,.18)}
+body.adminNaSala .pers.eu .moldura{border-color:#ffd166;box-shadow:0 0 20px rgba(255,209,102,.55)}
+body.adminNaSala #poderes{border-color:rgba(255,209,102,.75)}
+body.adminNaSala #poderes::before{content:"👑 admin · ";color:#ffd166;font-size:.7rem;font-weight:800;align-self:center}
 .ph-sep{font-size:.78rem;color:var(--mute);margin:10px 0 0}
 
 /* ---- combos / hemorragia ---- */
@@ -304,6 +351,8 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
 .salas-vazio{padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--mute);text-align:center;font-size:.92rem}
 .sala-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .sala-item:hover{border-color:#3d4a5c}
+.sala-item.fantasma{border-style:dashed;opacity:.82}
+.sala-item.fantasma .si-meta{color:#ffb35c}
 .sala-item.eu{border-color:rgba(90,209,168,.5);background:rgba(90,209,168,.06)}
 .si-info{display:flex;flex-direction:column;min-width:0;flex:1}
 .si-info b{font-family:ui-monospace,Consolas,monospace;font-size:1.05rem;letter-spacing:.14em;color:var(--acc)}
@@ -502,6 +551,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
       <h2>Assistir uma transmissão</h2>
       <label for="codigo">Código da sala</label>
       <input id="codigo" maxlength="6" autocomplete="off" placeholder="ABC123">
+      <input id="codigoFixo" type="hidden" value="">
       <button id="btnJoin">Entrar na sala</button>
       <div class="nota" style="margin-top:8px">Ou escolha uma sala aberta na lista abaixo, sem digitar nada.</div>
     </section>
@@ -556,6 +606,18 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
     <div id="lista"></div>
   </div>
 
+  <details id="painelAssistir" hidden>
+    <summary>🎚️ Qualidade de quem compartilha</summary>
+    <div class="ph-corpo">
+      <div class="nota" style="margin-top:0">Escolha aqui a qualidade que <b>você</b> quer receber — a internet de quem transmite é ajustada para o seu pedido, não o contrário.</div>
+      <div id="listaQual" class="ph-lista"></div>
+      <div class="row" style="margin-top:10px">
+        <label class="chk" style="margin:0"><input type="checkbox" id="chkEconomia"> 🪫 Modo economia: para de baixar a tela quando ninguém está vendo</label>
+      </div>
+      <div class="nota" id="economiaInfo" style="margin-top:6px"></div>
+    </div>
+  </details>
+
   <details id="painelHost" hidden>
     <summary>👑 Controle do anfitrião</summary>
     <div class="ph-corpo">
@@ -565,6 +627,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
       <div class="row" style="margin-top:6px">
         <button class="sec mini" id="phMudoTodos" style="margin:0">Silenciar todos</button>
         <button class="sec mini" id="phRevelar" style="margin:0">Liberar som de todos</button>
+        <button class="sec mini" id="phPedirSom" style="margin:0">🔔 Pedir para todos liberarem o som</button>
       </div>
       <div class="nota" style="margin-top:8px">Passar o mouse num personagem mostra o martelo: clique para dar um <b>bonk</b> nele. O bonk aparece para você e para a pessoa.</div>
     </div>
@@ -573,6 +636,34 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
   <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="chkPers" checked> Mostrar personagens fixos na tela</label>
   <div class="nota">Os personagens ficam presos no canto da tela (como as chamadas do RE4). <b>Clique num personagem para cutucar</b> (aparece na tela de todo mundo e vale 1 ponto). No painel: <b>🔨 Bonk</b> liga o modo bonk, <b>⤡</b> troca de canto, <b>–</b> recolhe e o seletor 🐵/⚔️/🤖 troca seu personagem. Na sala também aparece a barra <b>Brincar</b> no rodapé, com chuva, pulo, zumbi, paixão, emoji e bolhas — tudo chega para os outros.</div>
 
+<div id="adminSala" aria-label="Poderes do administrador">
+  <div class="as-top" id="asTop">👑 Poderes do admin <span id="asSeta">▾</span><button class="as-x" id="asFechar" title="esconder">✕</button></div>
+  <div class="as-corpo" id="asCorpo">
+    <button class="as-btn" data-adm="golpetodos">🔨 Golpe em todos</button>
+    <button class="as-btn" data-adm="hemorragia">🩸 Hemorragia</button>
+    <button class="as-btn" data-adm="relampago">⚡ Relâmpago</button>
+    <button class="as-btn" data-adm="festinha">🎉 Confete</button>
+    <button class="as-btn" data-adm="chuva">🐵 Macacos</button>
+    <button class="as-btn" data-adm="embaralha">🌀 Embaralhar</button>
+    <button class="as-btn" data-adm="zoiudo">😵 Zoiudos</button>
+    <button class="as-btn" data-adm="derrubar">🎯 Raio no ponto</button>
+    <button class="as-btn" data-adm="rei">👑 Coroar alguém</button>
+    <div class="as-nota">Tudo aqui chega na tela de todos da sala. Fica no canto; clique no título para recolher.</div>
+  </div>
+</div>
+<div class="mini-lol" id="miniLol" aria-label="Mini LoL">
+  <div class="lol-box">
+    <div class="lol-top"><b>⚔️ Gangplank × Darius</b><span id="lolPlacar">—</span>
+      <button class="lol-x" id="lolFechar" title="fechar">✕</button></div>
+    <canvas id="lolCanvas" width="900" height="420"></canvas>
+    <div class="lol-acoes">
+      <button class="mini sec" id="lolGP">🔥 Gangplank (você)</button>
+      <button class="mini sec" id="lolDarius">🪓 Darius (bot)</button>
+      <button class="mini sec" id="lolReset">↻ Reiniciar</button>
+      <span class="lol-dica" id="lolDica">Gangplank: barris + tiro. Darius: gancho e machado. Quem zerar a vida do outro ganha.</span>
+    </div>
+  </div>
+</div>
 <div id="poderes" aria-label="Brincadeiras da sala">
   <span class="pod-tag">Brincar:</span>
   <button class="pod-btn" data-pod="chuva" title="Tomar chuva (empapado)">🌧️ Chuva</button>
@@ -582,6 +673,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
   <button class="pod-btn" data-pod="emoji" title="Chuva de emoji">🎲 Emoji</button>
   <button class="pod-btn" data-pod="bolhas" title="Bolhas subindo">🫧 Bolhas</button>
   <button class="pod-btn" data-pod="cutucar" title="Cutucar a sala">👉 Cutucar</button>
+  <button class="pod-btn" data-pod="lol" title="Mini jogo: Gangplank × Darius">⚔️ Mini LoL</button>
   <button class="pod-btn so-admin" data-pod="derrubar" title="Escolher onde cai o raio (só admin)">⚡ Raio no ponto</button>
   <span class="pod-tag" id="podPontos">0</span>
 </div>
@@ -669,6 +761,10 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
     <button class="sec mini" id="btnTestarBonk" style="margin:0">▶ Ouvir o bonk</button>
   </div>
   <div class="nota" id="fxStatus" style="margin-top:8px">Som do bonk: usando o FAAH sintetizado.</div>
+  <div class="fx-rot" style="margin-top:14px"><span><b>Som do bonk nos dois lados</b></span></div>
+  <div id="somDoisLados" class="som-dois"></div>
+  <label class="chk" style="margin-top:8px"><input type="checkbox" id="chkEscuta" checked> 🔊 Quero ouvir o som das interações (se desmarcar, ninguém toca som na sua tela)</label>
+  <div class="nota">O navegador só libera som depois de um clique: toque em <b>🔊 liberar meu som</b> para o FAAH tocar aqui. O estado do outro lado aparece acima — assim você sabe se ele está ouvindo.</div>
 
   <div class="fx-rot" style="margin-top:16px"><span><b>Minha tela quando eu compartilho</b></span></div>
   <div class="qual-linha">
@@ -1040,6 +1136,7 @@ function aplicarChamada(){
   try{localStorage.setItem('sdt-chpos',chPos)}catch(e){}
   salvarCfg();
   try{aplicarPoderes()}catch(e){}
+  try{renderQualidade();aplicarEconomia();atualizarSomUI();enviarEstadoSom()}catch(e){}
 }
 /* reflete quem está falando (usado também pelo teste) */
 function refletirFala(){
@@ -1098,6 +1195,12 @@ function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 /* ---------- lista de vozes (reconstruída da sala, sem duplicar) ---------- */
 function desenharVozes(){
   const box=$('pessoas');if(!box)return;
+  /* antes de desenhar, garante o volume salvo de cada um */
+  Object.keys(auditRemoto).forEach(id=>{
+    const a=auditRemoto[id];if(!a)return;
+    const v=volumeDe(id);
+    if(a.dataset.vol!==String(v)){a.volume=v;a.dataset.vol=String(v)}
+  });
   const ids=Object.keys(pessoas).filter(id=>id!=='eu'&&auditRemoto[id]);
   if(!ids.length){box.className='nota';box.textContent=naSala&&souHost?'Ninguém entrou ainda.':'Ninguém entrou ainda.';return}
   box.className='';
@@ -1140,6 +1243,44 @@ function desenharVozes(){
     mu.style.margin='0';mu.onclick=()=>{a.muted=!a.muted;desenharVozes()};
     linha.append(nm,b,mu);
     box.appendChild(linha);
+  });
+}
+
+/* ---------- volume individual por aparelho (vale para anfitrião e convidado) ---------- */
+const VOLS={};            /* chave do aparelho -> 0..200 */
+let somenteEste=null;     /* quando definido, só essa pessoa aparece/é ouvida */
+try{Object.assign(VOLS,JSON.parse(localStorage.getItem('sdt-vols')||'{}'))}catch(e){}
+function salvarVols(){try{localStorage.setItem('sdt-vols',JSON.stringify(VOLS))}catch(e){}}
+function volumeDe(id){
+  const p=pessoas[id];if(!p)return 1;
+  const v=VOLS[p.chave]||VOLS[id];
+  if(v==null)return 1;
+  return Math.max(0,Math.min(2,v/100));
+}
+function aplicarVolumes(){
+  Object.keys(auditRemoto).forEach(id=>{
+    const a=auditRemoto[id];if(!a)return;
+    const v=volumeDe(id);
+    a.volume=v;
+    if(somenteEste&&id!==somenteEste)a.volume=0;
+    const p=pessoas[id];
+    if(p&&p.el)p.el.style.opacity=(v===0&&somenteEste?!1:'');
+  });
+  aplicarSolista();
+}
+/* mostra só uma pessoa (ou todas) no palco e nos vídeos extras */
+function aplicarSolista(){
+  Object.keys(pessoas).forEach(id=>{
+    const p=pessoas[id];if(!p||!p.el)return;
+    /* "ver só este" vale para todo mundo na chamada, inclusive eu */
+    const esconder=!!somenteEste&&id!==somenteEste;
+    p.el.style.display=esconder?'none':'';
+  });
+  Object.keys(extras).forEach(id=>{
+    const esconder=!!somenteEste&&id!==somenteEste;
+    extras[id].style.display=esconder?'none':'';
+    const a=extrasAudio[id];
+    if(a&&somenteEste)a.muted=esconder;
   });
 }
 
@@ -1216,7 +1357,47 @@ function renderHost(){
     pe.onchange=()=>trocarPersonagem(id,pe.value);
     const rm=document.createElement('button');rm.className='mini';rm.textContent='Remover';
     rm.onclick=()=>removerPessoa(id);
-    linha.append(nm,bk,mu,pe,rm);
+    /* volume individual: 0–200% do áudio que chega desse convidado */
+    const vol=document.createElement('div');
+    vol.className='barra verde vol';vol.tabIndex=0;vol.setAttribute('role','slider');
+    vol.setAttribute('aria-label','Volume de '+(p.nome||'convidado'));
+    vol.setAttribute('aria-valuemin','0');vol.setAttribute('aria-valuemax','200');
+    const fill=document.createElement('div');fill.className='fill';vol.appendChild(fill);
+    const pct=document.createElement('span');pct.className='pct';vol.appendChild(pct);
+    const a=auditRemoto[id];
+    const vAtual=Math.round(((a&&a.volume!=null)?a.volume:1)*100);
+    fill.style.width=Math.round(vAtual/2)+'%';pct.textContent=vAtual+'%';
+    vol.setAttribute('aria-valuenow',vAtual);
+    const aplicarVol=x=>{
+      const r=vol.getBoundingClientRect();
+      const pctv=Math.max(0,Math.min(1,(x-r.left)/Math.max(1,r.width)));
+      const v=Math.round(pctv*200);
+      if(a)a.volume=Math.max(0,Math.min(2,v/100));
+      if(p.chave)VOLS[p.chave]=v;
+      else VOLS[id]=v;
+      salvarVols();
+      fill.style.width=Math.round(pctv*100)+'%';pct.textContent=v+'%';
+      vol.setAttribute('aria-valuenow',v);
+      if(p.el)p.el.style.opacity=(v===0?'.45':'1');
+    };
+    let arrastando=false;
+    vol.onpointerdown=ev=>{arrastando=true;try{vol.setPointerCapture(ev.pointerId)}catch(_){};aplicarVol(ev.clientX);ev.preventDefault()};
+    vol.onpointermove=ev=>{if(arrastando)aplicarVol(ev.clientX)};
+    const soltar=()=>{arrastando=false};
+    vol.onpointerup=soltar;vol.onpointercancel=soltar;
+    vol.onkeydown=ev=>{
+      const d=(ev.key==='ArrowRight'||ev.key==='ArrowUp')?10:(ev.key==='ArrowLeft'||ev.key==='ArrowDown')?-10:0;
+      if(!d)return;ev.preventDefault();
+      const v=Math.max(0,Math.min(200,(+vol.getAttribute('aria-valuenow')||100)+d));
+      if(a)a.volume=v/100;VOLS[(p.chave||id)]=v;salvarVols();
+      fill.style.width=Math.round(v/2)+'%';pct.textContent=v+'%';vol.setAttribute('aria-valuenow',v);
+    };
+    /* ver/ouvir só esta pessoa (some com os outros da tela) */
+    const so=document.createElement('button');so.className='mini';
+    so.textContent=somenteEste===id?'👁 ver todos':'👁 só este';
+    so.onclick=()=>{somenteEste=(somenteEste===id)?null:id;aplicarSolista();renderHost();
+      status(somenteEste?'Mostrando só '+(p.nome||'essa pessoa')+'.':'Mostrando todos de novo.')};
+    linha.append(nm,bk,mu,pe,rm,vol,so);
     box.appendChild(linha);
   });
   if(box.children.length&&!$('painelHost').open){$('painelHost').open=true}   /* abre sozinho na 1ª pessoa */
@@ -1228,6 +1409,14 @@ function renderHost(){
 }
 
 let modoBonk=false,ultimoAlvo=0,ultimoAlvoId='',connAviso=null;
+/* quando a chave de um convidado chega (ou o volume dele foi salvo), o áudio dele obedece */
+function aplicarVolumeDoPeer(peerId){
+  const a=auditRemoto[peerId];if(!a)return;
+  const p=pessoas[peerId];
+  const v=p&&p.chave?VOLS[p.chave]:null;
+  if(v!=null)a.volume=Math.max(0,Math.min(2,v/100));
+  if(somenteEste&&peerId!==somenteEste)a.volume=0;
+}
 function darBonk(id){
   const p=pessoas[id];if(!p)return false;
   if(p===pessoas.eu){status('Você não pode boncar você mesmo 😄');return false}
@@ -1484,6 +1673,7 @@ function tocarFaah(pitch){
   const t=c.currentTime;
   const vol=ganhoBonk();
   if(vol<=0)return;                       /* mudo: nem tenta tocar */
+  try{if(!SOM.escuta)return}catch(e){}     /* a pessoa desligou o som das interações */
   if(faahBuf){
     try{
       if(faahSrc){try{faahSrc.stop()}catch(e){}}   /* não empilha: o novo corta o anterior */
@@ -1743,6 +1933,36 @@ function aplicarPoderes(){
   const el=$('podPontos');if(el)el.textContent=PT.n+' pts';
   let adm=false;try{adm=!!ADMIN.on}catch(e){}
   b.querySelectorAll('.so-admin').forEach(x=>{x.classList.toggle('travado',!adm)});
+  /* o painel do admin aparece dentro da sala (não só na página inicial) */
+  const as=$('adminSala');
+  if(as){
+    as.classList.toggle('on',!!(naSala&&adm));
+    document.body.classList.toggle('adminNaSala',!!(naSala&&adm));
+    if(naSala&&adm&&!as.classList.contains('aberto')&&!as.dataset.usado){as.classList.add('aberto');as.dataset.usado='1'}
+  }
+}
+/* o alvo "da vez" para os poderes com alvo único */
+function alvoDaVez(){
+  const ids=Object.keys(pessoas).filter(k=>k!=='eu'&&pessoas[k]&&pessoas[k].el);
+  return ids.length?ids[Math.floor(Math.random()*ids.length)]:'eu';
+}
+function montarHandlersAdminSala(){
+  const caixa=$('adminSala');if(!caixa)return;
+  $('asTop').onclick=e=>{
+    if(e.target.id==='asFechar')return;
+    caixa.classList.toggle('aberto');
+    $('asSeta').textContent=caixa.classList.contains('aberto')?'▾':'▸';
+  };
+  $('asFechar').onclick=e=>{e.stopPropagation();caixa.classList.remove('on','aberto')};
+  caixa.querySelectorAll('.as-btn').forEach(b=>{
+    b.onclick=ev=>{
+      ev.preventDefault();ev.stopPropagation();
+      const tipo=b.getAttribute('data-adm');
+      if(tipo==='derrubar'){armarMira();return}
+      if(tipo==='zoiudo'){poderAdmin('zoiudo');montarAdminZona();return}
+      poderAdmin(tipo,{alvo:alvoDaVez()});
+    };
+  });
 }
 function armarMira(){
   if(!ADMIN.on){status('O raio no ponto é poder do administrador 🔨.',true);return}
@@ -1790,6 +2010,13 @@ function cliquePalco(ev){
 /* ---------- sair e entrar (sem recarregar a página) ---------- */
 function encerrarTudo(motivo){
   try{clearInterval(TESTE.timer)}catch(e){}
+  /* antes de desmontar, guarda a sala por 2 minutos para ela não sumir da lista */
+  if(!TESTE.on&&codigoSala){
+    try{
+      const d=dadosSala();
+      if(d)plantarFantasma(Object.assign(d,{c:codigoSala}),motivo||'saiu');
+    }catch(e){}
+  }
   TESTE.on=false;
   /* para tudo que estava aberto */
   try{pararLobby()}catch(e){}
@@ -1824,7 +2051,8 @@ function encerrarTudo(motivo){
   status('');
   /* volta a garantir tela cheia desligada */
   if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
-  try{renderSalas();if(lobby.usar&&!TESTE.on)ligarLobby()}catch(e){}
+  try{renderSalas();mostrarFantasmasNaLista();if(lobby.usar&&!TESTE.on)ligarLobby()}catch(e){}
+  try{setTimeout(()=>{if(!naSala)publicarSala()},200)}catch(e){}   /* sala vazia também aparece no mural */
 }
 function atualizarSessao(txt){
   const el=$('sessaoTexto');if(!el)return;
@@ -1841,14 +2069,17 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-3';
+const VERSAO='2026.11.30-4';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 const NOVIDADES=[
-  'Barra "Brincar" na sala: chuva, pulo, zumbi, paixão, emoji, bolhas e cutucão.',
-  'Agora as brincadeiras aparecem na tela de todo mundo — não só na sua.',
-  'Clique num personagem para cutucar e ganhar pontos.',
-  'Poderes do admin (confete, chuva de macacos, relâmpago, raio no ponto) chegam na sala inteira.'
+  'Admin: painel de poderes fixo dentro da sala, no canto (👑), além da área da página inicial.',
+  'Anfitrião: volume individual de cada convidado (0–200%) e botão "ver só este".',
+  'Quem assiste escolhe a qualidade que quer receber — o pedido chega em quem transmite.',
+  'Modo economia: com a aba escondida, a tela para de baixar dos dois lados.',
+  'Som do bonk liberado nos dois lados, com aviso de quem está ouvindo.',
+  'Sala que cai continua na lista por 2 minutos, com opção de reabrir no mesmo código.',
+  'Mini LoL na sala: Gangplank × Darius (jogo local, roda na sua máquina).'
 ];
 function $nov(){return document.getElementById('novidades')}
 function mostrarNovidades(){
@@ -2011,6 +2242,16 @@ const ADMIN_EFEITOS={festinha:1,chuva:1,relampago:1,embaralha:1,zoiudo:1,hemorra
 /* dispara um poder de admin e manda para a sala inteira */
 function poderAdmin(tipo,extra){
   if(!ADMIN.on){status('Esse poder é do administrador.',true);return}
+  if(tipo==='rei'){
+    const alvo=(extra&&extra.alvo)||alvoDaVez();
+    brincarLocal('rei',alvo,{de:'admin'});
+    if(naSala&&!TESTE.on){
+      const msg={t:'poder',p:'rei',alvo:(pessoas[alvo]&&pessoas[alvo].chave)||'',de:'admin',x:lastX,y:lastY};
+      if(souHost)avisar(msg);else if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
+    }
+    seloPoder('rei');
+    return;
+  }
   if(ADMIN_EFEITOS[tipo])efeitoAdmin(tipo,true);
   else brincarLocal(tipo,'eu',{de:'admin'});
   if(naSala&&!TESTE.on){
@@ -2024,7 +2265,7 @@ function poderAdmin(tipo,extra){
 function seloPoder(tipo){
   const nomes={festinha:'🎉 Confete na sala',chuva:'🐵 Chuva de macacos',relampago:'⚡ Relâmpago',
     embaralha:'🌀 Tela embaralhada',zoiudo:'😵 Personagens zoiudos',hemorragia:'🩸 Hemorragia global',
-    golpetodos:'🔨 Golpe em todos',derrubar:'⚡ Raio no ponto'};
+    golpetodos:'🔨 Golpe em todos',derrubar:'⚡ Raio no ponto',rei:'👑 Coroa entregue'};
   const d=document.createElement('div');d.className='selo-admin';
   d.innerHTML=esc(nomes[tipo]||('👑 '+tipo))+'<small>poder do administrador</small>';
   $('efeitos').appendChild(d);setTimeout(()=>d.remove(),2000);
@@ -2339,8 +2580,395 @@ $('btnSair').onclick=()=>{
   encerrarTudo('Você saiu da sala.');
 };
 
+/* ---------- MINI LOL: Gangplank × Darius ----------
+   Jogo local (roda na sua máquina, sem rede) para passar o tempo na sala.
+   Gangplank: coloca barris e estoura à distância. Darius: puxa com o gancho
+   e sangra de perto. Quem zerar a vida do outro vence a rodada. */
+const LOL={on:false,rodada:0,vitorias:{gp:0,da:0},t:null};
+function lolEstado(){
+  return {
+    gp:{x:120,y:300,hp:100,vivo:true,cd:0},
+    da:{x:700,y:300,hp:100,vivo:true,cd:0},
+    barris:[],efeitos:[],fim:0,mensagem:''
+  };
+}
+let L=lolEstado();
+function abrirLol(){
+  const box=$('miniLol');if(!box)return;
+  box.classList.add('on');
+  LOL.on=true;
+  if(!LOL.t)LOL.t=setInterval(lolPasso,33);
+  desenharLol();
+  $('lolPlacar').textContent='Você '+LOL.vitorias.gp+' × '+LOL.vitorias.da+' Bot';
+}
+function fecharLol(){
+  const box=$('miniLol');if(box)box.classList.remove('on');
+  LOL.on=false;
+}
+function lolReset(){
+  L=lolEstado();LOL.rodada++;
+  $('lolPlacar').textContent='Você '+LOL.vitorias.gp+' × '+LOL.vitorias.da+' Bot';
+  desenharLol();
+}
+function lolBotao(quem){
+  if(!LOL.on)return;
+  if(L.gp.hp<=0||L.da.hp<=0){lolReset();return}
+  if(quem==='gp')lolGangplank();
+  else lolDarius();
+}
+/* Gangplank: coloca um barril à frente (máx 3) e, se já houver, estoura o último */
+function lolGangplank(){
+  if(L.gp.cd>0)return;
+  L.gp.cd=16;                                  /* ~0,5 s */
+  if(L.barris.length>=3){lolExplodir();return}
+  L.barris.push({x:L.gp.x+70,y:L.gp.y,t:0});
+  lolSom(300,.12);
+}
+function lolExplodir(){
+  const b=L.barris.pop();if(!b)return;
+  const dist=Math.abs(b.x-L.da.x);
+  if(dist<150){
+    const dano=Math.round(18*(1-dist/190));
+    L.da.hp=Math.max(0,L.da.hp-dano);
+    L.efeitos.push({x:L.da.x,y:L.da.y,t:0,tipo:'explosao'});
+    lolSom(90,.3);
+    L.mensagem='Barril! -'+dano+' no Darius';
+  }else{
+    L.efeitos.push({x:b.x,y:b.y,t:0,tipo:'explosao'});
+    L.mensagem='O barril explodiu longe do Darius';
+  }
+}
+/* Darius: gancho se estiver no alcance, senão avança e corta */
+function lolDarius(){
+  if(L.da.cd>0)return;
+  L.da.cd=30;
+  const d=Math.abs(L.da.x-L.gp.x);
+  if(d<240){
+    L.gp.hp=Math.max(0,L.gp.hp-22);
+    L.efeitos.push({x:L.gp.x,y:L.gp.y,t:0,tipo:'gancho'});
+    L.mensagem='Darius te puxou! -22';
+    lolSom(180,.25);
+  }else{
+    L.da.x-=45;
+    L.mensagem='Darius avançou';
+  }
+}
+function lolPasso(){
+  if(!LOL.on)return;
+  const passo=1;
+  /* bot do Darius pensa sozinho */
+  L.da.cd=Math.max(0,L.da.cd-passo);
+  L.gp.cd=Math.max(0,L.gp.cd-passo);
+  L.ia=L.ia||0;L.ia++;
+  if(L.ia%40===0&&L.da.hp>0&&L.gp.hp>0){
+    const d=Math.abs(L.da.x-L.gp.x);
+    if(d>260&&d<420)L.da.x-=6;
+    else if(d>=240)lolDarius();
+    else if(L.da.cd===0)lolDarius();
+  }
+  L.barris.forEach(b=>b.t++);
+  L.efeitos.forEach(e=>e.t++);
+  L.efeitos=L.efeitos.filter(e=>e.t<24);
+  if(L.gp.hp<=0&&!L.fim){L.fim=Date.now();LOL.vitorias.da++;L.mensagem='Darius venceu a rodada 😖';lolSom(70,.4)}
+  if(L.da.hp<=0&&!L.fim){L.fim=Date.now();LOL.vitorias.gp++;L.mensagem='Você venceu a rodada! 🎉';lolSom(760,.3)}
+  if(L.fim&&Date.now()-L.fim>1500){L.fim=0;lolReset();return}
+  desenharLol();
+}
+function lolSom(f,v){
+  try{
+    const c=ctx||(ctx=new AudioContext());
+    const o=c.createOscillator(),g=c.createGain();
+    o.type='square';o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(Math.max(.001,v),c.currentTime+.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+.25);
+    o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.3);
+  }catch(e){}
+}
+function desenharLol(){
+  const cv=$('lolCanvas');if(!cv)return;
+  const g=cv.getContext&&cv.getContext('2d');if(!g||!g.fillRect)return;
+  const W=cv.width,H=cv.height;
+  /* arena */
+  g.fillStyle='#0d1a14';g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(90,209,168,.18)';g.lineWidth=2;
+  for(let i=0;i<12;i++){g.beginPath();g.moveTo(0,i*36);g.lineTo(W,i*36);g.stroke()}
+  /* chão */
+  g.fillStyle='#11241c';g.fillRect(0,H-90,W,90);
+  /* barris */
+  L.barris.forEach(b=>{
+    g.fillStyle='#c98b3a';
+    g.beginPath();g.arc(b.x,b.y-16,16,0,Math.PI*2);g.fill();
+    g.strokeStyle='#6b4a1a';g.lineWidth=3;g.beginPath();g.arc(b.x,b.y-16,16,0,Math.PI*2);g.stroke();
+  });
+  /* efeitos */
+  L.efeitos.forEach(e=>{
+    const k=e.t/24;
+    g.globalAlpha=1-k;
+    g.font='28px system-ui';
+    g.fillText(e.tipo==='gancho'?'🪓':'💥',e.x-14,e.y-60-k*30);
+    g.globalAlpha=1;
+  });
+  /* Gangplank */
+  if(L.gp.hp>0){g.font='46px system-ui';g.fillText('🏴‍☠️',L.gp.x-23,L.gp.y);}
+  /* Darius */
+  if(L.da.hp>0){g.font='46px system-ui';g.fillText('🪓',L.da.x-23,L.da.y);}
+  /* vidas */
+  const barra=(x,y,hp,cor)=>{
+    g.fillStyle='rgba(0,0,0,.6)';g.fillRect(x,y,160,14);
+    g.fillStyle=cor;g.fillRect(x,y,160*Math.max(0,hp)/100,14);
+    g.strokeStyle='#000';g.lineWidth=2;g.strokeRect(x,y,160,14);
+  };
+  barra(L.gp.x-80,L.gp.y-56,L.gp.hp,'#5ad1a8');
+  barra(L.da.x-80,L.da.y-56,L.da.hp,'#ff6b6b');
+  g.fillStyle='#cfe9dc';g.font='bold 16px system-ui';
+  g.fillText('Gangplank (você)',L.gp.x-70,L.gp.y+34);
+  g.fillText('Darius (bot)',L.da.x-50,L.da.y+34);
+  if(L.mensagem){g.fillStyle='#ffe6b0';g.font='bold 20px system-ui';g.fillText(L.mensagem,W/2-120,40)}
+}
+function montarHandlersLol(){
+  if($('lolGP'))$('lolGP').onclick=()=>lolBotao('gp');
+  if($('lolDarius'))$('lolDarius').onclick=()=>lolBotao('da');
+  if($('lolReset'))$('lolReset').onclick=()=>lolReset();
+  if($('lolFechar'))$('lolFechar').onclick=()=>fecharLol();
+}
+/* o mini lol entra na barra de brincadeiras */
+document.querySelectorAll('[data-pod="lol"]').forEach(b=>{b.onclick=()=>abrirLol()});
+
+/* ---------- SOM DO FAAH: liberado nos dois lados ----------
+   Os navegadores só deixam tocar som depois de um clique. Este módulo pede
+   esse clique nas duas pontas (quem dá o bonk e quem leva), deixa cada um
+   ajustar o próprio volume e mostra o estado do outro lado na tela. */
+const SOM={meu:'off',outro:'off',escuta:true};
+try{SOM.escuta=localStorage.getItem('sdt-escuta')!=='0'}catch(e){}
+function somPronto(){
+  try{
+    const c=ctx||(ctx=new AudioContext());
+    if(c.state==='suspended')c.resume().catch(()=>{});
+    return c.state!=='suspended';
+  }catch(e){return false}
+}
+function liberarSom(){
+  somPronto();
+  SOM.meu='on';
+  enviarEstadoSom();
+  atualizarSomUI();
+  tocarFaah(1.25);
+  status('Som liberado neste aparelho ✔ — agora o outro lado também precisa clicar em "Liberar som".');
+}
+function enviarEstadoSom(){
+  if(!naSala||TESTE.on)return;
+  const msg={t:'som',estado:SOM.meu,escuta:SOM.escuta?1:0};
+  if(souHost)avisar(msg);
+  else if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
+}
+function receberEstadoSom(d){
+  if(!d)return;
+  const antes=SOM.outro;
+  SOM.outro=d.estado==='on'?'on':'off';
+  if(d.escuta!=null){
+    const quer=!!d.escuta;
+    if(quer===false&&SOM.escuta){
+      SOM.escuta=false;
+      try{localStorage.setItem('sdt-escuta','0')}catch(e){}
+      status('A outra pessoa desligou o som do bonk dela — as interações não tocam aqui por enquanto.');
+    }
+  }
+  if(antes!==SOM.outro)atualizarSomUI();
+}
+/* antes de mandar um bonk/brincadeira, garante o som do outro lado */
+function pedirSomDoOutro(){
+  if(SOM.outro==='on')return true;
+  status('Peça para a outra pessoa tocar em "Liberar som" — o navegador dela ainda está bloqueando o áudio.',true);
+  return false;
+}
+function atualizarSomUI(){
+  const box=document.getElementById('somDoisLados');
+  if(!box)return;
+  const mk=(rot,estado,cli,rotulo)=>{
+    const l=document.createElement('div');l.className='som-linha';
+    const n=document.createElement('span');n.className='nome';n.textContent=rot;
+    const b=document.createElement('button');b.className='mini';b.textContent=cli;b.style.margin='0';
+    b.onclick=rotulo;
+    const e=document.createElement('span');e.className='estado '+(estado==='on'?'ok':'ruim');
+    e.textContent=estado==='on'?'som liberado':'som bloqueado';
+    l.append(n,e,b);box.appendChild(l);
+  };
+  box.innerHTML='';
+  mk('Você',SOM.meu,'🔊 liberar meu som',liberarSom);
+  mk('Outra pessoa',SOM.outro,'📢 pedir de novo',()=>{enviarEstadoSom();
+    if(naSala)status('Pedido enviado: a pessoa vê um aviso para liberar o som dela.');});
+  const ck=document.getElementById('chkEscuta');
+  if(ck)ck.checked=!!SOM.escuta;
+}
+/* pedido de som vindo do outro lado: mostra um botão grande para liberar */
+function pedidoDeSom(de){
+  const velho=document.getElementById('pedeSom');if(velho)velho.remove();
+  const d=document.createElement('div');d.id='pedeSom';d.className='toast-nov';
+  const sp=document.createElement('span');sp.innerHTML='🔔 <b>'+esc(de||'Alguém')+'</b> quer ouvir o som do bonk aqui.';
+  const b=document.createElement('button');b.className='sec mini';b.style.margin='0';
+  b.textContent='🔊 Liberar som';b.onclick=()=>{d.remove();liberarSom()};
+  const x=document.createElement('button');x.className='sec mini';x.style.margin='0';x.textContent='✕';
+  x.onclick=()=>d.remove();
+  d.append(sp,b,x);document.body.appendChild(d);
+  setTimeout(()=>{try{d.remove()}catch(e){}},14000);
+}
+/* o clique em qualquer lugar destrava o áudio do bonk neste aparelho */
+document.addEventListener('pointerdown',()=>{
+  if(SOM.meu==='on')return;
+  if(somPronto()){SOM.meu='on';enviarEstadoSom();atualizarSomUI()}
+},true);
+
+/* ---------- qualidade escolhida por QUEM ASSISTE ----------
+   O pedido sai do espectador e chega em quem transmite, que reaplica o bitrate
+   na hora. O valor é em kbps; 0 = "pausar" (modo economia). */
+const QUAL_KPBS=[800,1500,2000,3000,4000,6000];
+const QUAL_ROT=['540p leve (~0,8 Mbps)','720p (~1,5 Mbps)','1080p (~2 Mbps)','1080p melhor (~3 Mbps)','1440p (~4 Mbps)','4K (~6 Mbps)'];
+const qualDesejada={};      /* nome de quem transmite -> kbps */
+let economia=true;
+try{economia=localStorage.getItem('sdt-eco')!=='0'}catch(e){}
+function pedirQualidade(nome,kbps){
+  qualDesejada[nome]=kbps;
+  const msg={t:'qual',nome:nome,kbps:kbps,de:meuNomeSala()};
+  if(souHost)avisar(msg);
+  else if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
+
+  status(kbps?'Qualidade pedida para '+nome+': '+kbps+' kbps.':'Pedido: parar de baixar a tela de '+nome+'.');
+  renderQualidade();
+}
+/* quem transmite recebe o pedido e aplica no próprio envio */
+function aplicarPedidoQualidade(d){
+  if(!d||!d.nome)return;
+  const kb=+d.kbps||0;
+  const c=callDoPedido(d.nome);
+  if(c){
+    const quem=d.de?(' ('+d.de+')'):'';
+    if(kb){limitarBitrate(c,kb,0);status('Pedido de qualidade'+quem+': '+kb+' kbps na sua tela.');}
+    else{limitarBitrate(c,60,0);status('Pedido'+quem+' para pausar a sua tela (modo economia do outro).')}
+  }
+  /* no anfitrião, repassa para o convidado que transmite */
+  if(souHost){
+    const alvo=Object.keys(pessoas).find(id=>id!=='eu'&&(pessoas[id].nome||'').replace(/\s*\(você\)\s*$/,'')===d.nome);
+    /* as telas que eu repasso (relay) também obedecem ao pedido */
+    Object.keys(telasConv).forEach(peerId=>{
+      const t=telasConv[peerId];
+      if((t.nome||'')===d.nome)t.rel.forEach(c=>limitarBitrate(c,kb||60,0));
+    });
+    if(alvo&&conns.length){
+      const c=conns.find(x=>x.peer===alvo||(x.peer||'').endsWith(alvo)||alvo.endsWith(x.peer||''));
+      if(c&&c.open)try{c.send({t:'qual',nome:d.nome,kbps:kb})}catch(e){}
+    }
+  }
+}
+const SOU_EMISSOR={};   /* nome -> call que eu envio / que eu recebo como anfitrião */
+function registrarEmissor(nome,call){
+  if(!nome||!call)return;
+  SOU_EMISSOR[nome]=call;
+}
+function marcarEmissor(nome,call){
+  Object.keys(SOU_EMISSOR).forEach(k=>{if(SOU_EMISSOR[k]===call&&k!==nome)delete SOU_EMISSOR[k]});
+  registrarEmissor(nome,call);
+}
+/* o nome de quem está transmitindo pode chegar depois (o perfil é async):
+   então guardamos a call pelo peer e resolvemos o nome na hora do pedido */
+const EMISSOR_POR_PEER={};    /* peerId -> call */
+function registrarPorPeer(peerId,call){
+  if(!peerId||!call)return;
+  EMISSOR_POR_PEER[peerId]=call;
+}
+function callDoPedido(nome){
+  if(SOU_EMISSOR[nome])return SOU_EMISSOR[nome];
+  const chaves=Object.keys(pessoas);
+  /* 1) alguém na sala com esse nome */
+  for(const id of chaves){
+    const p=pessoas[id];
+    if(!p||!p.nome)continue;
+    if(p.nome.replace(/\s*\(você\)\s*$/,'')===nome){
+      const c=EMISSOR_POR_PEER[id];
+      if(c)return c;
+      if(SOU_EMISSOR[id])return SOU_EMISSOR[id];
+    }
+  }
+  /* 2) sou eu mesmo? */
+  if(souHost&&(nome==='Anfitrião'||nome===''))return SOU_EMISSOR['Anfitrião']||EMISSOR_POR_PEER['eu']||null;
+  return null;
+}
+/* modo economia: pausa o download quando ninguém está olhando a tela do outro */
+let ecoPausado=false;
+function aplicarEconomia(){
+  const aviso=document.getElementById('economiaInfo');
+  const ck=document.getElementById('chkEconomia');
+  if(ck)ck.checked=!!economia;
+  try{localStorage.setItem('sdt-eco',economia?'1':'0')}catch(e){}
+  const devePausar=!!(economia&&naSala&&document.visibilityState==='hidden');
+  if(devePausar===ecoPausado){if(aviso)aviso.textContent=dicaEconomia();return}
+  ecoPausado=devePausar;
+  const nome=hostNome();
+  pedirQualidade(nome,devePausar?0:(qualDesejada[nome]===0?2000:qualDesejada[nome]||2000));
+  const v=$('video');
+  if(devePausar){
+    if(v&&!v.paused)try{v.pause()}catch(e){}
+    const d=document.createElement('div');d.className='selo-eco';d.id='seloEco';d.textContent='🪫 modo economia: baixando quase nada';
+    document.body.appendChild(d);
+  }else{
+    const d=document.getElementById('seloEco');if(d)d.remove();
+    if(v&&v.play)try{v.play().catch(()=>{})}catch(e){}
+  }
+  if(aviso)aviso.textContent=dicaEconomia();
+}
+function dicaEconomia(){
+  return economia
+    ? 'Ligado: quando esta aba fica em segundo plano (ou minimizada), a tela que você recebe é pausada e quem transmite fica sabendo — economiza internet dos dois lados.'
+    : 'Desligado: a tela continua baixando mesmo com a aba escondida.';
+}
+function meuNomeSala(){
+  const p=pessoas.eu;
+  return ((p&&p.nome)||'Convidado').replace(/\s*\(você\)\s*$/,'');
+}
+function hostNome(){
+  const p=pessoas.host||pessoas.eu;
+  const n=(p&&p.nome)?p.nome.replace(/\s*\(você\)\s*$/,''):'';
+  return n||'Anfitrião';
+}
+function renderQualidade(){
+  const box=$('listaQual');if(!box)return;
+  const painel=$('painelAssistir');
+  const emissor=(naSala&&souHost);
+  /* eu também posso pedir qualidade quando SOU o anfitrião e alguém compartilha */
+  if(painel)painel.hidden=!naSala;
+  box.innerHTML='';
+  const linhas=[];
+  Object.keys(telasConv).forEach(id=>{
+    const t=telasConv[id];
+    linhas.push({nome:t.nome||'Convidado',kbps:t.kbps||1500,vivo:true});
+  });
+  if(!linhas.length){
+    const v=document.createElement('div');v.className='nota';
+    v.textContent=emissor?'Sua tela está no ar: quem assiste escolhe a qualidade, e o pedido chega aqui.':'Ninguém está compartilhando tela agora.';
+    box.appendChild(v);
+  }
+  linhas.forEach(l=>{
+    const it=document.createElement('div');it.className='qual-item';
+    const nm=document.createElement('span');nm.className='nome';nm.textContent='Tela de '+l.nome;
+    const sel=document.createElement('select');sel.className='mini';sel.style.margin='0';
+    QUAL_KPBS.forEach((kb,i)=>{const o=document.createElement('option');o.value=kb;o.textContent=QUAL_ROT[i];sel.appendChild(o)});
+    const atual=qualDesejada[l.nome]||l.kbps;
+    sel.value=String(QUAL_KPBS.reduce((a,b)=>Math.abs(b-atual)<Math.abs(a-atual)?b:a,QUAL_KPBS[0]));
+    sel.onchange=()=>pedirQualidade(l.nome,+sel.value);
+    const est=document.createElement('span');est.className='estado';
+    est.textContent='transmitindo ~'+Math.round((l.kbps||1500)/1000*10)/10+' Mbps';
+    it.append(nm,sel,est);box.appendChild(it);
+  });
+  const info=document.getElementById('economiaInfo');
+  if(info)info.textContent=dicaEconomia();
+}
+document.addEventListener('visibilitychange',()=>{try{aplicarEconomia()}catch(e){}});
+if(document.getElementById('chkEconomia')){
+  document.getElementById('chkEconomia').onchange=()=>{economia=!!document.getElementById('chkEconomia').checked;aplicarEconomia()};
+}
+
 /* ---------- telas de convidados ---------- */
-const extras={},telasConv={};
+const extras={},telasConv={},extrasAudio={},vozesConv={};
 function addExtra(id,nome,stream){
   removeExtra(id);
   const fig=document.createElement('figure');fig.style.margin='0';
@@ -2392,7 +3020,9 @@ $('btnHost').onclick=async()=>{
   $('video').srcObject=tela;$('video').muted=true;$('video').controls=false;
   vt.onended=()=>location.reload();
 
-  const codigo=Math.random().toString(36).slice(2,8).toUpperCase();
+  const fixo=($('codigoFixo')&&$('codigoFixo').value||'').trim().toUpperCase().slice(0,6);
+  const codigo=fixo||Math.random().toString(36).slice(2,8).toUpperCase();
+  if($('codigoFixo'))$('codigoFixo').value='';
   codigoSala=codigo;$('codeBig').textContent=codigo;$('codeLbl').textContent='Código da sala (ou escolha a sala em Salas abertas)';
   mostrarSala(true);
   lembrarSala(codigo);
@@ -2426,6 +3056,7 @@ $('btnHost').onclick=async()=>{
         $('qualSala').value=qAtual;
       });
     callsHost.forEach(c=>limitarBitrate(c,q.kbps,0));
+
     qAtual=$('qualSala').value;
     if(naSala){publicarSala()}   /* a lista de salas mostra a resolução nova */
   };
@@ -2444,6 +3075,12 @@ $('btnHost').onclick=async()=>{
         p.chave=String(d.k||'');p.remoto=false;
         /* se eu tinha silenciado esse aparelho, aplico de novo ao áudio que já está tocando */
         if(MUDO[p.chave])aplicarMudoRemoto(conn.peer,true);
+        aplicarVolumeDoPeer(conn.peer);
+        /* agora que o nome real chegou, a tela dele fica identificada para os pedidos de qualidade */
+        {const c=callsHost.find(x=>x.peer===conn.peer);
+         if(c){const nm=(p.nome||'').replace(/\s*\(você\)\s*$/,'');
+           if(nm){marcarEmissor(nm,c)}}}
+        desenharVozes();
         renderHost();
       }
       if(d.t==='admin'){
@@ -2466,6 +3103,21 @@ $('btnHost').onclick=async()=>{
         else if(ADMIN_EFEITOS[d.p])efeitoAdmin(d.p,true,d.de);
         else brincarLocal(d.p,alvo,{de:d.de,x:d.x,y:d.y});
         conns.forEach(c=>{if(c!==conn&&c.open)try{c.send(d)}catch(e){}});
+        return;
+      }
+      if(d.t==='som'){
+        receberEstadoSom(d);
+        if(d.pede){pedidoDeSom(pessoas[conn.peer]&&pessoas[conn.peer].nome||'Alguém')}
+        return;
+      }
+      if(d.t==='sompedido'){
+        /* o anfitrião pediu o som de todos: avisa quem ainda não liberou */
+        if(SOM.meu!=='on')pedidoDeSom(d.de||'Anfitrião');
+        return;
+      }
+      if(d.t==='qual'){
+        /* convidado escolheu a qualidade da tela de outra pessoa: repassa para quem transmite */
+        aplicarPedidoQualidade(d);
         return;
       }
       if(d.t==='bonk'){
@@ -2497,15 +3149,20 @@ $('btnHost').onclick=async()=>{
         const p=pessoas[call.peer];const nm=p?p.nome:'Convidado';
         telasConv[call.peer]={stream:s,nome:nm,rel:[],kbps:+(call.metadata&&call.metadata.kbps)||1500};
         addExtra(call.peer,nm,s);
+        try{renderQualidade()}catch(e){}
         status(nm+' começou a compartilhar a tela.');
         if($('chkRelay').checked)repassar(call.peer);
       });
-      call.on('close',()=>{removeExtra(call.peer);fecharRel(call.peer);delete telasConv[call.peer]});
+      call.on('close',()=>{removeExtra(call.peer);fecharRel(call.peer);delete telasConv[call.peer];try{renderQualidade()}catch(e){}});
       return;
     }
     call.answer(saidaTela);
     limitarBitrate(call,q.kbps);
     callsHost.push(call);
+    /* minha tela sai para este convidado: ele é o "emissor" do meu nome no meu lado */
+    const meuNomeHost=(pessoas.eu&&pessoas.eu.nome||'Anfitrião').replace(/\s*\(você\)\s*$/,'');
+    marcarEmissor(meuNomeHost,call);
+    registrarPorPeer('eu',call);
     if(mic)peer.call(call.peer,dMic.stream,{metadata:{tipo:'voz'}});   // voz do anfitrião em chamada própria
     if($('chkRelay').checked)Object.keys(telasConv).forEach(src=>{
       const t=telasConv[src];
@@ -2541,6 +3198,7 @@ $('btnJoin').onclick=async()=>{
   ctx=new AudioContext();
   const codigo=$('codigo').value.trim().toUpperCase();
   if(codigo.length<4){alert('Digite o código da sala ou escolha uma em "Salas abertas".');return}
+  /* se a sala não responder, a mensagem vem do peer.on('error') logo abaixo */
   codigoSala=codigo;$('codeBig').textContent=codigo;$('codeLbl').textContent='Sala';lembrarSala(codigo);
   const nome=lerNome('Convidado');
   mostrarSala(false);status('Conectando...');lembrarSala(codigo);
@@ -2560,7 +3218,14 @@ $('btnJoin').onclick=async()=>{
   const meu=new MediaStream([dest.stream.getAudioTracks()[0],vFalso]);
 
   peer=new Peer();
-  peer.on('error',e=>status(e.type==='peer-unavailable'?'Sala não encontrada. Confira o código.':'Erro: '+e.type,true));
+  peer.on('error',e=>{
+    if(e.type==='peer-unavailable'){
+      status('Sala não encontrada agora. Ela pode ter sido fechada — quer reabrir com o mesmo código?',true);
+      oferecerReabrir(codigo);
+      return;
+    }
+    status('Erro: '+e.type,true);
+  });
 
   /* voz do anfitrião chega em chamada separada, com volume próprio */
   let vozFeita=false;
@@ -2569,8 +3234,27 @@ $('btnJoin').onclick=async()=>{
     const m=c.metadata||{};
     if(m.tipo==='tela'){   // tela de outro convidado, repassada pelo anfitrião
       const k=m.de||c.peer;
-      c.on('stream',s=>addExtra(k,m.nome||'convidado',s));
-      c.on('close',()=>removeExtra(k));
+      c.on('stream',s=>{
+        addExtra(k,m.nome||'convidado',s);
+        /* volume e modo "só este" valem para o vizinho também */
+        const a=document.createElement('audio');a.srcObject=s;a.autoplay=true;
+        a.style.display='none';document.body.appendChild(a);extrasAudio[k]=a;
+        const v=(pessoas[k]&&pessoas[k].chave&&VOLS[pessoas[k].chave]!=null)?VOLS[pessoas[k].chave]:(VOLS[k]!=null?VOLS[k]:100);
+        a.volume=Math.max(0,Math.min(1,v/100));
+        aplicarSolista();
+      });
+      c.on('close',()=>{removeExtra(k);if(extrasAudio[k]){try{extrasAudio[k].remove()}catch(e){}delete extrasAudio[k]}});
+      return;
+    }
+    if(m.tipo==='voz'&&m.k){   // voz de outro convidado (o anfitrião repassa)
+      const k=m.k;
+      c.on('stream',s=>{
+        let a=vozesConv[k];
+        if(!a){a=document.createElement('audio');a.srcObject=s;a.autoplay=true;document.body.appendChild(a);vozesConv[k]=a}
+        else if(a.srcObject!==s){a.srcObject=s;try{a.play()}catch(e){}}
+        aplicarVolumes();
+      });
+      c.on('close',()=>{if(vozesConv[k]){try{vozesConv[k].remove()}catch(e){}delete vozesConv[k]}});
       return;
     }
     c.on('stream',s=>{
@@ -2617,6 +3301,20 @@ $('btnJoin').onclick=async()=>{
         else if(d.p==='zoiudo')aplicarZoiudoRemoto(!!d.on);
         else if(ADMIN_EFEITOS[d.p])efeitoAdmin(d.p,true,d.de);
         else if(d.p==='derrubar')brincarLocal('derrubar','',{de:d.de||'admin',x:d.x,y:d.y});
+        return;
+      }
+      if(d.t==='som'){
+        receberEstadoSom(d);
+        if(d.pede)pedidoDeSom('Anfitrião');
+        return;
+      }
+      if(d.t==='sompedido'){
+        if(SOM.meu!=='on')pedidoDeSom(d.de||'Anfitrião');
+        else status((d.de||'O anfitrião')+' conferiu: o seu som está liberado ✔');
+        return;
+      }
+      if(d.t==='qual'){
+        aplicarPedidoQualidade(d);
         return;
       }
       if(d.t==='poder'){
@@ -2671,6 +3369,7 @@ $('btnJoin').onclick=async()=>{
         vt.contentHint='motion';
         callTela=peer.call('tela-'+codigo,t,{metadata:{tipo:'tela',kbps}});
         limitarBitrate(callTela,kbps);
+        registrarEmissor(meuNomeSala(),callTela);
         vt.onended=pararTela;
         $('btnTela').textContent='Parar de compartilhar minha tela';
         const st=t.getVideoTracks()[0].getSettings?t.getVideoTracks()[0].getSettings():{};
@@ -2701,6 +3400,27 @@ $('btnJoin').onclick=async()=>{
     call.on('close',()=>status('A transmissão terminou.',true));
   });
 };
+
+/* sala que sumiu: oferece abrir de novo com o mesmo código (vira anfitrião) */
+function oferecerReabrir(codigo){
+  const velho=document.getElementById('reabrir');if(velho)velho.remove();
+  const d=document.createElement('div');d.id='reabrir';d.className='toast-nov';
+  const sp=document.createElement('span');
+  sp.innerHTML='🚪 A sala <b>'+esc(codigo)+'</b> caiu ou está vazia.';
+  const b=document.createElement('button');b.className='sec mini';b.style.margin='0';
+  b.textContent='Abrir a sala '+codigo;
+  b.onclick=()=>{
+    d.remove();
+    /* cria a sala com este código em vez de sortear outro */
+    $('codigoFixo').value=codigo;
+    try{encerrarTudo('')}catch(e){}
+    $('btnHost').click();
+  };
+  const x=document.createElement('button');x.className='sec mini';x.style.margin='0';x.textContent='✕';
+  x.onclick=()=>d.remove();
+  d.append(sp,b,x);document.body.appendChild(d);
+  setTimeout(()=>{try{d.remove()}catch(e){}},20000);
+}
 
 /* ---------- SALAS ABERTAS (mural distribuído, sem servidor) ----------
    O app é P2P: não existe banco de dados. O mural funciona assim:
@@ -2818,6 +3538,69 @@ function lerSala(codigo,ms){
     c.on('error',()=>{lobby.conexoes.delete(c);done(null)});
   });
 }
+
+/* ---------- SALA QUE CONTINUA À MOSTRA POR 2 MINUTOS ----------
+   Quando o anfitrião (ou o último convidado) sai, ninguém mais responde pelo
+   código. Para a sala não sumir na hora, guardamos o "fantasma" dela no
+   localStorage por 2 minutos e publicamos no mural: aparece como "saiu agora —
+   dá para reabrir". Quem clicar tenta entrar; se ninguém ressuscitar a sala em
+   ~2s, o app oferece abrir uma sala nova com o mesmo código. */
+const FANTASMA_MS=120000;
+function lerFantasmas(){
+  let a=[];try{a=JSON.parse(localStorage.getItem('sdt-fantasmas')||'[]')}catch(e){a=[]}
+  const agora=Date.now();
+  a=a.filter(x=>x&&x.c&&(agora-x.saiu)<FANTASMA_MS);
+  return a;
+}
+function gravarFantasmas(a){
+  const agora=Date.now();
+  try{localStorage.setItem('sdt-fantasmas',JSON.stringify(a.filter(x=>x&&x.c&&(agora-x.saiu)<FANTASMA_MS)))}catch(e){}
+}
+function plantarFantasma(dados,motivo){
+  if(!dados||!dados.c)return;
+  const a=lerFantasmas().filter(x=>x.c!==dados.c);
+  a.push({c:dados.c,n:dados.n||'Sala',q:dados.q||'',saiu:Date.now(),motivo:motivo||'saiu'});
+  gravarFantasmas(a);
+  publicarFantasma(dados);
+  mostrarFantasmasNaLista();
+}
+function publicarFantasma(dados){
+  /* entra no endereço da sala (fila-<CÓDIGO>) e responde por 2 min que a sala saiu */
+  if(!lobby.usar||!dados||!dados.c)return;
+  const fim=Date.now()+FANTASMA_MS;
+  const p=new Peer('fila-'+String(dados.c).toLowerCase());
+  const dono=p;
+  p.on('open',()=>{});
+  p.on('error',()=>{try{p.destroy()}catch(e){}});
+  p.on('connection',c=>{
+    c._lobby=true;
+    const d=()=>{try{c.send({t:'sala',...dados,vazio:1,fantasma:1})}catch(e){}};
+    c.on('open',d);c.on('data',d);
+    c.on('close',()=>{clearInterval(c._i)});
+    c._i=setInterval(()=>{if(!c.open||Date.now()>fim)clearInterval(c._i)},3000);
+  });
+  setTimeout(()=>{try{dono.destroy()}catch(e){}},FANTASMA_MS+500);
+}
+function mostrarFantasmasNaLista(){
+  const box=$('salas');if(!box)return;
+  const a=lerFantasmas().filter(x=>x.c!==codigoSala);
+  a.forEach(x=>{
+    if(box.querySelector('[data-fantasma="'+x.c+'"]'))return;
+    const seg=Math.max(0,Math.round((FANTASMA_MS-(Date.now()-x.saiu))/1000));
+    const it=document.createElement('div');it.className='sala-item fantasma';
+    it.setAttribute('data-fantasma',x.c);
+    const info=document.createElement('div');info.className='si-info';
+    const b=document.createElement('b');b.textContent=x.c;
+    const sp=document.createElement('span');sp.textContent=x.n+(x.q?' · '+x.q:'');
+    info.append(b,sp);
+    const meta=document.createElement('div');meta.className='si-meta';
+    meta.textContent='saiu agora · reabre por '+Math.ceil(seg/60)+' min';
+    const bt=document.createElement('button');bt.className='mini';bt.textContent='Tentar entrar';
+    bt.onclick=()=>entrarNaSala(x.c);
+    it.append(info,meta,bt);box.appendChild(it);
+  });
+}
+const fantasmasTimer=setInterval(()=>{try{mostrarFantasmasNaLista()}catch(e){}},15000);
 
 /* --- descrição da minha sala --- */
 function dadosSala(){
@@ -3076,6 +3859,11 @@ function avisarOutrasAbas(){
   try{const bc=new BroadcastChannel('sdt-lobby');bc.postMessage({t:'ping'});bc.close()}catch(e){}
 }
 if($('phMudoTodos'))$('phMudoTodos').onclick=()=>mudoTodos(true);
+if($('phPedirSom'))$('phPedirSom').onclick=()=>{
+  if(!souHost)return;
+  avisar({t:'sompedido',de:(pessoas.eu&&pessoas.eu.nome||'Anfitrião').replace(/\s*\(você\)\s*$/,'')});
+  status('Pedido enviado: quem estiver com o som bloqueado vai ver o botão para liberar.');
+};
 if($('phRevelar'))$('phRevelar').onclick=()=>mudoTodos(false);
 $('btnSalas').onclick=()=>{
   if(!lobby.usar){lobby.usar=true;$('chkLobby').checked=true;salvarPref()}
@@ -3111,6 +3899,34 @@ $('chkLobby').checked=lobby.usar;
 if(lobby.usar)ligarLobby();else renderSalas();
 agendarRapido();
 
+/* painel de console para quem quiser mexer por fora (e para os testes) */
+try{
+  window.SDT={
+    versao:VERSAO, ADMIN, som:SOM, pontos:()=>PT.n, qual:qualDesejada, somas:SOU_EMISSOR,
+    pedirQualidade, renderQualidade, aplicarEconomia, lerFantasmas, plantarFantasma,
+    lol:()=>({L,vitorias:LOL.vitorias}), abrirLol, fecharLol, lolReset,
+    vols:VOLS, somente:(v)=>{if(v!==undefined)somenteEste=v;aplicarSolista();return somenteEste},
+    sala:()=>({naSala,codigoSala,souHost,pessoas,audios:Object.keys(auditRemoto),telas:Object.keys(telasConv)}),
+    economia:()=>({ligado:economia,pausado:ecoPausado}),
+    links:()=>({aviso:!!(connAviso&&connAviso.open),conns:conns.length,host:!!souHost}),
+    liberarSom, receberEstadoSom, enviarEstadoSom
+  };
+}catch(e){}
+try{montarHandlersAdminSala()}catch(e){}
+try{montarHandlersLol()}catch(e){}
+try{
+  const ck=document.getElementById('chkEscuta');
+  if(ck){
+    ck.checked=!!SOM.escuta;
+    ck.onchange=()=>{
+      SOM.escuta=!!ck.checked;
+      try{localStorage.setItem('sdt-escuta',SOM.escuta?'1':'0')}catch(e){}
+      enviarEstadoSom();
+      status(SOM.escuta?'Você vai ouvir o som das interações.':'Som das interações desligado na sua tela (os outros ficam sabendo).');
+    };
+  }
+  atualizarSomUI();
+}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
