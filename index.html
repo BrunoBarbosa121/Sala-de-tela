@@ -448,10 +448,12 @@ details.avancado h3{margin-top:12px}
       <option value="0">Leve: 540p, 15 fps (internet fraca)</option>
       <option value="1">Média: 720p, 30 fps (equilibrado)</option>
       <option value="2">Alta: 1080p, 30 fps (jogos)</option>
-      <option value="3">Muito alta: 1080p, 60 fps (precisa de PC e internet bons)</option>
+      <option value="3">Muito alta: 1080p, 60 fps (jogos)</option>
+      <option value="4">Quad HD: 1440p, 30 fps</option>
+      <option value="5">Ultra: 4K, 30 fps</option>
     </select>
   </div>
-  <div class="dica">Vale para a tela que <b>você</b> manda para a sala (quando não é você quem criou a sala).</div>
+  <div class="dica" id="dicaQualConv">Vale para a tela que <b>você</b> manda para a sala. 4K pede uns 15 Mbps de envio e PC/internet bons — se travar para quem assiste, desça uma opção.</div>
 
   <details class="avancado">
     <summary>Ajustes finos de voz</summary>
@@ -485,7 +487,8 @@ const BONK_EMOJI=['🔨','🪄','🍳','🧦','🐟','🥖','🦆','🧸'];
 let marteloEscolhido=0;                      /* tela do anfitrião e chamadas para ajustar ao vivo */
 /* qualidade da tela de quem NÃO criou a sala (índice = value do seletor) */
 const QS=[{w:960,h:540,fps:15,kbps:800},{w:1280,h:720,fps:30,kbps:2000},
-          {w:1920,h:1080,fps:30,kbps:3500},{w:1920,h:1080,fps:60,kbps:5500}];
+          {w:1920,h:1080,fps:30,kbps:3500},{w:1920,h:1080,fps:60,kbps:6000},
+          {w:2560,h:1440,fps:30,kbps:8000},{w:3840,h:2160,fps:30,kbps:15000}];
 
 /* ---------- configurações de áudio ---------- */
 const DEF={vol:120,bass:-3,pres:4,air:3,comp:true,gate:false,thr:-55,tela:100,fx:'nenhum',qConv:1};
@@ -1348,7 +1351,15 @@ $('btnJoin').onclick=async()=>{
         limitarBitrate(callTela,kbps);
         vt.onended=pararTela;
         $('btnTela').textContent='Parar de compartilhar minha tela';
-        status('Compartilhando em '+q.w+'×'+q.h+' a '+q.fps+' fps ('+(q.kbps/1000)+' Mbps). Dá para mudar em Som → Minha tela.');
+        const st=t.getVideoTracks()[0].getSettings?t.getVideoTracks()[0].getSettings():{};
+        let aviso='';
+        if(st.width&&st.height&&(st.width<q.w||st.height<q.h)){
+          /* o navegador não inventa pixels: ele entrega no máximo a resolução da tela/janela escolhida */
+          aviso=' O navegador entregou '+st.width+'×'+st.height+' — ';
+          if(st.height>=1080)aviso+='para sair em '+q.h+'p a tela compartilhada precisa ter essa resolução: escolha "Tela inteira" num monitor com essa resolução (e confira a resolução do sistema).';
+          else aviso+='parece que você compartilhou uma janela/aba: escolha "Tela inteira" para o vídeo sair maior.';
+        }
+        status('Compartilhando em '+q.w+'×'+q.h+' a '+q.fps+' fps ('+(q.kbps/1000)+' Mbps).'+aviso+' Dá para mudar em Som → Minha tela.');
       }catch(e){status('Compartilhamento cancelado.',true)}
     };
 
