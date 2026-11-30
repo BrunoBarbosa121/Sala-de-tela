@@ -2307,6 +2307,8 @@ function encerrarTudo(motivo){
     try{limparFantasmas(codigoSala)}catch(e){}
   }
   TESTE.on=false;
+  try{fecharPortaSala()}catch(e){}
+  clearInterval(lobby.timerBate);
   /* para tudo que estava aberto */
   try{pararLobby()}catch(e){}
   tracksToStop.forEach(t=>{try{t.stop()}catch(e){}});tracksToStop=[];
@@ -2358,11 +2360,12 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-13';
+const VERSAO='2026.11.30-14';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
+  ['2026.11.30-14','🔎 achar sala ficou fácil: cada sala tem endereço fixo e o site sonda os códigos vizinhos · a sala fica 3 MINUTOS na lista depois de vista (dá tempo de entrar) · aparece mesmo com o anfitrião sozinho'],
   ['2026.11.30-13','🎵 Song of Honor virou brincadeira: qualquer um toca na sala (e todo mundo ouve) · 😱 grito e 💥 faah na barra Brincar · o painel mostra quando cada áudio carregou'],
   ['2026.11.30-12','🔊 o som das interações agora é o SEU áudio (ay ayy ayy, faah e o grito no máximo de hemorragia) em todo golpe e brincadeira — o bipe sintetizado só entra se o arquivo não carregar'],
   ['2026.11.30-11','🌿 fundo de plantinha (que fica doidão no modo chapado) · 🔊 o som do chapado agora toca de verdade · 🏠 criar e entrar no mesmo painel · 🖼️ nitidez: o pedido de qualidade vai direto e o transmissor obedece'],
@@ -4088,6 +4091,11 @@ $('btnHost').onclick=async()=>{
   status(mic?'Aguardando pessoas entrarem...':'Sem microfone: você só transmite, não fala. Aguardando...');
   /* entra no mural de salas (se estiver ligado) para os outros acharem sem código */
   conectarMestre();cuidarMural();candidatoMestre();subirMestreLocal();
+  subirPortaSala();
+  clearInterval(lobby.timerBate);
+  lobby.timerBate=setInterval(()=>{try{baterNoMural()}catch(e){}},LED.BATE);
+  baterNoMural();
+  setTimeout(()=>{try{sondarVizinhos(codigo,1)}catch(e){}},1200);
   anunciarParaOutros();avisarOutrasAbas();renderSalas();
 
   /* qualidade da transmissão: aparece dentro da sala e troca ao vivo */
@@ -4554,7 +4562,20 @@ function oferecerReabrir(codigo){
       a ele e recebe tudo de uma vez;
    3. se o mestre fechar a aba, o id é liberado e outro anfitrião assume.
    A lista guarda só código, nome, tamanho da tela e nº de pessoas.        */
-const LOBBY={ID_MESTRE:'lista-salas',TTL:60000,TTL_VIVA:9000,PUB:2500,PEDE:4000,PEDE_RAPIDO:1000,MESTRE_ESPERA:15000};
+/* --- mural de salas ------------------------------------------------------
+   Como a lista é montada AGORA (o jeito antigo dependia de um "mestre" que
+   ia caindo e deixava a lista velha):
+   1) cada anfitrião sobe um peer próprio na porta FIXA 'sdt-sala-<CÓDIGO>'
+      (nome curto: o antigo 'fila-<codigo>' era longo/instável no PeerJS);
+   2) cada anfitrião "bate" a cada 4 s no mural (salas-vivas) com a sua ficha;
+   3) cada cliente também sonda os códigos vizinhos AO REDOR do meu código
+      (é assim que acha sala de quem abriu sem ninguém e sem mural pronto);
+   4) sala que responde fica na lista por 3 MINUTOS (LED.VIDA), mesmo que o
+      mural falhe — dá tempo de avisar e entrar.                        */
+const LOBBY={ID_MESTRE:'lista-salas',TTL:60000,PUB:2500,PEDE:4000,PEDE_RAPIDO:1000,MESTRE_ESPERA:15000};
+const LED={VIDA:3*60*1000,BATE:4000,SONDA:3500,VIVA:12000};
+/* o que cada sala já provou estar viva: código -> {dados, visto} */
+const VIVAS=new Map();
 const lobby={
   peer:null,dentro:false,usar:false,lista:[],visto:{},pedido:false,
   mestre:null,souMestre:false,salaObs:null,conexoes:new Set(),ultimo:0,
@@ -4634,6 +4655,7 @@ function receberLista(a){
     if(!x||!x.c)return;
     const c=String(x.c).toUpperCase().slice(0,6);
     vistos[c]=1;lobby.visto[c]=agora;
+    anotarViva(x,c);           /* toda sala vista vale 3 minutos */
     if(c===codigoSala||jaTem[c])return;
     jaTem[c]=1;
     out.push({c,n:String(x.n||'Sala').slice(0,16),q:String(x.q||'').slice(0,12),t:String(x.t||'').slice(0,26),
@@ -4641,12 +4663,135 @@ function receberLista(a){
   });
   /* o que o mural não confirmou agora só continua na lista por poucos segundos:
      antes ficava 2 minutos e aparecia sala vazia/fantasma para todo mundo */
-  Object.keys(lobby.visto).forEach(c=>{if(agora-lobby.visto[c]>LOBBY.TTL_VIVA)delete lobby.visto[c]});
-  const resto=lobby.lista.filter(x=>!vistos[x.c]&&lobby.visto[x.c]&&x.c!==codigoSala&&agora-x.at<LOBBY.TTL_VIVA);
+  Object.keys(lobby.visto).forEach(c=>{if(agora-lobby.visto[c]>LED.VIDA)delete lobby.visto[c]});
+  const resto=lobby.lista.filter(x=>!vistos[x.c]&&x.c!==codigoSala&&agora-x.at<LED.VIDA);
   lobby.lista=out.concat(resto).sort((a,b)=>b.k-a.k||(a.c<b.c?-1:1));
-  renderSalas();
+  aplicarVivas();
 }
 
+/* ---------- porta fixa de cada sala: 'sdt-sala-<CÓDIGO>' ----------
+   Nome curto e previsível: dá para sondar o código do vizinho e achar salas
+   sem depender de um mural central. */
+function idPorta(c){return 'sdt-sala-'+String(c||'').toLowerCase()}
+function idMural(){return 'sdt-salas-vivas'}
+/* junta o que eu sei numa lista só (nada expira antes de LED.VIDA) */
+function juntarVivas(){
+  const agora=Date.now(),out=[];
+  for(const [c,v] of VIVAS){
+    if(agora-v.visto>LED.VIDA){VIVAS.delete(c);continue}
+    if(c===codigoSala)continue;
+    out.push(Object.assign({},v.dados,{c,at:v.visto}));
+  }
+  return out.sort((a,b)=>b.k-a.k||(a.c<b.c?-1:1));
+}
+function anotarViva(d,cod){
+  if(!d)return;
+  const c=String(cod||d.c||'').toUpperCase().slice(0,6);
+  if(!c||c===codigoSala)return;
+  VIVAS.set(c,{dados:{c,n:String(d.n||'Sala').slice(0,16),q:String(d.q||'').slice(0,12),
+    k:+d.k||0,f:+d.f||0},visto:Date.now()});
+  aplicarVivas();
+}
+function aplicarVivas(){
+  const v=juntarVivas();
+  /* o que o mural mandou continua valendo; a lista final é a união */
+  const mapa=new Map();
+  lobby.lista.forEach(x=>mapa.set(x.c,x));
+  v.forEach(x=>mapa.set(x.c,x));
+  lobby.lista=[...mapa.values()].filter(x=>x&&x.c!==codigoSala)
+    .sort((a,b)=>(b.k||0)-(a.k||0)||(a.c<b.c?-1:1));
+  renderSalas();
+}
+/* o anfitrião sobe a porta da sala e fica atendendo quem pergunta */
+function subirPortaSala(){
+  if(!lobby.usar||!souHost||!codigoSala)return;
+  if(lobby.porta&&lobby.porta.cod===codigoSala)return;
+  fecharPortaSala();
+  let p;
+  try{p=new Peer(idPorta(codigoSala))}catch(e){return}
+  lobby.porta={peer:p,cod:codigoSala};
+  p.on('open',()=>{atualizarCarimbo()});
+  p.on('error',()=>{if(lobby.porta&&lobby.porta.peer===p){lobby.porta=null;
+    setTimeout(()=>{if(lobby.usar&&souHost&&codigoSala)subirPortaSala()},2500)}});
+  p.on('connection',c=>{
+    c._lobby=true;
+    const responder=()=>{const d=dadosSala();if(d)try{c.send({t:'sala',...d})}catch(e){}};
+    c.on('open',responder);
+    c.on('data',()=>responder());
+    c.on('error',()=>{});
+  });
+}
+function fecharPortaSala(){
+  const p=lobby.porta;lobby.porta=null;
+  if(p&&p.peer){try{p.peer.destroy()}catch(e){}}
+}
+/* bate a minha ficha no mural a cada 4 s (mesmo sem ninguém dentro) */
+function baterNoMural(){
+  if(!lobby.usar||!souHost||!codigoSala)return;
+  const d=dadosSala()||{c:codigoSala,n:(pessoas.eu&&pessoas.eu.nome||'Anfitrião').replace(/\s*\(você\)\s*$/,''),
+    q:(Q[+($('qual').value)||0]||Q[0]).w+'×'+(Q[+($('qual').value)||0]||Q[0]).h,k:1,f:0};
+  let p=null;
+  try{p=new Peer()}catch(e){return}
+  let c;
+  try{c=p.connect(idMural(),{reliable:true})}catch(e){try{p.destroy()}catch(_){}return}
+  const fim=()=>{try{c.close()}catch(e){};setTimeout(()=>{try{p.destroy()}catch(e){}},600)};
+  c.on('open',()=>{try{c.send({t:'viva',d})}catch(e){};setTimeout(fim,900)});
+  c.on('error',fim);
+  setTimeout(fim,2500);
+}
+/* sonda uma sala específica pela porta fixa */
+function sondarSala(cod,ms){
+  return new Promise(res=>{
+    const p=peerLobby();let feito=false,conn=null,peerExtra=null;
+    const fim=v=>{if(feito)return;feito=true;
+      try{if(conn)conn.close()}catch(e){}
+      if(peerExtra){try{peerExtra.destroy()}catch(e){}}
+      res(v||null)};
+    if(!lobby.usar)return fim(null);
+    if(!p||(!p.open&&!p.disconnected)){
+      try{peerExtra=new Peer()}catch(e){return fim(null)}
+      setTimeout(()=>fim(null),ms||3000);
+      peerExtra.on('open',()=>abrir(peerExtra));
+      peerExtra.on('error',()=>fim(null));
+      return;
+    }
+    abrir(p);
+    function abrir(pp){
+      try{conn=pp.connect(idPorta(cod),{reliable:true})}catch(e){return fim(null)}
+      const t=setTimeout(()=>fim(null),ms||3000);
+      conn.on('open',()=>{try{conn.send({t:'sala'})}catch(e){}});
+      conn.on('data',d=>{if(d&&d.c){clearTimeout(t);fim(d)}});
+      conn.on('error',()=>{clearTimeout(t);fim(null)});
+      conn.on('close',()=>{clearTimeout(t);fim(null)});
+    }
+  });
+}
+/* sonda os códigos AO REDOR do meu: é assim que acho sala sem mural */
+const ALFA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function sondarVizinhos(minha,diametro){
+  if(!lobby.usar)return;
+  const base=String(minha||'AAAAAA').toUpperCase();
+  const fila=[];
+  const passo=+(diametro||1);
+  for(let pos=0;pos<6;pos++){
+    for(let d=-passo;d<=passo;d++){
+      if(!d)continue;
+      const i=ALFA.indexOf(base[pos]||'A');
+      const j=(i+d+ALFA.length*3)%ALFA.length;
+      const cod=base.slice(0,pos)+ALFA[j]+base.slice(pos+1);
+      if(cod!==base)fila.push(cod);
+    }
+  }
+  /* também perto dos códigos que eu já conheço (a turma se junta) */
+  lobby.lista.slice(0,2).forEach(x=>{if(x&&x.c&&x.c!==minha)fila.unshift(x.c)});
+  [...new Set(fila)].slice(0,10).forEach((cod,i)=>{
+    setTimeout(async()=>{
+      if(!lobby.usar)return;
+      const d=await sondarSala(cod,2200);
+      if(d)anotarViva(d,cod);
+    },400+i*450);
+  });
+}
 /* --- consulta direta numa sala (usada quando o mestre some/atrasa) --- */
 function lerSala(codigo,ms){
   return new Promise(res=>{
@@ -4680,16 +4825,16 @@ function mostrarFantasmasNaLista(){/* legado: a lista antiga de salas "saiu agor
 /* --- descrição da minha sala --- *//* --- descrição da minha sala --- */
 function dadosSala(){
   if(!codigoSala)return null;
-  /* sala só com o anfitrião: não publica (ninguém quer entrar numa sala vazia) */
-  if(souHost&&!salaTemGente())return null;
+  /* a sala aparece no mural mesmo só com o anfitrião: é assim que alguém entra
+     (a sala fica 3 minutos na lista depois de vista) */
   const q=Q[+($('qual').value)||0]||Q[0];
   const eu=pessoas.eu&&pessoas.eu.nome?pessoas.eu.nome.replace(/\s*\(você\)\s*$/,'').trim():lerNome('Anfitrião');
   return {c:codigoSala,n:eu,q:q.w+'×'+q.h,k:Math.max(0,Object.keys(pessoas).length),f:mudo?1:0,at:Date.now()};
 }
 
 /* --- anfitrião: fica atendendo quem pergunta pela minha sala --- */
-/* sala com gente dentro = aparece no mural. Sala vazia (só o anfitrião
-   esperando) fica de fora: ninguém entra numa sala sem ninguém. */
+/* usada só para dizer na tela se a sala tem mais alguém (a lista agora mostra
+   qualquer sala aberta, porque ela fica 3 min visível) */
 function salaTemGente(){
   if(!souHost)return false;
   const n=Object.keys(pessoas).filter(k=>k!=='eu'&&pessoas[k]&&!pessoas[k].fake&&!(pessoas[k].el&&pessoas[k].el.dataset.teste==='1')).length;
@@ -4709,11 +4854,10 @@ function sairDoMural(){
 }
 function cuidarMural(){
   if(!lobby.usar||!souHost||!codigoSala)return;
-  if(salaTemGente()){publicarSala();return}
-  sairDoMural();
+  publicarSala();
 }
 function publicarSala(){
-  if(!lobby.usar||!souHost||!codigoSala||lobby.salaObs||!salaTemGente())return;
+  if(!lobby.usar||!souHost||!codigoSala||lobby.salaObs)return;
   const obs=new Peer('fila-'+codigoSala.toLowerCase());
   lobby.salaObs=obs;
   obs.on('error',()=>{lobby.salaObs=null});
@@ -4825,6 +4969,37 @@ function candidatoMestre(){
   },900+Math.random()*1500);
 }
 
+/* ---------- mural: guarda as fichas que bateram nos últimos 12 s ----------
+   É um "quadro de avisos": quem chega pergunta e leva a lista inteira. Se o
+   mural sumir, ninguém fica sem sala — a porta fixa de cada sala responde. */
+function subirMuralVivo(){
+  if(lobby.muralPeer||!lobby.usar)return;
+  const p=new Peer(idMural());
+  lobby.muralPeer=p;
+  const fichas=new Map();
+  const limpar=()=>{const a=Date.now();for(const [c,v] of fichas)if(a-v.at>LED.VIVA)fichas.delete(c)};
+  p.on('open',()=>{atualizarCarimbo()});
+  p.on('error',()=>{if(lobby.muralPeer===p){lobby.muralPeer=null;
+    setTimeout(()=>{if(lobby.usar)subirMuralVivo()},3000)}});
+  p.on('connection',c=>{
+    c._lobby=true;
+    c.on('data',d=>{
+      if(!d)return;
+      if(d.t==='viva'&&d.d&&d.d.c){
+        const x=d.d;fichas.set(String(x.c).toUpperCase().slice(0,6),
+          {c:String(x.c).toUpperCase().slice(0,6),n:String(x.n||'Sala').slice(0,16),
+           q:String(x.q||'').slice(0,12),k:+x.k||0,f:+x.f||0,at:Date.now()});
+        limpar();
+      }
+      if(d.t==='salas'){
+        limpar();
+        try{c.send({t:'salas',a:[...fichas.values()]})}catch(e){}
+      }
+    });
+    c.on('error',()=>{});
+  });
+}
+
 /* cada anfitrião também responde no próprio endereço: lista-<CÓDIGO> */
 function subirMestreLocal(){
   if(lobby.mestreLocal||!lobby.usar||!codigoSala)return;
@@ -4885,11 +5060,33 @@ function espelharRegistro(registro){
     lobby.visto[c]=agora;
     out.push({c,n:x.n,q:x.q,k:x.k,f:x.f,at:agora});
   }
-  Object.keys(lobby.visto).forEach(c=>{if(agora-lobby.visto[c]>LOBBY.TTL_VIVA)delete lobby.visto[c]});
+  Object.keys(lobby.visto).forEach(c=>{if(agora-lobby.visto[c]>LED.VIDA)delete lobby.visto[c]});
   lobby.lista=out.sort((a,b)=>b.k-a.k||(a.c<b.c?-1:1));
   renderSalas();
 }
 
+/* confere de tempos em tempos se as salas da lista ainda estão de pé:
+   quem não responde continua na lista até completar 3 min (dá tempo de entrar),
+   mas aparece como "não respondeu" e sai quando o prazo vence. */
+let revalidando=false;
+async function revalidarVivas(){
+  if(revalidando||!lobby.usar)return;
+  const alvos=lobby.lista.slice(0,5);
+  if(!alvos.length)return;
+  revalidando=true;
+  for(const x of alvos){
+    if(!lobby.usar)break;
+    const d=await sondarSala(x.c,1600);
+    if(d)anotarViva(d,x.c);
+    else{
+      const v=VIVAS.get(x.c);
+      if(v){v.falhas=(v.falhas||0)+1;
+        /* 3 falhas seguidas com mais de 40 s de vida = sala fechada de vez */
+        if(v.falhas>=3&&Date.now()-v.visto>40000){VIVAS.delete(x.c);aplicarVivas()}}
+    }
+  }
+  revalidando=false;
+}
 /* --- lista na tela --- */
 function renderSalas(){
   const box=$('salas');if(!box)return;
@@ -4910,7 +5107,9 @@ function renderSalas(){
       sp.textContent=x.n+(x.q?' · '+x.q:'');
       info.append(b,sp);
       const meta=document.createElement('div');meta.className='si-meta';
-      meta.textContent=(x.k?x.k+' na sala':'à espera')+(x.f?' · 🔇':'');
+      const mins=x.at?Math.max(0,Math.round((Date.now()-x.at)/1000)):0;
+      const quando=mins<5?'agora':mins<60?mins+'s':Math.round(mins/60)+' min';
+      meta.textContent=(x.k&&x.k>1?x.k+' na sala':'aberta, à espera')+' · vista '+quando+(x.f?' · 🔇':'');
       const bt=document.createElement('button');bt.className='mini';bt.textContent='Entrar';
       bt.onclick=()=>entrarNaSala(x.c);
       it.append(info,meta,bt);box.appendChild(it);
@@ -4924,11 +5123,12 @@ function atualizarCarimbo(){
   if(!lobby.usar){el.textContent='Lista desativada neste aparelho.';return}
   if(!window.Peer){el.textContent='Não deu para carregar o canal das chamadas (PeerJS). Confira a internet e recarregue a página.';return}
   if(!lobby.peer||!lobby.peer.open){el.textContent='Conectando ao mural de salas…';return}
-  if(!lobby.dentro){el.textContent='Procurando o mural de salas…';return}
   const s=Math.round((Date.now()-lobby.ultimo)/1000);
-  el.textContent=lobby.ultimo
-    ?'Lista atualizada '+(s<2?'agora mesmo':s+'s atrás')+(lobby.lista.length?' · confere a cada 2s':' · ninguém com gente dentro agora')
-    :'Conectado ao mural · esperando a primeira resposta…';
+  const qt=lobby.lista.length;
+  el.textContent=(lobby.ultimo
+    ?'Lista atualizada '+(s<2?'agora mesmo':s+'s atrás')
+    :'Mural ligado')
+    +(qt?(' · '+qt+(qt>1?' salas':' sala')+' (a sala fica 3 min na lista)'):' · procurando salas vizinhas…');
 }
 function entrarNaSala(codigo){
   codigo=String(codigo||'').toUpperCase().slice(0,6);
@@ -4942,13 +5142,23 @@ function ligarLobby(){
   lobby.usar=true;salvarPref();
   peerLobby();
   conectarLista();
-  if(naSala)cuidarMural();
+  subirMuralVivo();
+  if(naSala){
+    subirPortaSala();cuidarMural();
+    clearInterval(lobby.timerBate);
+    lobby.timerBate=setInterval(()=>{try{baterNoMural()}catch(e){}},LED.BATE);
+    baterNoMural();
+  }
   candidatoMestre();
   pedirLista();
   renderSalas();
+  setTimeout(()=>{try{sondarVizinhos(codigoSala||'AAAAAA',1)}catch(e){}},1500);
 }
 function pararLobby(){
   lobby.usar=false;salvarPref();
+  clearInterval(lobby.timerBate);
+  try{fecharPortaSala()}catch(e){}
+  try{if(lobby.muralPeer){lobby.muralPeer.destroy();lobby.muralPeer=null}}catch(e){}
   clearInterval(lobby.timerPub);clearInterval(lobby.timerMestrePub);
   clearTimeout(lobby.timerMestre);clearTimeout(lobby.timerPedido);
   lobby.conexoes.forEach(c=>{try{c.close()}catch(e){}});lobby.conexoes.clear();
@@ -4970,15 +5180,17 @@ if($('phPedirSom'))$('phPedirSom').onclick=()=>{
 };
 if($('phRevelar'))$('phRevelar').onclick=()=>mudoTodos(false);
 $('btnSalas').onclick=()=>{
-  if(!lobby.usar){lobby.usar=true;$('chkLobby').checked=true;salvarPref()}
+  if(!lobby.usar){lobby.usar=true;$('chkLobby').checked=true;salvarPref();ligarLobby()}
   peerLobby();
   if(!lobby.dentro)conectarLista();
   consultarTudo();
-  /* reforço: pergunta direto para as salas que já conheço */
+  /* varredura de verdade: porta fixa de cada sala conhecida + vizinhos */
   lobby.lista.slice(0,6).forEach(async x=>{
-    const d=await lerSala(x.c,3500);
-    if(d)receberLista([...lobby.lista.filter(y=>y.c!==x.c),d]);
+    const d=await sondarSala(x.c,3000);
+    if(d)anotarViva(d,x.c);
   });
+  sondarVizinhos(codigoSala||'AAAAAA',2);
+  status('Procurando salas: mural + vizinhos + portas conhecidas.');
 };
 $('chkLobby').onchange=e=>{e.target.checked?ligarLobby():pararLobby();avisarOutrasAbas()};
 if('BroadcastChannel' in window)try{
@@ -4996,9 +5208,13 @@ setInterval(()=>{
   tiqueLobby++;
   if(naSala)cuidarMural();
   if(!lobby.dentro)conectarLista();
-  /* 1 tique: pergunta ao mestre · 2 tiques: fala com cada anfitrião conhecido */
+  if(naSala&&souHost)subirPortaSala();
+  /* 1 tique: pergunta ao mural · 2 tiques: fala com cada anfitrião conhecido */
   if(lobby.lista.length){if(tiqueLobby%2)pedirLista();else consultarTudo()}
   else consultarTudo();
+  /* de vez em quando, procura sala vizinha (pega quem abriu sem mural pronto) */
+  if(tiqueLobby%3===0)sondarVizinhos(codigoSala||'AAAAAA',tiqueLobby%6?1:2);
+  try{revalidarVivas()}catch(e){}
   atualizarCarimbo();
 },LOBBY.PEDE);
 lobby.timerRapido=null;
