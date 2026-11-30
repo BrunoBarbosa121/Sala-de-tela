@@ -892,13 +892,13 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
     <div class="dica">Ajuste separado: dá para abaixar o jogo e deixar a voz alta, ou o contrário.</div>
   </div>
 
-  <div class="fx-rot" style="margin-top:18px"><span><b>Som do bonk (interação)</b></span><b id="rotBonk">100%</b></div>
+  <div class="fx-rot" style="margin-top:18px"><span><b>Som das interações</b> (grito, faah, bonk)</span><b id="rotBonk">100%</b></div>
   <div class="barra verde" id="barraBonk" tabindex="0" role="slider" aria-label="Volume do som do bonk"
        aria-valuemin="0" aria-valuemax="200" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
   <div class="row" style="margin-top:8px">
-    <button class="sec mini" id="btnTestarBonk" style="margin:0">▶ Ouvir o bonk</button>
+    <button class="sec mini" id="btnTestarBonk" style="margin:0">▶ Ouvir as interações</button>
   </div>
-  <div class="nota" id="fxStatus" style="margin-top:8px">Som do bonk: usando o FAAH sintetizado.</div>
+  <div class="nota" id="fxStatus" style="margin-top:8px">Som das interações: carregando os áudios…</div>
   <div class="fx-rot" style="margin-top:14px"><span><b>Som do bonk nos dois lados</b></span></div>
   <div id="somDoisLados" class="som-dois"></div>
   <label class="chk" style="margin-top:8px"><input type="checkbox" id="chkEscuta" checked> 🔊 Quero ouvir o som das interações (se desmarcar, ninguém toca som na sua tela)</label>
@@ -1036,7 +1036,19 @@ function montarPainel(host){
   barra('barraVol',v=>{S.vol=v;aplicar()});
   barra('barraTela',v=>{S.tela=v;aplicar()});
   barra('barraBonk',v=>{S.bonkVol=v;aplicar()});
-  if($('btnTestarBonk'))$('btnTestarBonk').onclick=()=>{comboTeste();};
+  if($('btnTestarBonk'))$('btnTestarBonk').onclick=()=>{
+  /* testa os áudios de interação de verdade, na ordem em que aparecem */
+  try{somPronto()}catch(e){}
+  carregarAudio('grito');carregarAudio('faaah');
+  const st=$('fxStatus');
+  const ok1=tocarAudio('grito',{vol:.9,pitch:1.04,dur:1.4});
+  setTimeout(()=>{
+    const ok2=tocarAudio('faaah',{vol:.85,dur:1});
+    if(st)st.textContent='Interações: grito '+(ok1?'✔':'(carregando…)')+' · faah '+(ok2?'✔':'(carregando…)')+
+      ' · clique de novo em instantes se ainda estiver carregando';
+  },1500);
+  comboTeste();
+};
   /* ---- fácil: microfone ---- */
   $('comp').onchange=e=>{S.comp=e.target.checked;aplicar()};
   $('gate').onchange=e=>{S.gate=e.target.checked;aplicar()};
@@ -1622,7 +1634,9 @@ const HEMO={on:false,gotejando:null,desde:0,ciclos:0,fim:null};
 const MARTELADAS=['🔨','🪓','🍳','🐟','🥖','🦆','🧸','🪄'];
 const FRASES=['FAAH!','BONK!','PÁ!','TOMA!','OLHA A MARTELADA!','É ISSO!','MAIS UM!'];
 function somMartelada(combo){
-  /* o FAAH com uma "martelada" seca em cima, ficando mais agudo conforme o combo */
+  /* O som de interação é o áudio que você enviou (grito/faaah), com uma
+     martelada seca em cima e subindo de tom no combo. O sintetizado só entra
+     se nenhum arquivo tiver carregado. */
   if(ganhoBonk()<=0)return;
   try{
     const c=ctx||(ctx=new AudioContext());
@@ -1634,8 +1648,8 @@ function somMartelada(combo){
     const g=c.createGain();g.gain.value=.5*ganhoBonk();
     const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900+combo*120;bp.Q.value=1.2;
     bang.connect(bp);bp.connect(g);g.connect(c.destination);bang.start(t);
-    tocarFaah(1+combo*.05);   /* faah junto, subindo de tom no combo */
-  }catch(e){tocarFaah()}
+    tocarGrito(1+combo*.05);   /* o áudio de interação, subindo de tom no combo */
+  }catch(e){tocarGrito()}
 }
 function comboTexto(n){
   if(n>=6)return 'MAX HEMORRAGIA';
@@ -1737,6 +1751,8 @@ function tintaComSangue(id,n){
 }
 /* hemorragia: a partir do combo máximo, gotas caem na tela toda */
 function hemorragia(id){
+  /* no máximo da hemorragia o grito enviado toca (é a hora que mais assusta) */
+  try{tocarGrito(1.12)}catch(e){}
   const cam=$('hemorragia');
   cam.classList.add('on');
   HEMO.on=true;HEMO.desde=Date.now();
@@ -1788,7 +1804,7 @@ function prepararFaah(c){
   const tentar=i=>{
     if(i>=FAAH_CAMINHOS.length){
       faahBuf=null;
-      marcar('Som do bonk: FAAH sintetizado (não achei nenhum arquivo em '+FAAH_CAMINHOS.slice(0,2).join(' ou ')+' …).');
+      marcar('Interações: o áudio enviado (ay ayy ayy) toca em todo golpe; se ele não carregar, o FAAH sintetizado entra no lugar.');
       return;
     }
     const url=FAAH_CAMINHOS[i];
@@ -1799,7 +1815,7 @@ function prepararFaah(c){
       return r.arrayBuffer();
     }).then(b=>c.decodeAudioData(b)).then(ab=>{
       faahBuf=ab;faahCaminho=url;
-      marcar('Som do bonk: usando '+url+' ✔');
+      marcar('Interações: áudio próprio ('+url.split('/').pop()+') ✔ — grito e faah tocam em cada golpe.');
       const b=$('btnTestarBonk');if(b)b.textContent='▶ Ouvir o '+url.split('/').pop();
     }).catch(()=>tentar(i+1));
   };
@@ -1886,20 +1902,29 @@ const tocarBump=tocarFaah;   /* compatibilidade com o nome antigo */
 const AUDIOS={
   /* nomes exatamente como estão no repositório (o encodeURI cuida dos espaços) */
   grito:{url:'ayyy-ayyy-ayyy-scream.mp3',buf:null,pedido:false,erro:false},
+  faaah:{url:'sons/faaah.mp3',alt:'faaah.mp3',buf:null,pedido:false,erro:false},
   honra:{url:'Song of Honor - Elden Ring.mp3',buf:null,pedido:false,erro:false}
 };
 function carregarAudio(nome){
   const a=AUDIOS[nome];if(!a||a.pedido)return;
   a.pedido=true;
   let c;try{c=ctx||(ctx=new AudioContext())}catch(e){a.pedido=false;return}
-  fetch(encodeURI(a.url),{cache:'force-cache'}).then(r=>{
+  /* tenta o caminho principal e, se ele não existir, o alternativo */
+  const urls=[a.url,a.alt].filter(Boolean);
+  const ir=(i)=>{
+    if(i>=urls.length){a.pedido=false;a.erro=true;return}
+    carregarUm(urls[i],i<urls.length-1?()=>ir(i+1):()=>{a.pedido=false;a.erro=true});
+  };
+  const carregarUm=(url,fracasso)=>fetch(encodeURI(url),{cache:'force-cache'}).then(r=>{
     if(!r.ok)throw 0;
     const ct=(r.headers&&r.headers.get?r.headers.get('content-type')||'':'');
     if(ct.includes('text/html'))throw 0;
     return r.arrayBuffer();
-  }).then(b=>c.decodeAudioData(b)).then(ab=>{a.buf=ab;a.erro=false}).catch(err=>{
-    a.pedido=false;a.erro=true;              /* tenta de novo no próximo uso */
+  }).then(b=>c.decodeAudioData(b)).then(ab=>{a.buf=ab;a.erro=false;a.url=url}).catch(err=>{
+    a.pedido=false;                          /* tenta de novo no próximo uso */
+    fracasso();
   });
+  ir(0);
 }
 function tocarAudio(nome,opts){
   const a=AUDIOS[nome];if(!a)return false;
@@ -1929,10 +1954,20 @@ function gritar(vol){
   if(agora-ultimoGrito<450)return;
   ultimoGrito=agora;
   try{if(!SOM.escuta)return}catch(e){}
-  /* se o arquivo ainda não decodificou, toca o FAAH sintetizado na hora e
-     tenta carregar — assim o bonk nunca fica mudo */
-  const ok=tocarAudio('grito',{vol:Math.max(.2,Math.min(1,(vol==null?1:vol))*ganhoBonk()),pitch:1.06,dur:1.5});
-  if(!ok){try{tocarFaah(1)}catch(e){};carregarAudio('grito')}
+  /* o áudio de interação que você enviou (ay ayy ayy); se ainda não decodificou,
+     cai no faah.mp3 e só então no sintetizado — assim nunca fica mudo */
+  const v=Math.max(.2,Math.min(1,(vol==null?1:vol))*ganhoBonk());
+  if(tocarAudio('grito',{vol:v,pitch:1.06,dur:1.5}))return;
+  try{tocarFaah(1)}catch(e){}
+  carregarAudio('grito');
+}
+/* toca o áudio de interação na hora (sem limite de intervalo): usado por cada golpe */
+function tocarGrito(pitch){
+  try{if(!SOM.escuta)return}catch(e){}
+  const v=ganhoBonk();
+  if(v<=0)return;
+  const ok=tocarAudio('grito',{vol:Math.min(1,.8*v),pitch:Math.max(.8,Math.min(1.5,pitch||1)),dur:1.4});
+  if(!ok){try{tocarFaah(pitch)}catch(e){};carregarAudio('grito')}
 }
 /* entrada na sala: 3 segundos do tema, acelerado */
 function tocarEntradaHonra(){
@@ -1942,11 +1977,11 @@ function tocarEntradaHonra(){
   const ok=tocarAudio('honra',{dur:5,pitch:1.35,vol:.8});
   if(!ok)setTimeout(()=>tocarAudio('honra',{dur:5,pitch:1.35,vol:.8}),700);
 }
-(function preCarregarAudios(){setTimeout(()=>{try{carregarAudio('grito');carregarAudio('honra')}catch(e){}},600)})();
+(function preCarregarAudios(){setTimeout(()=>{try{carregarAudio('grito');carregarAudio('faaah');carregarAudio('honra')}catch(e){}},600)})();
 /* bonk recebido (de mim ou de outro aparelho): efeito local, sem repassar */
 function bonk(id,emoji,quem,local,combo,forte){
-  /* qualquer bonk (mesmo vindo de outro aparelho) solta o grito do arquivo */
-  try{gritar(forte||(combo||1)>=COMBO.limite?1:.7)}catch(e){}
+  /* o áudio de interação toca dentro de somMartelada (uma vez por golpe),
+     inclusive quando o bonk chega de outro aparelho */
   const p=pessoas[id];
   if(!p){return}
   const alvo={x:0,y:0,p};
@@ -2024,11 +2059,11 @@ function brincarLocal(tipo,alvo,meta){
   if(tipo==='pulo'){
     classe('pulando',1600);
     txt('🐒 '+alvoNome+' pulou!',meta.de?meta.de+' brincou':'brincadeira');
-    somBrincadeira(520,0.18);
+    somBrincadeira(520,0.10,'faah');
   }else if(tipo==='zumbi'){
     classe('zumbi',4000);
     txt('🧟 '+alvoNome+' virou zumbi','urgh… cérebro!');
-    somBrincadeira(120,0.25);
+    somBrincadeira(120,0.10,'grito');
   }else if(tipo==='apaixonado'){
     classe('apaixonado',4000);
     for(let i=0;i<10;i++){
@@ -2038,7 +2073,7 @@ function brincarLocal(tipo,alvo,meta){
       ef.appendChild(e);setTimeout(()=>e.remove(),3400);
     }
     txt('💘 '+alvoNome+' está apaixonado','ai ai…');
-    somBrincadeira(880,0.15);
+    somBrincadeira(880,0.10,'grito');
   }else if(tipo==='chuva'){
     /* toma chuva no personagem escolhido */
     for(let i=0;i<26;i++){
@@ -2050,7 +2085,7 @@ function brincarLocal(tipo,alvo,meta){
     }
     classe('sentindo',600);
     txt('🌧️ '+alvoNome+' tomou chuva','todo molhado');
-    somBrincadeira(300,0.2);
+    somBrincadeira(300,0.10,'faah');
   }else if(tipo==='emoji'){
     const lista=['🎉','⭐','🍌','🦆','🍕','🪇','👽','🧀','🐸','🎈'];
     const q=lista[Math.floor(Math.random()*lista.length)];
@@ -2061,7 +2096,7 @@ function brincarLocal(tipo,alvo,meta){
       ef.appendChild(e);setTimeout(()=>e.remove(),3400);
     }
     txt('🎲 Caiu '+q+' na sala!','sorte de quem olhar');
-    somBrincadeira(660,0.16);
+    somBrincadeira(660,0.10,'faah');
   }else if(tipo==='bolhas'){
     for(let i=0;i<22;i++){
       const e=document.createElement('div');e.className='chuva-balao';e.textContent='🫧';
@@ -2073,13 +2108,13 @@ function brincarLocal(tipo,alvo,meta){
       ef.appendChild(e);setTimeout(()=>e.remove(),3600);
     }
     txt('🫧 Bolhas na sala','olha a bolha!');
-    somBrincadeira(990,0.12);
+    somBrincadeira(990,0.10,'faah');
   }else if(tipo==='cutucar'){
     classe('sentindo',600);
     const d=document.createElement('div');d.className='poca-splash';d.textContent='👆';
     d.style.left=(c.x-14)+'px';d.style.top=(c.y-14)+'px';ef.appendChild(d);setTimeout(()=>d.remove(),720);
     txt('👉 '+alvoNome+' foi cutucado',(meta.de?meta.de+' cutucou':'cutucada'));
-    somBrincadeira(700,0.14);
+    somBrincadeira(700,0.10,'grito');
   }else if(tipo==='derrubar'){
     /* raio cai no ponto clicado — é o poder de admin "faça chover fogo" */
     const x=+(meta.x||innerWidth/2),y=+(meta.y||innerHeight/2);
@@ -2095,14 +2130,14 @@ function brincarLocal(tipo,alvo,meta){
       ef.appendChild(e);setTimeout(()=>e.remove(),2800);
     }
     txt('⚡ Raio caiu aqui!',meta.de?meta.de+' mirou':'poder de admin');
-    somBrincadeira(140,0.3);
+    somBrincadeira(140,0.12,'faah');
   }else if(tipo==='rei'){
     classe('sentindo',900);
     const d=document.createElement('div');d.className='chuva-balao';d.textContent='👑';
     d.style.left=(c.x-15)+'px';d.style.top=(c.y-70)+'px';d.style.animation='sobePonto 1.6s ease-out forwards';
     ef.appendChild(d);setTimeout(()=>d.remove(),1700);
     txt('👑 '+alvoNome+' é o rei da sala','coroa entregue');
-    somBrincadeira(760,0.16);
+    somBrincadeira(760,0.10,'grito');
   }
 }
 /* o combo de 5 golpes chegando do admin, em todo mundo */
@@ -2114,8 +2149,24 @@ function comboRecebido(){
     setTimeout(()=>bonk(pessoas.eu?'eu':Object.keys(pessoas)[0],'🔨','admin',false,i,i>=COMBO.limite),420*i);
   }
 }
-function somBrincadeira(freq,vol){
+function somBrincadeira(freq,vol,tipo){
   if(ganhoBonk()<=0)return;
+  /* O som das interações é o áudio enviado, não o bipe:
+     'grito' (ay ayy ayy) no cutucar/paixão/coroa, 'faah' nas outras e nada de
+     bipe sintetizado por cima (ele só existe como último recurso, se o
+     arquivo não carregar). */
+  try{
+    if(tipo==='grito'){
+      if(tocarAudio('grito',{vol:Math.min(1,.75*ganhoBonk()),pitch:1.04,dur:1.4}))return;
+      tocarFaah(1);carregarAudio('grito');return;
+    }
+    if(tipo==='faah'){
+      if(tocarAudio('faaah',{vol:Math.min(1,.7*ganhoBonk()),pitch:.95,dur:1}))return;
+      tocarFaah(1);return;
+    }
+    /* tipo 'bip' (opcional) mantém um toque curtinho */
+  }catch(e){}
+  if(tipo&&tipo!=='bip')return;
   try{
     const c=ctx||(ctx=new AudioContext());
     if(c.state==='suspended')c.resume().catch(()=>{});
@@ -2295,11 +2346,12 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-11';
+const VERSAO='2026.11.30-12';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
+  ['2026.11.30-12','🔊 o som das interações agora é o SEU áudio (ay ayy ayy, faah e o grito no máximo de hemorragia) em todo golpe e brincadeira — o bipe sintetizado só entra se o arquivo não carregar'],
   ['2026.11.30-11','🌿 fundo de plantinha (que fica doidão no modo chapado) · 🔊 o som do chapado agora toca de verdade · 🏠 criar e entrar no mesmo painel · 🖼️ nitidez: o pedido de qualidade vai direto e o transmissor obedece'],
   ['2026.11.30-9','👁️ Olhos do zoiudo gigantes de verdade · 🎵 Song of Honor em 5 s (mais lento) e botão no admin · 🖼️ tela mais nítida (1080p a 6 Mbps) · ⚡ uma barra só: poderes dentro de Brincar · 👑 quem é coroado recebe os poderes'],
   ['2026.11.30-8','😵 Zoiudo de verdade (olhos rolando e fala de chapado), grito no bonk, tema de entrada acelerado'],
@@ -2569,11 +2621,14 @@ function montarHudAdmin(){
     ev.stopPropagation();
     /* um clique aqui já libera o áudio do navegador; depois toca os dois */
     try{somPronto()}catch(e){}
-    carregarAudio('grito');carregarAudio('honra');
-    const okGrito=tocarAudio('grito',{vol:.9});
-    setTimeout(()=>{const okHonra=tocarAudio('honra',{dur:5,pitch:1.35,vol:.9});
-      dicaAdmin((okGrito?'🔊 grito ok':'⏳ grito carregando (clique de novo)')+' · '+(okHonra?'Song of Honor ok':'⏳ tema carregando'),4200);
-    },900);
+    carregarAudio('grito');carregarAudio('faaah');carregarAudio('honra');
+    const okGrito=tocarAudio('grito',{vol:.9,pitch:1.04,dur:1.4});
+    setTimeout(()=>{const okFaah=tocarAudio('faaah',{vol:.85,dur:1});
+      setTimeout(()=>{const okHonra=tocarAudio('honra',{dur:5,pitch:1.35,vol:.9});
+        dicaAdmin((okGrito?'🔊 grito ok':'⏳ grito carregando')+' · '+(okFaah?'faah ok':'⏳ faah')+
+          ' · '+(okHonra?'Song of Honor ok':'⏳ tema'),4600);
+      },1400);
+    },1000);
   };
   if($('hudCentrar'))$('hudCentrar').onclick=ev=>{
     ev.stopPropagation();
@@ -2642,7 +2697,7 @@ function seloPoder(tipo){
   const d=document.createElement('div');d.className='selo-admin';
   d.innerHTML=esc(nomes[tipo]||('👑 '+tipo))+'<small>poder do administrador</small>';
   $('efeitos').appendChild(d);setTimeout(()=>d.remove(),2000);
-  somBrincadeira(420,0.22);
+  somBrincadeira(420,0.10,'grito');
 }
 /* ---------- SONG OF HONOR para a sala ----------
    Quem manda tocar: o admin (xdxd) ou quem foi coroado 👑 (o "rei" da sala).
