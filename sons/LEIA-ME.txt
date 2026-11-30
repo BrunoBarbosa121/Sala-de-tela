@@ -1,0 +1,10 @@
+Ponha aqui o audio do "FAAH" do bonk.
+
+O app procura, nesta ordem:
+  sons/faah.mp3
+  sons/faah.ogg
+  faah.mp3, faah.ogg
+  sons/faah.wav, sons/faah.m4a
+
+Se nao achar nenhum, ele usa o FAAH sintetizado no proprio navegador.
+O painel "Som" mostra qual esta em uso (linha "Som do bonk: ...").
