@@ -52,6 +52,37 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
 .chip.fala{border-color:var(--acc)}
 .chip.fala .dot{background:var(--acc)}
 
+/* ---- ajustes fáceis ---- */
+.facil{margin-top:12px}
+.fx-rot{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mute);margin-top:12px}
+.fx-rot b{color:var(--text)}
+.fx-rot b.forte{color:var(--acc)}
+.barra{position:relative;height:14px;border-radius:7px;background:var(--bg);border:1px solid var(--line);
+  overflow:hidden;cursor:pointer;margin-top:6px}
+.barra:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.barra .fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:7px;
+  background:linear-gradient(90deg,#3fbf95,var(--acc));transition:width .12s linear}
+.barra.verde .fill{background:linear-gradient(90deg,#3fbf95,var(--acc))}
+.barra.ambar .fill{background:linear-gradient(90deg,#d9a83f,#ffc861)}
+.barra.vermelha .fill{background:linear-gradient(90deg,#e06060,#ff8f8f)}
+.barra .marca{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.75);box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+.barra .pct{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:.72rem;font-weight:700;
+  color:#0b1f17;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.dica{font-size:.8rem;color:var(--mute);margin-top:4px;min-height:1.1em}
+.dica.ok{color:var(--acc)}
+.dica.ruim{color:#ffc861}
+.btn-largo{width:100%;margin-top:10px}
+details.avancado{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+details.avancado summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:.95rem;padding:4px 0;list-style:none}
+details.avancado summary::-webkit-details-marker{display:none}
+details.avancado summary::before{content:"▸ ";display:inline-block;transition:transform .15s}
+details.avancado[open] summary::before{transform:rotate(90deg)}
+details.avancado .card-in{margin-top:8px}
+details.avancado h3{margin-top:12px}
+.qual-linha{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.qual-linha select{flex:1;min-width:180px}
+.qual-linha .nota{flex:0 0 100%;margin:0}
+
 /* salas abertas */
 .salas{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .salas-vazio{padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--mute);text-align:center;font-size:.92rem}
@@ -228,6 +259,18 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
     <button id="btnCheio" class="sec">Tela cheia</button>
     <button id="btnSair" class="sec">Sair</button>
   </div>
+  <div id="qualSalaBox" hidden>
+    <label for="qualSala" style="margin-top:14px">Qualidade da minha transmissão</label>
+    <select id="qualSala">
+      <option value="1">Leve: 540p, 24 fps</option>
+      <option value="0">Boa: 720p, 30 fps</option>
+      <option value="2">Alta: 1080p, 30 fps</option>
+      <option value="3">Jogos: 1080p, 60 fps</option>
+      <option value="4">Quad HD: 1440p, 30 fps</option>
+      <option value="5">Ultra: 4K, 30 fps</option>
+    </select>
+    <div class="nota">Troca na hora, sem derrubar ninguém. Se travar para quem assiste, desça uma opção.</div>
+  </div>
   <label class="chk" id="lblRelay" hidden><input type="checkbox" id="chkRelay"> Repassar a tela de um convidado para os outros convidados (usa mais internet e PC)</label>
   <div id="status"></div>
   <div id="extras"></div>
@@ -260,21 +303,22 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
 </section>
 
 <section id="audio" class="card">
-  <h2>Ajustes de áudio</h2>
+  <h2>Som</h2>
 
   <div id="semMic" class="nota" hidden>Microfone não encontrado ou sem permissão: os ajustes de voz ficam desativados.</div>
 
   <div id="grpMic">
-    <h3>Meu microfone</h3>
-    <div class="nota">Fale normalmente: a barra deve ficar na metade ou um pouco mais, sem encostar no fim.</div>
-    <div class="meter" style="margin-top:8px"><div id="medidor"></div><div id="marca" hidden></div></div>
-    <div style="margin-top:8px">
-      <button class="sec mini" data-p="clara">Voz clara</button>
-      <button class="sec mini" data-p="abafado">Microfone abafado</button>
-      <button class="sec mini" data-p="estridente">Microfone estridente</button>
-      <button class="sec mini" data-p="neutro">Sem efeitos</button>
+    <div class="fx-rot"><span><b>Meu microfone</b> — quanto sua voz sai</span><b id="rotVol">120%</b></div>
+    <div class="barra verde" id="barraVol" tabindex="0" role="slider" aria-label="Volume do meu microfone"
+         aria-valuemin="0" aria-valuemax="200" aria-valuenow="120"><div class="fill"></div><span class="pct">120%</span></div>
+
+    <div class="fx-rot" style="margin-top:14px"><span>Nível que chega na sala</span></div>
+    <div class="barra" id="barraNivel" style="cursor:default" aria-hidden="true">
+      <div class="fill" id="fillNivel"></div><div class="marca" id="marcaNivel" hidden></div>
     </div>
-    <label for="fx">Efeito de voz (todo mundo ouve o efeito)</label>
+    <div class="dica" id="dicaNivel">Fale normalmente — a barra deve ficar na metade.</div>
+
+    <label for="fx" style="margin-top:14px">Efeito de voz (todo mundo ouve)</label>
     <select id="fx">
       <option value="nenhum">Nenhum</option>
       <option value="grosso" data-pitch="1">Voz grossa</option>
@@ -286,24 +330,59 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
       <option value="caverna">Caverna</option>
       <option value="telefone">Telefone / rádio</option>
     </select>
-    <div id="slMic"></div>
-    <label class="chk"><input type="checkbox" id="comp"> Nivelar o volume da voz (evita picos e voz baixa)</label>
-    <label class="chk"><input type="checkbox" id="gate"> Cortar ruído quando eu não estiver falando</label>
-    <div id="slGate"></div>
+
+    <div class="row" style="margin-top:10px">
+      <button class="sec mini" id="btnMudo" style="margin:0">Silenciar meu microfone</button>
+      <button class="sec mini" id="btnTeste" style="margin:0">Não estou sendo ouvido?</button>
+    </div>
   </div>
 
   <div id="grpHost" hidden>
-    <h3>Som da transmissão</h3>
-    <div id="slTela"></div>
+    <div class="fx-rot"><span><b>Som da minha tela/jogo</b></span><b id="rotTela">100%</b></div>
+    <div class="barra verde" id="barraTela" tabindex="0" role="slider" aria-label="Volume do som da tela"
+         aria-valuemin="0" aria-valuemax="200" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
     <div id="semAudioTela" class="nota" hidden>Sem som da tela: ao escolher o que compartilhar, marque "Compartilhar áudio".</div>
     <h3>Vozes de quem entrou</h3>
     <div id="pessoas" class="nota">Ninguém entrou ainda.</div>
   </div>
 
   <div id="grpView" hidden>
-    <h3>Volumes (separados)</h3>
-    <div id="slView"></div>
+    <div class="fx-rot"><span><b>Som da tela/jogo</b> que estou assistindo</span><b id="rotView">100%</b></div>
+    <div class="barra verde" id="barraView" tabindex="0" role="slider" aria-label="Volume do som da tela"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
+    <div class="fx-rot" style="margin-top:14px"><span><b>Voz do anfitrião</b></span><b id="rotVoz">100%</b></div>
+    <div class="barra verde" id="barraVoz" tabindex="0" role="slider" aria-label="Volume da voz do anfitrião"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
+    <div class="dica">Ajuste separado: dá para abaixar o jogo e deixar a voz alta, ou o contrário.</div>
   </div>
+
+  <div class="fx-rot" style="margin-top:16px"><span><b>Minha tela quando eu compartilho</b></span></div>
+  <div class="qual-linha">
+    <select id="qualConv" aria-label="Qualidade da minha tela ao compartilhar">
+      <option value="0">Leve: 540p, 15 fps (internet fraca)</option>
+      <option value="1">Média: 720p, 30 fps (equilibrado)</option>
+      <option value="2">Alta: 1080p, 30 fps (jogos)</option>
+      <option value="3">Muito alta: 1080p, 60 fps (precisa de PC e internet bons)</option>
+    </select>
+  </div>
+  <div class="dica">Vale para a tela que <b>você</b> manda para a sala (quando não é você quem criou a sala).</div>
+
+  <details class="avancado">
+    <summary>Ajustes finos de voz</summary>
+    <div class="card-in">
+      <div class="nota">Para quem quer afinar o som. O básico acima já resolve na maioria das vezes.</div>
+      <div class="row" style="margin-top:8px">
+        <button class="sec mini" data-p="clara">Voz clara</button>
+        <button class="sec mini" data-p="abafado">Microfone abafado</button>
+        <button class="sec mini" data-p="estridente">Microfone estridente</button>
+        <button class="sec mini" data-p="neutro">Sem efeitos</button>
+      </div>
+      <div id="slMic" style="margin-top:6px"></div>
+      <label class="chk"><input type="checkbox" id="comp"> Nivelar o volume da voz (evita picos e voz baixa)</label>
+      <label class="chk"><input type="checkbox" id="gate"> Cortar ruído quando eu não estiver falando</label>
+      <div id="slGate"></div>
+    </div>
+  </details>
 </section>
 </main>
 
@@ -311,10 +390,14 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
 const Q=[{w:1280,h:720,fps:30,kbps:2000},{w:960,h:540,fps:24,kbps:1000},{w:1920,h:1080,fps:30,kbps:3500},
   {w:1920,h:1080,fps:60,kbps:6000},{w:2560,h:1440,fps:30,kbps:8000},{w:3840,h:2160,fps:30,kbps:15000}];
 const $=id=>document.getElementById(id);
-let peer,mic,ctx,cad=null,gtela=null,mudo=false,tracksToStop=[],souHost=false,naSala=false,codigoSala='';
+let peer,mic,ctx,cad=null,gtela=null,mudo=false,tracksToStop=[],souHost=false,naSala=false,codigoSala='',vozHost=null;
+let vtHost=null,callsHost=[];                      /* tela do anfitrião e chamadas para ajustar ao vivo */
+/* qualidade da tela de quem NÃO criou a sala (índice = value do seletor) */
+const QS=[{w:960,h:540,fps:15,kbps:800},{w:1280,h:720,fps:30,kbps:2000},
+          {w:1920,h:1080,fps:30,kbps:3500},{w:1920,h:1080,fps:60,kbps:5500}];
 
 /* ---------- configurações de áudio ---------- */
-const DEF={vol:120,bass:-3,pres:4,air:3,comp:true,gate:false,thr:-55,tela:100,fx:'nenhum'};
+const DEF={vol:120,bass:-3,pres:4,air:3,comp:true,gate:false,thr:-55,tela:100,fx:'nenhum',qConv:1};
 const PRESETS={
   clara:{vol:120,bass:-3,pres:4,air:3,comp:true},
   abafado:{vol:140,bass:-5,pres:7,air:6,comp:true},
@@ -347,32 +430,95 @@ function aplicar(){
   if($('fx').querySelector('option[value="'+S.fx+'"]'))$('fx').value=S.fx;
   if(gtela)gtela.gain.value=S.tela/100;
   $('comp').checked=S.comp;$('gate').checked=S.gate;
-  $('slGate').hidden=!S.gate;$('marca').hidden=!S.gate;
+  $('slGate').hidden=!S.gate;
+  $('marcaNivel').hidden=!S.gate;
+  pintarBarra('barraVol',S.vol,200);
+  pintarBarra('barraTela',S.tela,200);
+  $('btnMudo').textContent=mudo?'Ativar meu microfone':'Silenciar meu microfone';
+  if($('qualConv'))$('qualConv').value=String(S.qConv||0);
   Object.values(binds).forEach(f=>f());
   salvar();
 }
+/* ---- barra arrastável (usada no volume; clique, arraste e teclado) ---- */
+function pintarBarra(id,val,max){
+  const b=$(id);if(!b)return;
+  const pct=Math.max(0,Math.min(100,Math.round(val/max*100)));
+  b.querySelector('.fill').style.width=pct+'%';
+  const t=b.querySelector('.pct');if(t)t.textContent=Math.round(val)+'%';
+  b.setAttribute('aria-valuenow',Math.round(val));
+  b.classList.remove('verde','ambar','vermelha');
+  b.classList.add(pct<60?'verde':pct<85?'ambar':'vermelha');
+}
+function barra(id,fn,onchange){
+  const b=$(id);if(!b)return;
+  const max=+b.getAttribute('aria-valuemax')||100;
+  const aplicarDeCliente=x=>{
+    const r=b.getBoundingClientRect();
+    const p=Math.max(0,Math.min(1,(x-r.left)/Math.max(1,r.width)));
+    fn(Math.round(p*max));
+  };
+  let arrastando=false;
+  b.onpointerdown=e=>{arrastando=true;try{b.setPointerCapture(e.pointerId)}catch(_){};aplicarDeCliente(e.clientX);e.preventDefault()};
+  b.onpointermove=e=>{if(arrastando)aplicarDeCliente(e.clientX)};
+  const soltar=()=>{if(!arrastando)return;arrastando=false;if(onchange)onchange()};
+  b.onpointerup=soltar;b.onpointercancel=soltar;
+  b.onkeydown=e=>{
+    const passo=(e.shiftKey?10:5)*(e.key==='ArrowRight'||e.key==='ArrowUp'?1:-1);
+    if(e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='ArrowLeft'||e.key==='ArrowDown'){
+      e.preventDefault();fn(Math.max(0,Math.min(max,(+b.getAttribute('aria-valuenow')||0)+passo)));
+    }
+  };
+}
+
 function montarPainel(host){
   $('audio').style.display='block';
   const set=k=>v=>{S[k]=v;aplicar()};
-  slider($('slMic'),'Volume do meu microfone',0,200,5,'%',S.vol,set('vol'),'vol');
-  slider($('slMic'),'Graves (menos = voz menos grossa)',-12,12,1,' dB',S.bass,set('bass'),'bass');
-  slider($('slMic'),'Clareza da voz',-12,12,1,' dB',S.pres,set('pres'),'pres');
-  slider($('slMic'),'Brilho (agudos)',-12,12,1,' dB',S.air,set('air'),'air');
-  slider($('slGate'),'Sensibilidade do corte (linha vermelha na barra)',-80,-20,1,' dB',S.thr,set('thr'),'thr');
+  /* ---- fácil: volume do meu microfone ---- */
+  barra('barraVol',v=>{S.vol=v;aplicar()});
+  barra('barraTela',v=>{S.tela=v;aplicar()});
+  /* ---- fácil: microfone ---- */
   $('comp').onchange=e=>{S.comp=e.target.checked;aplicar()};
   $('gate').onchange=e=>{S.gate=e.target.checked;aplicar()};
   $('fx').onchange=e=>{S.fx=e.target.value;aplicar()};
+  $('btnMudo').onclick=()=>{
+    if(!cad){status('Microfone não disponível.',true);return}
+    mudo=!mudo;aplicar();
+  };
+  $('btnTeste').onclick=()=>{
+    const d=$('dicaNivel');
+    d.className='dica';
+    if(!cad){d.textContent='Sem microfone: não dá para testar. Confira a permissão do navegador.';d.classList.add('ruim');return}
+    if(mudo){d.textContent='Seu microfone está silenciado — clique em "Ativar meu microfone" acima.';d.classList.add('ruim');return}
+    if(!naSala){d.textContent='Entre numa sala para aparecer para os outros.';d.classList.add('ruim');return}
+    const p=pessoas.eu;
+    const n=Object.keys(pessoas).length;
+    d.textContent=p&&p.fala
+      ? 'Está chegando: você aparece falando para a sala agora ('+n+' na sala).'
+      : 'Fale agora por 2 segundos: se a barra acima se mexer, está chegando. Se a barra fica parada, o microfone está errado ou mudo.';
+    d.classList.toggle('ok',!!(p&&p.fala));
+  };
   if(!pitchOK)document.querySelectorAll('#fx [data-pitch]').forEach(o=>{o.disabled=true;o.textContent+=' (indisponível neste navegador)'});
-  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{Object.assign(S,PRESETS[b.dataset.p]);aplicar()});
+  /* ---- avançado ---- */
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
+    Object.assign(S,PRESETS[b.dataset.p]);aplicar();
+    const d=$('dicaNivel');d.className='dica ok';d.textContent='Ajuste aplicado. Ouça sua voz no teste acima.';
+  });
+  slider($('slMic'),'Volume extra da minha voz',0,200,5,'%',S.vol,set('vol'));
+  slider($('slMic'),'Graves (menos = voz menos grossa)',-12,12,1,' dB',S.bass,set('bass'),'bass');
+  slider($('slMic'),'Clareza da voz',-12,12,1,' dB',S.pres,set('pres'),'pres');
+  slider($('slMic'),'Brilho (agudos)',-12,12,1,' dB',S.air,set('air'),'air');
+  slider($('slGate'),'Sensibilidade do corte (a linha branca na barra)',-80,-20,1,' dB',S.thr,set('thr'),'thr');
   if(host){
     $('grpHost').hidden=false;
-    slider($('slTela'),'Volume do som da tela/jogo',0,200,5,'%',S.tela,set('tela'),'tela');
   }else{
     $('grpView').hidden=false;
-    /* CORREÇÃO: a tela/jogo e a voz do anfitrião agora chegam separadas,
-       então cada uma tem seu próprio volume */
-    slider($('slView'),'Volume do som da tela/jogo',0,100,5,'%',100,v=>{$('video').volume=v/100});
+    /* tela/jogo e voz do anfitrião chegam separadas: cada uma tem seu volume */
+    barra('barraView',v=>{$('video').volume=v/100;pintarBarra('barraView',v,100)});
+    barra('barraVoz',v=>{if(vozHost)vozHost.volume=v/100;pintarBarra('barraVoz',v,100)});
+    pintarBarra('barraView',100,100);pintarBarra('barraVoz',100,100);
   }
+  /* ---- qualidade da minha tela (para quem entra na sala) ---- */
+  $('qualConv').onchange=e=>{S.qConv=+e.target.value;aplicar();if(typeof aoMudarQual==='function')aoMudarQual()};
   if(!cad){$('grpMic').hidden=true;$('semMic').hidden=false}
   aplicar();
 }
@@ -460,8 +606,15 @@ setInterval(()=>{
   cad.an.getFloatTimeDomainData(buf);
   let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
   const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-8);
-  $('medidor').style.width=Math.max(0,Math.min(100,(db+80)/80*100))+'%';
-  $('marca').style.left=((S.thr+80)/80*100)+'%';
+  const nivel=Math.max(0,Math.min(100,(db+80)/80*100));
+  const fill=$('fillNivel');if(fill)fill.style.width=nivel+'%';
+  const mn=$('marcaNivel');if(mn)mn.style.left=((S.thr+80)/80*100)+'%';
+  if(!$('dicaNivel').dataset.fixo){
+    const d=$('dicaNivel');
+    if(nivel<6){d.className='dica';d.textContent='Fale algo — a barra deve subir até a metade.'}
+    else if(nivel<85){d.className='dica ok';d.textContent='Bom: nível saudável, todo mundo ouve bem.'}
+    else{d.className='dica ruim';d.textContent='Alto demais: pode distorcer. Abaixe a barra de cima.'}
+  }
   const agora=Date.now();
   if(!S.gate||db>S.thr)aberto=agora;
   cad.gate.gain.setTargetAtTime(agora-aberto<350?1:0,cad.ctx.currentTime,0.03);
@@ -603,7 +756,7 @@ function lerNome(padrao){
   return n;
 }
 if(!CHARS[CFG.tipo])CFG.tipo='macaco';
-let aoMudarPers=()=>{};
+let aoMudarPers=()=>{},aoMudarQual=()=>{};
 $('selPersMini').value=CFG.tipo;
 $('selPersMini').onchange=e=>{CFG.tipo=e.target.value;salvarCfg();if(pessoas.eu)garantir('eu',null,CFG.tipo);aoMudarPers()};
 
@@ -615,7 +768,7 @@ $('chMov').onclick=()=>{chPos=(chPos+1)%CH_POS.length;aplicarChamada();
 aplicarChamada();
 $('chMov').title='Canto '+['inferior esquerdo','inferior direito','superior esquerdo','superior direito'][chPos];
 
-function limitarBitrate(call,kbps){
+function limitarBitrate(call,kbps,ms){
   setTimeout(()=>{
     try{call.peerConnection.getSenders().forEach(s=>{
       if(s.track&&s.track.kind==='video'){
@@ -625,7 +778,7 @@ function limitarBitrate(call,kbps){
         s.setParameters(p).catch(()=>{});
       }
     })}catch(e){}
-  },800);
+  },ms==null?800:ms);
 }
 async function pegarMic(){
   try{
@@ -633,6 +786,7 @@ async function pegarMic(){
     tracksToStop.push(...m.getTracks());return m;
   }catch(e){return null}
 }
+/* o botão de mudo agora fica no painel de Som; este da sala continua por conveniência */
 $('btnMic').onclick=()=>{
   if(!cad){status('Microfone não disponível.',true);return}
   mudo=!mudo;aplicar();
@@ -671,7 +825,9 @@ function repassar(src){
   const t=telasConv[src];if(!t)return;
   Object.keys(pessoas).forEach(id=>{
     if(id==='eu'||id===src||pessoas[id].remoto)return;
-    t.rel.push(peer.call(id,t.stream,{metadata:{tipo:'tela',nome:t.nome,de:src}}));
+    const rc=peer.call(id,t.stream,{metadata:{tipo:'tela',nome:t.nome,de:src,kbps:t.kbps}});
+    if(t.kbps)limitarBitrate(rc,t.kbps);
+    t.rel.push(rc);
   });
 }
 $('chkRelay').onchange=()=>{Object.keys(telasConv).forEach(s=>{fecharRel(s);if($('chkRelay').checked)repassar(s)})};
@@ -701,7 +857,7 @@ $('btnHost').onclick=async()=>{
     gtela.connect(dTela);
   }
   if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(dMic)}
-  const vt=tela.getVideoTracks()[0];vt.contentHint='motion';
+  const vt=tela.getVideoTracks()[0];vt.contentHint='motion';vtHost=vt;callsHost=[];
   const saidaTela=new MediaStream([vt,...dTela.stream.getAudioTracks()]);
 
   $('video').srcObject=tela;$('video').muted=true;$('video').controls=false;
@@ -718,6 +874,24 @@ $('btnHost').onclick=async()=>{
   status(mic?'Aguardando pessoas entrarem...':'Sem microfone: você só transmite, não fala. Aguardando...');
   /* entra no mural de salas (se estiver ligado) para os outros acharem sem código */
   conectarMestre();publicarSala();candidatoMestre();avisarOutrasAbas();renderSalas();
+
+  /* qualidade da transmissão: aparece dentro da sala e troca ao vivo */
+  const qInicial=String(+$('qual').value);
+  $('qualSala').value=['0','1','2','3','4','5'].includes(qInicial)?qInicial:'0';
+  $('qualSalaBox').hidden=false;
+  let qAtual=$('qualSala').value;
+  $('qualSala').onchange=()=>{
+    const q=Q[+$('qualSala').value];
+    if(vtHost)vtHost.applyConstraints({width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:q.fps,max:q.fps}})
+      .then(()=>{status('Qualidade agora: '+q.w+'×'+q.h+' a '+q.fps+' fps.')})
+      .catch(()=>{
+        status('Este navegador não deixa trocar sem escolher a tela de novo. Vou manter a atual.',true);
+        $('qualSala').value=qAtual;
+      });
+    callsHost.forEach(c=>limitarBitrate(c,q.kbps,0));
+    qAtual=$('qualSala').value;
+    if(naSala){publicarSala()}   /* a lista de salas mostra a resolução nova */
+  };
 
   const conns=[];
   let n=0;
@@ -747,7 +921,7 @@ $('btnHost').onclick=async()=>{
       call.on('stream',s=>{
         if(telasConv[call.peer])return;
         const p=pessoas[call.peer];const nm=p?p.nome:'Convidado';
-        telasConv[call.peer]={stream:s,nome:nm,rel:[]};
+        telasConv[call.peer]={stream:s,nome:nm,rel:[],kbps:+(call.metadata&&call.metadata.kbps)||1500};
         addExtra(call.peer,nm,s);
         status(nm+' começou a compartilhar a tela.');
         if($('chkRelay').checked)repassar(call.peer);
@@ -757,6 +931,7 @@ $('btnHost').onclick=async()=>{
     }
     call.answer(saidaTela);
     limitarBitrate(call,q.kbps);
+    callsHost.push(call);
     if(mic)peer.call(call.peer,dMic.stream,{metadata:{tipo:'voz'}});   // voz do anfitrião em chamada própria
     if($('chkRelay').checked)Object.keys(telasConv).forEach(src=>{
       const t=telasConv[src];
@@ -845,17 +1020,29 @@ $('btnJoin').onclick=async()=>{
     $('btnTela').onclick=async()=>{
       if(callTela){pararTela();status('Você parou de compartilhar a tela.');return}
       if(!navigator.mediaDevices.getDisplayMedia){status('Este aparelho não permite compartilhar a tela (celulares em geral não).',true);return}
+      const q=QS[+S.qConv]||QS[1],kbps=q.kbps;
       try{
         const t=await navigator.mediaDevices.getDisplayMedia({
-          video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:15,max:15}},audio:true});
+          video:{width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:q.fps,max:q.fps}},audio:true});
         telaProp=t;tracksToStop.push(...t.getTracks());
-        t.getVideoTracks()[0].contentHint='detail';
-        callTela=peer.call('tela-'+codigo,t,{metadata:{tipo:'tela'}});
-        limitarBitrate(callTela,1500);
-        t.getVideoTracks()[0].onended=pararTela;
+        const vt=t.getVideoTracks()[0];
+        vt.contentHint='motion';
+        callTela=peer.call('tela-'+codigo,t,{metadata:{tipo:'tela',kbps}});
+        limitarBitrate(callTela,kbps);
+        vt.onended=pararTela;
         $('btnTela').textContent='Parar de compartilhar minha tela';
-        status('Você está compartilhando sua tela.');
+        status('Compartilhando em '+q.w+'×'+q.h+' a '+q.fps+' fps ('+(q.kbps/1000)+' Mbps). Dá para mudar em Som → Minha tela.');
       }catch(e){status('Compartilhamento cancelado.',true)}
+    };
+
+    /* se eu já estiver compartilhando, a qualidade escolhida em Som vale na hora */
+    aoMudarQual = ()=>{
+      if(!telaProp||!callTela)return;
+      const q=QS[+S.qConv]||QS[1],kbps=q.kbps;
+      const vt=telaProp.getVideoTracks()[0];
+      if(vt)vt.applyConstraints({width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:q.fps,max:q.fps}}).catch(()=>{});
+      limitarBitrate(callTela,kbps,0);
+      status('Qualidade da sua tela agora: '+q.w+'×'+q.h+' a '+q.fps+' fps.');
     };
 
     const call=peer.call('tela-'+codigo,meu);
