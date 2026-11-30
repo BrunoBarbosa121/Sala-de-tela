@@ -850,10 +850,6 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
     <div class="ch-sub"><span id="chTxt">Silêncio na sala…</span></div>
 <div id="poderes" class="poderes-na-chamada" aria-label="Brincadeiras da sala">
   <span class="pod-tag">Brincar:</span>
-  <button class="pod-btn so-admin" data-pod="embaralhar" title="Embaralhar a tela de todo mundo (só admin)">🌀 Embaralhar</button>
-  <button class="pod-btn so-admin" data-pod="zoiudo" title="Deixar os personagens zoiudos (só admin)">😵 Zoiudos</button>
-  <button class="pod-btn so-admin" data-pod="derrubar" title="Escolher onde cai o raio (só admin)">⚡ Raio no ponto</button>
-  <button class="pod-btn so-admin" data-pod="rei" title="Coroar alguém da sala (só admin)">👑 Coroar alguém</button>
   <button class="pod-btn" id="podGrito" title="Ouvir o grito (ay ayy ayy)">😱 Grito</button>
   <button class="pod-btn" id="podFaah" title="Ouvir o faah">💥 Faah</button>
   <button class="pod-btn" id="podHonra" title="Tocar o Song of Honor na sala (5 segundos)">🎵 Song of Honor</button>
@@ -2442,14 +2438,7 @@ function ligarBotoesBrincar(){
     if(!b||!barra.contains(b))return;
     ev.preventDefault();ev.stopPropagation();
     const tipo=b.getAttribute('data-pod');
-    if(b.classList.contains('so-admin')&&!(ADMIN.on&&ADMIN.expira>Date.now())){
-      dicaAdmin('🔒 Esse é um poder do admin (digite xdxd e ele vale por 10 minutos).');
-      return;
-    }
-    if(tipo==='derrubar'){armarMira();return}
-    if(tipo==='embaralhar'){poderAdmin('embaralha');return}
-    if(tipo==='zoiudo'){poderAdmin('zoiudo');montarAdminZona();return}
-    if(tipo==='rei'){poderAdmin('rei');return}
+    if(tipo==='lol'){lolAbrir();return}
     const agora=Date.now();
     if(agora-ultimaBrincadeira<250)return;
     ultimaBrincadeira=agora;
@@ -2535,11 +2524,12 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-15';
+const VERSAO='2026.11.30-16';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
+  ['2026.11.30-16','🧩 uma lista só: poderes do admin mesclados na barra Brincar, sem opção repetida · 🔒 entrar na sala não dá admin (só xdxd ou quem foi coroado — vale até para o "MONO DARIUS") · 😵‍💫 chapado agora mexe na VOZ de quem fala (eco + tremido + abafado), não é mais zumbido de fundo'],
   ['2026.11.30-15','🔊 interações (faah/grito/bonk) agora tocam para TODO MUNDO na chamada, com volume próprio · 🎚️ volumes separados: interações, tema, efeitos do duelo, voz e tela independentes · 🔧 painel do dono com números ao vivo, reiniciar mural, teste de áudio e 🎬 teste automático do site'],
   ['2026.11.30-14','🔎 achar sala ficou fácil: cada sala tem endereço fixo e o site sonda os códigos vizinhos · a sala fica 3 MINUTOS na lista depois de vista (dá tempo de entrar) · aparece mesmo com o anfitrião sozinho'],
   ['2026.11.30-13','🎵 Song of Honor virou brincadeira: qualquer um toca na sala (e todo mundo ouve) · 😱 grito e 💥 faah na barra Brincar · o painel mostra quando cada áudio carregou'],
@@ -2737,7 +2727,6 @@ function montarAdminZona(){
     }
     status('Combo de teste: '+COMBO.limite+' golpes.');
   }));
-  z.appendChild(mk('🎵 Song of Honor',()=>tocarHonraSala()));
   z.appendChild(mk('👑 Coroar alguém',()=>poderAdmin('rei',{alvo:alvoDaVez()})));
   z.appendChild(mk((ADMIN.mods.zoiudo?'😵 Zoiudo: ON':'😵 Personagens zoiudos'),()=>{
     if(ADMIN.mods.zoiudo)desligarZoiudo();else ligarZoiudo();
@@ -3098,6 +3087,19 @@ function enviarCoroasPara(id){
   if(!ate||ate<=Date.now()){if(ate)delete COROADOS[p.chave];return}
   try{connAviso.send({t:'poder',p:'rei',alvo:p.chave,de:'admin',coroa:ate-Date.now()})}catch(e){}
 }
+/* quem pode disparar poderes na sala (na visão do anfitrião):
+   - eu (o dono, com xdxd), ou
+   - um convidado que EU coroei e cuja coroa ainda vale.
+   Nome/apelido não dá poder nenhum: entrar na sala não vira admin. */
+function coroadoConfiavel(peerId){
+  try{
+    if(ADMIN.on&&souHost)return true;
+    const p=pessoas[peerId];
+    const k=(p&&p.chave)||peerId;
+    const ate=COROADOS[k];
+    return !!ate&&ate>Date.now();
+  }catch(e){return false}
+}
 /* coroa: o alvo recebe a chave do aparelho dele na mensagem */
 function coroaEhMinha(d){
   try{
@@ -3137,7 +3139,7 @@ const FALAS_CHAPADO=[
   'meu deus o chão é líquido',
   'quantas horas? que horas são? que ano?'
 ];
-const ZOI={on:false,timer:null,falas:[],audio:null,oscil:[]};
+const ZOI={on:false,timer:null,falas:[],audio:null,oscil:[],modo:false,cadeias:{},ligados:{},fonte:{}};
 function falarChapado(id,txt){
   if(!ZOI.on&&!document.documentElement.classList.contains('modo-zoiudo'))return;
   const p=pessoas[id];if(!p||!p.el)return;
@@ -3157,58 +3159,111 @@ function falarChapado(id,txt){
     ch.innerHTML='<em>😵‍💫 '+esc(fr.join(' … '))+'</em>';
   }
 }
-/* o som do chapado: um zumbido grave que "respira" (dois osciladores
-   desafinados + filtro que abre e fecha). É o efeito de áudio que faltava:
-   começa junto com o modo e some quando ele desliga. */
-function ligarSomChapado(){
+/* ---------- CHAPADO: o efeito é na VOZ, não um zumbido de fundo ----------
+   Quando o modo liga, a voz de quem está falando (a sua e a de quem chega)
+   passa por: eco curto, tremido lento (LFO no delay), abafado (lowpass que
+   respira) e uma leve desafinação. Nada de ruído contínuo atrás. */
+function cadeiaVoz(nome,tipo){
   try{
     const c=ctx||(ctx=new AudioContext());
-    if(c.state==='suspended')c.resume().catch(()=>{});
-    desligarSomChapado();
-    const g=c.createGain();g.gain.value=0.0001;
-    const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=420;f.Q.value=6;
-    const o1=c.createOscillator(),o2=c.createOscillator();
-    o1.type='sine';o2.type='triangle';
-    o1.frequency.value=72;o2.frequency.value=77.5;   /* batimento lento = "onda" */
-    o1.connect(f);o2.connect(f);f.connect(g);g.connect(c.destination);
-    o1.start();o2.start();
-    const t=c.currentTime;
-    g.gain.exponentialRampToValueAtTime(0.05,t+1.2);
-    /* o filtro abre e fecha devagar, como quem está longe */
+    if(!ZOI.modo)return null;
+    const k=(nome||'x')+':'+(tipo||'v');
+    if(ZOI.cadeias[k])return ZOI.cadeias[k];
+    const inp=c.createGain();
+    const eco=c.createDelay(0.5);eco.delayTime.value=0.13;
+    const fb=c.createGain();fb.gain.value=0.28;
     const lfo=c.createOscillator(),lg=c.createGain();
-    lfo.frequency.value=0.18;lg.gain.value=260;
-    lfo.connect(lg);lg.connect(f.frequency);lfo.start();
-    ZOI.audio={g,f,o1,o2,lfo};
-    ZOI.oscil=[o1,o2,lfo];
-    /* um "sino" de vez em quando, bem baixinho */
-    clearInterval(ZOI.sino);
-    ZOI.sino=setInterval(()=>{
-      if(!ZOI.on)return;
-      try{
-        const c2=ctx;if(!c2)return;
-        const o=c2.createOscillator(),gg=c2.createGain();
-        o.type='sine';o.frequency.value=180+Math.random()*260;
-        o.connect(gg);gg.connect(c2.destination);
-        const t2=c2.currentTime;
-        gg.gain.setValueAtTime(0.0001,t2);
-        gg.gain.exponentialRampToValueAtTime(0.025,t2+0.08);
-        gg.gain.exponentialRampToValueAtTime(0.0001,t2+1.6);
-        o.start(t2);o.stop(t2+1.7);
-      }catch(e){}
-    },4200);
+    lfo.frequency.value=0.9;lg.gain.value=0.006;     /* tremido lento, tipo "onda" */
+    lfo.connect(lg);lg.connect(eco.delayTime);lfo.start();
+    const filtro=c.createBiquadFilter();filtro.type='lowpass';
+    filtro.frequency.value=1500;filtro.Q.value=1.2;
+    const lfo2=c.createOscillator(),lg2=c.createGain();
+    lfo2.frequency.value=0.22;lg2.gain.value=600;    /* o abafado respira */
+    lfo2.connect(lg2);lg2.connect(filtro.frequency);lfo2.start();
+    const out=c.createGain();out.gain.value=0.9;
+    inp.connect(filtro);filtro.connect(out);
+    filtro.connect(eco);eco.connect(fb);fb.connect(eco);eco.connect(out);
+    const cadeia={inp,out,nos:[lfo,lfo2],eco,fb,filtro};
+    ZOI.cadeias[k]=cadeia;
+    return cadeia;
+  }catch(e){return null}
+}
+/* minha voz sai "chapada" para a sala quando o modo está ligado */
+function aplicarChapadoNaMinhaVoz(){
+  try{
+    if(!cad||!cad.out||!ctx)return;
+    if(ZOI.modo){
+      if(ZOI.minhaCadeia)return;
+      const cd=cadeiaVoz('eu','envio');
+      if(!cd)return;
+      cad.out.connect(cd.inp);
+      cd.out.connect(ctx.createMediaStreamDestination());
+      ZOI.minhaCadeia=cd;
+    }else if(ZOI.minhaCadeia){
+      try{ZOI.minhaCadeia.nos.forEach(o=>{try{o.stop()}catch(e){}});
+        ZOI.minhaCadeia.inp.disconnect();ZOI.minhaCadeia.out.disconnect()}catch(e){}
+      ZOI.minhaCadeia=null;
+    }
   }catch(e){}
 }
-function desligarSomChapado(){
-  try{clearInterval(ZOI.sino)}catch(e){}
+/* aplica (ou tira) o efeito do chapado em TODA voz que está tocando:
+   o áudio de cada pessoa já está num <audio>; para tratar de verdade, esse
+   áudio passa por um MediaElementSource -> cadeia do chapado -> saída. */
+function reprocessarVozes(){
   try{
-    const a=ZOI.audio;if(!a)return;
-    const t=(ctx?ctx.currentTime:0);
-    try{a.g.gain.cancelScheduledValues(t);a.g.gain.setValueAtTime(a.g.gain.value,t);
-      a.g.gain.exponentialRampToValueAtTime(0.0001,t+0.5)}catch(e){}
-    ZOI.oscil.forEach(o=>{try{o.stop(t+0.6)}catch(e){}});
-    setTimeout(()=>{try{a.o1.disconnect();a.o2.disconnect();a.f.disconnect();a.g.disconnect()}catch(e){}},800);
+    const c=ctx||(ctx=new AudioContext());
+    const fontes=[];
+    Object.keys(auditRemoto||{}).forEach(k=>fontes.push([k,auditRemoto[k]]));
+    (audioVozHost||[]).forEach((a,i)=>fontes.push(['host'+i,a]));
+    Object.keys(vozesConv||{}).forEach(k=>fontes.push(['conv'+k,vozesConv[k]]));
+    Object.keys(extrasAudio||{}).forEach(k=>fontes.push(['tela'+k,extrasAudio[k]]));
+    fontes.forEach(([k,a])=>{
+      if(!a)return;
+      try{
+        if(!ZOI.modo){
+          if(ZOI.ligados&&ZOI.ligados[k]){
+            try{a.volume=ZOI.ligados[k].vol==null?1:ZOI.ligados[k].vol}catch(e){}
+            delete ZOI.ligados[k];
+          }
+          return;
+        }
+        if(ZOI.ligados&&ZOI.ligados[k])return;
+        const cd=cadeiaVoz(k,'voz');
+        if(!cd)return;
+        if(!ZOI.fonte[a]){
+          try{
+            const src=c.createMediaElementSource(a);
+            ZOI.fonte[a]=src;
+          }catch(e){return}
+        }
+        const src=ZOI.fonte[a];
+        try{src.disconnect()}catch(e){}
+        src.connect(cd.inp);
+        cd.out.connect(c.destination);
+        ZOI.ligados=ZOI.ligados||{};
+        ZOI.ligados[k]={vol:a.volume};
+      }catch(e){}
+    });
   }catch(e){}
-  ZOI.oscil=[];ZOI.audio=null;
+}
+function ligarSomChapado(){
+  /* agora "ligar o som do chapado" = passar a voz pela cadeia do chapado */
+  ZOI.modo=true;
+  try{reprocessarVozes()}catch(e){}
+}
+function desligarSomChapado(){
+  ZOI.modo=false;
+  try{
+    Object.keys(ZOI.cadeias).forEach(k=>{
+      const cd=ZOI.cadeias[k];
+      cd.nos.forEach(o=>{try{o.stop()}catch(e){}});
+      try{cd.inp.disconnect();cd.out.disconnect()}catch(e){}
+      delete ZOI.cadeias[k];
+    });
+  }catch(e){}
+  ZOI.cadeias={};
+  ZOI.audio=null;ZOI.oscil=[];
+  try{reprocessarVozes()}catch(e){}
 }
 function ligarZoiudo(){
   ADMIN.mods.zoiudo=true;
@@ -3226,7 +3281,7 @@ function ligarZoiudo(){
   }
   /* todo mundo já fala alguma coisa na hora */
   Object.keys(pessoas).slice(0,3).forEach((id,i)=>setTimeout(()=>falarChapado(id,FALAS_CHAPADO[Math.floor(Math.random()*FALAS_CHAPADO.length)]),160*i));
-  status('Personagens zoiudos: olhos rolando e todo mundo falando como quem fumou 😵‍💫');
+  status('Chapado: olhos rolando e a VOZ de todo mundo passa a sair com eco e tremida 😵‍💫');
 }
 function desligarZoiudo(){
   ADMIN.mods.zoiudo=false;
@@ -3235,7 +3290,7 @@ function desligarZoiudo(){
   if(ZOI.timer){clearInterval(ZOI.timer);ZOI.timer=null}
   document.documentElement.classList.remove('modo-zoiudo');
   document.querySelectorAll('.chapado-fala').forEach(x=>{try{x.remove()}catch(e){}});
-  status('Os personagens voltaram ao normal.');
+  status('Os personagens voltaram ao normal e a voz também.');
 }
 function aplicarZoiudoRemoto(on){
   const antes=!!ZOI.on;
@@ -4406,6 +4461,7 @@ $('btnHost').onclick=async()=>{
     gtela.connect(dTela);
   }
   if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(dMic)}
+  try{aplicarChapadoNaMinhaVoz()}catch(e){}
   SAIDA.tem=true;SAIDA.micLigado=false;try{montarSaidaVoz()}catch(e){}
   const vt=tela.getVideoTracks()[0];vt.contentHint=q.fps>=60?'motion':'detail';vtHost=vt;callsHost=[];
   const saidaTela=new MediaStream([vt,...dTela.stream.getAudioTracks()]);
@@ -4484,7 +4540,9 @@ $('btnHost').onclick=async()=>{
         renderHost();
       }
       if(d.t==='admin'){
-        /* um convidado admin disparou um poder: aplica aqui e repassa */
+        /* poder vindo de fora: SÓ de quem foi coroado (o convidado não tem admin
+           por si; "MONO DARIUS" e qualquer apelido não ganham poder por entrar) */
+        if(!coroadoConfiavel(conn.peer))return;
         if(d.p==='golpetodoscombo'){comboRecebido();}
         else if(d.p==='zoiudo'){aplicarZoiudoRemoto(!!d.on);}
         else if(d.p==='fala'){falarChapado(d.alvo&&pessoas[d.alvo]?d.alvo:(pessoas.eu?'eu':'eu'),d.txt||FALAS_CHAPADO[0]);}
@@ -4607,6 +4665,7 @@ $('btnHost').onclick=async()=>{
         document.body.appendChild(a);auditRemoto[call.peer]=a;
       }else if(a.srcObject!==s){a.srcObject=s;try{a.play()}catch(e){}}
       if(pp&&MUDO[pp.chave])a.muted=true;
+      try{if(typeof ZOI!=='undefined'&&ZOI.modo)reprocessarVozes()}catch(e){}
       const p=garantir(call.peer,'Convidado '+(Object.keys(auditRemoto).length));
       ligarAnalisador(call.peer,s);
       desenharVozes();
@@ -4634,6 +4693,7 @@ $('btnJoin').onclick=async()=>{
 
   const dest=ctx.createMediaStreamDestination();
   if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(dest)}
+  try{aplicarChapadoNaMinhaVoz()}catch(e){}
   SAIDA.tem=true;SAIDA.micLigado=false;try{montarSaidaVoz()}catch(e){}
   montarPainel(false);
 
@@ -4683,6 +4743,7 @@ $('btnJoin').onclick=async()=>{
         if(!a){a=document.createElement('audio');a.srcObject=s;a.autoplay=true;document.body.appendChild(a);vozesConv[k]=a}
         else if(a.srcObject!==s){a.srcObject=s;try{a.play()}catch(e){}}
         aplicarVolumes();
+        try{if(typeof ZOI!=='undefined'&&ZOI.modo)reprocessarVozes()}catch(e){}
       });
       c.on('close',()=>{if(vozesConv[k]){try{vozesConv[k].remove()}catch(e){}delete vozesConv[k]}});
       return;
@@ -4692,6 +4753,7 @@ $('btnJoin').onclick=async()=>{
       let a=audioVozHost[0];
       if(!a){a=document.createElement('audio');a.srcObject=s;a.autoplay=true;document.body.appendChild(a);audioVozHost.push(a)}
       else if(a.srcObject!==s){a.srcObject=s;try{a.play()}catch(e){}}
+      try{if(typeof ZOI!=='undefined'&&ZOI.modo)reprocessarVozes()}catch(e){}
       if(audioVozHost.length===1&&!vozFeita){
         vozFeita=true;vozHost=a;
         barra('barraVoz',v=>{audioVozHost.forEach(x=>x.volume=v/100);pintarBarra('barraVoz',v,100)});
