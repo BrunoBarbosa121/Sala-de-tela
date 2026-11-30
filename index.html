@@ -199,7 +199,9 @@ details.avancado h3{margin-top:12px}
   -webkit-user-select:none;user-select:none;touch-action:none;max-width:calc(100vw - 28px);flex-wrap:wrap}
 #hudAdmin:has(.hud-poderes:not([hidden])){border-radius:12px}
 #hudAdmin.on{display:flex}
-#hudAdmin.recolhido .hud-corpo{display:none}
+#hudAdmin.recolhido{padding:6px;border-radius:999px}
+#hudAdmin.recolhido .hud-corpo,#hudAdmin.recolhido .hud-menu,#hudAdmin.recolhido .hud-poderes{display:none!important}
+#hudAdmin:not(.recolhido) .hud-seta{transform:rotate(0)}
 .linha-hud{display:flex;align-items:center;gap:5px}
 .hud-menu{display:flex;flex-wrap:wrap;gap:6px;padding:8px 4px 2px;flex-basis:100%;
   border-top:1px solid rgba(255,209,102,.25);margin-top:4px}
@@ -679,12 +681,13 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
     <button class="hud-btn" id="hudPoderes" title="Abrir os poderes">⚡</button>
     <button class="hud-btn" id="hudSom" title="Som e volumes">🔊</button>
     <button class="hud-btn" id="hudMenu" title="Mais">⋯</button>
-    <button class="hud-seta" id="hudSeta" title="recolher">▾</button>
+    <button class="hud-seta" id="hudSeta" title="Encolher tudo no 👑 (clique de novo para voltar)">▾</button>
   </div>
   <div class="hud-menu" id="hudMenuBox" hidden>
     <button class="mini sec" id="hudSairAdmin" style="margin:0">Sair do modo admin</button>
     <button class="mini sec" id="hudCentrar" style="margin:0">Centrar o HUD</button>
     <button class="mini sec" id="hudNovidades" style="margin:0">🆕 Novidades</button>
+    <button class="mini sec" id="hudSons" style="margin:0">🔊 Testar sons</button>
     <span class="nota" style="margin:0;flex-basis:100%">Sequência secreta: <b>xdxd</b></span>
   </div>
   </div>
@@ -718,8 +721,8 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
       </label>
       <button class="mini sec lol-andar" id="lolEsq" title="Andar para a esquerda">◀</button>
       <button class="mini sec lol-andar" id="lolDir" title="Andar para a direita">▶</button>
-      <button class="mini sec" id="lolAtaque">⚔️ Atacar</button>
-      <button class="mini sec" id="lolHabilidade">✨ Habilidade</button>
+      <button class="mini sec" id="lolAtaque" title="Gangplank atira · Darius dá machadada">⚔️ Atacar</button>
+      <button class="mini sec" id="lolHabilidade" title="Gangplank: barril em cadeia · Darius: gancho + fúria">✨ Habilidade</button>
       <button class="mini sec" id="lolEsquiva">🛡️ Esquivar</button>
       <button class="mini sec" id="lolDuelo">🎯 Desafiar alguém</button>
       <button class="mini sec" id="lolSair">Sair do duelo</button>
@@ -1122,6 +1125,7 @@ const pessoas={};
 let ultReacao=0,gPend=null,falantes=new Set();
 
 function garantir(id,nome,tipo){
+  setTimeout(()=>{try{cuidarMural()}catch(e){}},30);
   let p=pessoas[id];
   if(!p){
     const el=document.createElement('div');el.className='pers';
@@ -1156,6 +1160,7 @@ function garantir(id,nome,tipo){
 function remover(id){
   const p=pessoas[id];if(!p)return;
   p.el.remove();p.chip.remove();delete pessoas[id];contar();
+  try{cuidarMural()}catch(e){}
 }
 function contar(){
   const n=Object.keys(pessoas).length;
@@ -1799,19 +1804,22 @@ const tocarBump=tocarFaah;   /* compatibilidade com o nome antigo */
    "Song of Honor - Elden Ring.mp3": toca 3 segundos acelerado ao entrar na sala. */
 
 const AUDIOS={
-  grito:{url:'ayyy-ayyy-ayyy-scream.mp3',buf:null,pedido:false},
-  honra:{url:'Song of Honor - Elden Ring.mp3',buf:null,pedido:false}
+  /* nomes exatamente como estão no repositório (o encodeURI cuida dos espaços) */
+  grito:{url:'ayyy-ayyy-ayyy-scream.mp3',buf:null,pedido:false,erro:false},
+  honra:{url:'Song of Honor - Elden Ring.mp3',buf:null,pedido:false,erro:false}
 };
 function carregarAudio(nome){
   const a=AUDIOS[nome];if(!a||a.pedido)return;
   a.pedido=true;
-  let c;try{c=ctx||(ctx=new AudioContext())}catch(e){return}
+  let c;try{c=ctx||(ctx=new AudioContext())}catch(e){a.pedido=false;return}
   fetch(encodeURI(a.url),{cache:'force-cache'}).then(r=>{
     if(!r.ok)throw 0;
     const ct=(r.headers&&r.headers.get?r.headers.get('content-type')||'':'');
     if(ct.includes('text/html'))throw 0;
     return r.arrayBuffer();
-  }).then(b=>c.decodeAudioData(b)).then(ab=>{a.buf=ab}).catch(()=>{});
+  }).then(b=>c.decodeAudioData(b)).then(ab=>{a.buf=ab;a.erro=false}).catch(err=>{
+    a.pedido=false;a.erro=true;              /* tenta de novo no próximo uso */
+  });
 }
 function tocarAudio(nome,opts){
   const a=AUDIOS[nome];if(!a)return false;
@@ -1840,7 +1848,11 @@ function gritar(vol){
   const agora=Date.now();
   if(agora-ultimoGrito<450)return;
   ultimoGrito=agora;
-  if(!tocarAudio('grito',{vol:Math.max(.15,Math.min(1,(vol==null?1:vol))*ganhoBonk()),pitch:1})){}
+  try{if(!SOM.escuta)return}catch(e){}
+  /* se o arquivo ainda não decodificou, toca o FAAH sintetizado na hora e
+     tenta carregar — assim o bonk nunca fica mudo */
+  const ok=tocarAudio('grito',{vol:Math.max(.2,Math.min(1,(vol==null?1:vol))*ganhoBonk()),pitch:1});
+  if(!ok){try{tocarFaah(1)}catch(e){};carregarAudio('grito')}
 }
 /* entrada na sala: 3 segundos do tema, acelerado */
 function tocarEntradaHonra(){
@@ -1851,6 +1863,8 @@ function tocarEntradaHonra(){
 (function preCarregarAudios(){setTimeout(()=>{try{carregarAudio('grito');carregarAudio('honra')}catch(e){}},600)})();
 /* bonk recebido (de mim ou de outro aparelho): efeito local, sem repassar */
 function bonk(id,emoji,quem,local,combo,forte){
+  /* qualquer bonk (mesmo vindo de outro aparelho) solta o grito do arquivo */
+  try{gritar(forte||(combo||1)>=COMBO.limite?1:.7)}catch(e){}
   const p=pessoas[id];
   if(!p){return}
   const alvo={x:0,y:0,p};
@@ -1862,8 +1876,7 @@ function bonk(id,emoji,quem,local,combo,forte){
   mostrarCombo(n,!!forte||n>=COMBO.limite);
   somMartelada(n);
   if(n>=3)tintaComSangue(id,n);
-  if(forte||n>=COMBO.limite){hemorragia(id);gritar(1)}
-  else if(n>=3)gritar(.55);
+  if(forte||n>=COMBO.limite)hemorragia(id);
   if(s){s.className='susto emote';s.textContent=(forte||n>=COMBO.limite)?'💀':(n>1?'×'+n:'💥');
     setTimeout(()=>{s.className='susto';s.textContent='!'},1100)}
   p.el.classList.remove('bonk','reage');void p.el.offsetWidth;
@@ -2180,7 +2193,7 @@ function encerrarTudo(motivo){
   /* volta a garantir tela cheia desligada */
   if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
   try{renderSalas();mostrarFantasmasNaLista();if(lobby.usar&&!TESTE.on)ligarLobby()}catch(e){}
-  try{setTimeout(()=>{if(!naSala)publicarSala()},200)}catch(e){}   /* sala vazia também aparece no mural */
+  try{setTimeout(()=>{if(naSala)cuidarMural()},200)}catch(e){}   /* sala vazia sai do mural */
 }
 function atualizarSessao(txt){
   const el=$('sessaoTexto');if(!el)return;
@@ -2197,7 +2210,7 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-8';
+const VERSAO='2026.11.30-9';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
@@ -2409,9 +2422,9 @@ function posicionarHud(){
 }
 function montarArraste(el,alca,chave){
   if(!el||!alca)return;
-  let dx=0,dy=0,ativo=false;
+  let dx=0,dy=0,ativo=false,moveu=false;
   const pegar=ev=>{
-    ativo=true;el.classList.add('arrastando');
+    ativo=true;moveu=false;el.classList.add('arrastando');
     const r=el.getBoundingClientRect();
     dx=ev.clientX-r.left;dy=ev.clientY-r.top;
     try{alca.setPointerCapture(ev.pointerId)}catch(e){}
@@ -2422,6 +2435,7 @@ function montarArraste(el,alca,chave){
     const larg=el.offsetWidth||100,alt=el.offsetHeight||60;
     const x=Math.max(4,Math.min(Math.max(4,innerWidth-larg-4),ev.clientX-dx));
     const y=Math.max(4,Math.min(Math.max(4,innerHeight-alt-4),ev.clientY-dy));
+    if(Math.abs(ev.clientX-dx-el.getBoundingClientRect().left)>3||Math.abs(ev.clientY-dy-el.getBoundingClientRect().top)>3)moveu=true;
     el.classList.add('pos-livre');
     el.style.left=x+'px';el.style.top=y+'px';el.style.right='auto';el.style.bottom='auto';
   };
@@ -2431,6 +2445,16 @@ function montarArraste(el,alca,chave){
     const r=el.getBoundingClientRect();
     salvarPosHud(chave==='hud'?{x:Math.round(r.left),y:Math.round(r.top)}:{ax:Math.round(r.left),ay:Math.round(r.top)});
   };
+  /* clique curto no 👑 (sem arrastar) abre o HUD de novo quando ele está encolhido */
+  alca.addEventListener('click',()=>{
+    const hud=$('hudAdmin');
+    if(hud&&hud.classList.contains('recolhido')){
+      hud.classList.remove('recolhido');
+      if($('hudSeta'))$('hudSeta').textContent='▾';
+      if(hud.dataset.abertoAntes==='1'&&$('adminPoderes'))$('adminPoderes').hidden=false;
+      status('HUD aberto de novo.');
+    }
+  });
   alca.addEventListener('pointerdown',pegar);
   window.addEventListener('pointermove',mover);
   window.addEventListener('pointerup',soltar);
@@ -2454,10 +2478,23 @@ function montarHudAdmin(){
   if($('hudSom'))$('hudSom').onclick=ev=>{ev.stopPropagation();abrirSomRapido()};
   if($('hudMenu'))$('hudMenu').onclick=ev=>{
     ev.stopPropagation();
-    const b=$('hudMenuBox');if(b)b.hidden=!b.hidden;
+    const b=$('hudMenuBox');if(!b)return;
+    b.hidden=!b.hidden;
+    if(!b.hidden&&$('adminPoderes')&&!$('adminPoderes').hidden){$('adminPoderes').hidden=true}
+    status(b.hidden?'Menu fechado.':'Menu aberto: sair do admin, centrar o HUD e novidades.');
   };
   if($('hudSairAdmin'))$('hudSairAdmin').onclick=ev=>{ev.stopPropagation();desligarAdmin()};
   if($('hudNovidades'))$('hudNovidades').onclick=ev=>{ev.stopPropagation();mostrarNovidades()};
+  if($('hudSons'))$('hudSons').onclick=ev=>{
+    ev.stopPropagation();
+    /* um clique aqui já libera o áudio do navegador; depois toca os dois */
+    try{somPronto()}catch(e){}
+    carregarAudio('grito');carregarAudio('honra');
+    const okGrito=tocarAudio('grito',{vol:.9});
+    setTimeout(()=>{const okHonra=tocarAudio('honra',{dur:3,pitch:1.7,vol:.9});
+      dicaAdmin((okGrito?'🔊 grito ok':'⏳ grito carregando (clique de novo)')+' · '+(okHonra?'Song of Honor ok':'⏳ tema carregando'),4200);
+    },900);
+  };
   if($('hudCentrar'))$('hudCentrar').onclick=ev=>{
     ev.stopPropagation();
     const hud=$('hudAdmin');hud.style.left='14px';hud.style.top='14px';
@@ -2467,8 +2504,17 @@ function montarHudAdmin(){
   };
   if($('hudSeta'))$('hudSeta').onclick=ev=>{
     ev.stopPropagation();
-    hud.classList.toggle('recolhido');
-    $('hudSeta').textContent=hud.classList.contains('recolhido')?'▸':'▾';
+    /* recolher TUDO: some os botões, os poderes e o menu; sobra só o 👑.
+       clicar no 👑 (ou na seta) traz tudo de volta — nada fica escondido sem saída */
+    const encolher=!hud.classList.contains('recolhido');
+    hud.classList.toggle('recolhido',encolher);
+    if(encolher){
+      hud.dataset.abertoAntes=(($('adminPoderes')&&!$('adminPoderes').hidden)?'1':'0');
+      if($('adminPoderes'))$('adminPoderes').hidden=true;
+      if($('hudMenuBox'))$('hudMenuBox').hidden=true;
+    }else if(hud.dataset.abertoAntes==='1'){$('adminPoderes').hidden=false}
+    $('hudSeta').textContent=encolher?'▸':'▾';
+    status(encolher?'HUD encolhido no 👑 — clique no 👑 para abrir de novo.':'HUD de volta.');
   };
   window.addEventListener('resize',posicionarHud);
 }
@@ -2883,6 +2929,7 @@ function lolAbrir(){
   const box=$('miniLol');if(!box)return;
   box.classList.add('on');LOLNET.aberto=true;
   LOLNET.campeao=($('lolCamp')&&$('lolCamp').value)||LOLNET.campeao||'gp';
+  lolDicaCampeao();
   if(!naSala){$('lolDica').textContent='Entre numa sala para o duelo valer (o anfitrião organiza a partida).';}
   garantirTickLol();
   desenharLol();
@@ -2896,6 +2943,37 @@ function lolNovaPartidaEm(motivo){
   LOLNET.ativo=true;
   if($('lolDica'))$('lolDica').textContent=motivo||'Escolha seu campeão e clique em "Desafiar alguém".';
   $('lolPlacar').textContent='na sala: '+Math.max(0,Object.keys(pessoas).length-1)+' adversário(s)';
+}
+/* ---------- as mecânicas de cada campeão ----------
+   Gangplank: barris em cadeia (um acende o outro) + pólvora a cada 3 tiros.
+   Darius: machado que sangra no 3º golpe, gancho (E) que trava e fúria. */
+function lolDetonarBarril(b,est){
+  if(!b||b.detona)return;
+  b.detona=true;b.t=Math.max(b.t,1.05);
+  est.efeitos.push({x:b.x,y:b.y-18,t:0,tipo:'boom'});
+  /* a explosão acende os barris vizinhos (cadeia) */
+  est.barris.forEach(o=>{
+    if(o===b||o.detona||o.dono!==b.dono)return;
+    if(Math.abs(o.x-b.x)<150){
+      o.t=Math.max(o.t,(b.cadeia||0)>=1?0.55:0.9);
+      o.cadeia=(o.cadeia||0)+1;
+    }
+  });
+}
+function lolAtivarFuria(l,est){
+  const alvo=Object.keys(est.lutadores).map(k=>est.lutadores[k]).find(x=>x.id!==l.id&&x.hp>0);
+  l.dir=alvo&&alvo.x<l.x?-1:1;
+  l.furia=900;                        /* giro do machado: acerta e trava */
+  if(alvo&&Math.abs(alvo.x-l.x)<250){
+    alvo.stun=520;alvo.sangra=2.5;
+    alvo.x=Math.min(ARENA.W-24,Math.max(24,l.x+l.dir*60));   /* o gancho puxa para perto do Darius */
+    alvo.hp=Math.max(0,alvo.hp-Math.round(12*(1+(l.nivel||1)*0.2)));
+    l.hp=Math.min(l.hpMax,l.hp+8);
+    est.efeitos.push({x:alvo.x,y:alvo.y,t:0,tipo:'gancho'});
+    lolXp(l.id,20);lolOuro(l.id,22);
+  }else{
+    lolXp(l.id,6);
+  }
 }
 /* ---------- progressão de MOBA (nível, XP e ouro) ----------
    XP vem de acertar golpes e habilidades. Ao subir de nível, a vida máxima
@@ -2955,6 +3033,7 @@ function lolTickMestre(){
   ids.forEach(id=>{
     const l=est.lutadores[id];
     l.cd=Math.max(0,l.cd-dt*1000);
+    l.cdHab=Math.max(0,(l.cdHab||0)-dt*1000);
     l.escCd=Math.max(0,(l.escCd||0)-dt*1000);
     l.esq=Math.max(0,l.esq-dt*1000);
     l.stun=Math.max(0,l.stun-dt*1000);
@@ -2975,10 +3054,11 @@ function lolTickMestre(){
     ids.forEach(id=>{
       const l=est.lutadores[id];
       if(id===pr.dono||l.hp<=0)return;
-      if(Math.abs(l.x-pr.x)<30&&Math.abs(l.y-pr.y)<60&&pr.vida>0){
+      const raioA=(pr.area||0)+30;
+      if(Math.abs(l.x-pr.x)<raioA&&pr.vida>0&&Math.abs(l.y-pr.y)<90){
         if(l.esq<=0){l.hp=Math.max(0,l.hp-pr.dano);lolXp(pr.dono,14);lolOuro(pr.dono,10)}
         pr.vida=0;
-        est.efeitos.push({x:l.x,y:l.y,t:0,tipo:'hit'});
+        est.efeitos.push({x:l.x,y:l.y,t:0,tipo:pr.tipo==='polvora'?'boom':'hit'});
       }
     });
   });
@@ -3006,7 +3086,8 @@ function lolTickMestre(){
   /* sangramento do Darius: aplicado em lolAcao */
   est.lutadores && Object.keys(est.lutadores).forEach(id=>{
     const l=est.lutadores[id];
-    if(l.sangra>0){l.sangra-=dt;l.hp=Math.max(0,l.hp-6*dt)}
+    if(l.sangra>0){l.sangra-=dt;l.hp=Math.max(0,l.hp-7*dt)}
+    if(l.furia>0){l.furia-=dt*1000}
     /* regeneração lenta de quem está de pé: a luta de MOBA não acaba parada */
     else if(l.hp>0&&l.hp<(l.hpMax||100))l.hp=Math.min(l.hpMax||100,l.hp+1.2*dt);
   });
@@ -3061,7 +3142,9 @@ function lolAplicarAcao(d,local){
   if(!est.lutadores[id])est.lutadores[id]={
     id,nome:d.nome||(pessoas[id]&&pessoas[id].nome)||nomePorChave(id)||'Convidado',camp:d.camp||'gp',
     x:Object.keys(est.lutadores).length?640:260,y:ARENA.chao,hp:100,hpMax:100,cd:0,esq:0,stun:0,dir:d.dir||1,
-    pontos:0,nivel:1,xp:0,ouro:0,itens:[]};
+    pontos:0,nivel:1,xp:0,ouro:0,itens:[],
+    /* armas: Gangplank tem pólvora a cada 3 tiros; Darius tem machado que sangra */
+    polvora:0,machado:0,furia:0};
   const l=est.lutadores[id];
   if(l.hp<=0||est.fim)return;
   const outro=Object.keys(est.lutadores).find(k=>k!==id);
@@ -3069,48 +3152,77 @@ function lolAplicarAcao(d,local){
   if(d.acao==='andar'){l.dir=d.dir<0?-1:1;l.andando=l.dir;return}
   if(d.acao==='parar'){l.andando=0;return}
   if(d.acao==='atacar'){
-    if(l.cd>0)return;l.cd=350;
-    /* mira sempre no adversário: quem está fora de alcance leva um tiro que atravessa o ringue */
+    if(l.cd>0)return;
     if(alvo)l.dir=alvo.x<l.x?-1:1;
-    const nv=1+(l.nivel||1);
-    if(alvo&&Math.abs(alvo.x-l.x)<95){
-      const dano=Math.round((l.camp==='da'?16:12)*(1+(l.nivel||1)*0.22));
-      if(alvo.esq<=0){alvo.hp=Math.max(0,alvo.hp-dano);lolXp(id,20);lolOuro(id,18)}
-      est.efeitos.push({x:alvo.x,y:alvo.y,t:0,tipo:'hit'});
-      lolSom(180,.18);
-    }else{
-      est.projeteis.push({x:l.x+l.dir*46,y:l.y-50,vx:l.dir*430,vy:0,
-        dano:Math.round(6*(1+(l.nivel||1)*0.25)),dono:id,vida:1.4});
-      lolSom(300,.1);
+    const perto=alvo&&Math.abs(alvo.x-l.x)<(l.camp==='da'?110:80);
+    if(l.camp==='gp'){
+      /* ---- GANGPLANK: tiro de pistola; a cada 3 tiros vem a PÓLVORA (dano em área) ---- */
+      l.cd=330;
+      l.polvora=(l.polvora||0)+1;
+      const carga=l.polvora>=3;
+      if(carga)l.polvora=0;
+      const dano=Math.round((carga?15:7)*(1+(l.nivel||1)*0.22));
+      const bala={x:l.x+l.dir*46,y:l.y-50,vx:l.dir*(carga?620:520),vy:0,dano,dono:id,vida:1.6,
+        tipo:carga?'polvora':'bala',area:carga?70:0};
+      est.projeteis.push(bala);
+      est.efeitos.push({x:l.x+l.dir*40,y:l.y-60,t:0,tipo:carga?'polvora':'tiro'});
+      if(perto&&alvo){                       /* tiro à queima-roupa acerta na hora */
+        if(alvo.esq<=0){alvo.hp=Math.max(0,alvo.hp-dano);lolXp(id,16);lolOuro(id,12)}
+        bala.vida=0;est.efeitos.push({x:alvo.x,y:alvo.y,t:0,tipo:'hit'});
+      }
+      lolSom(carga?520:300,carga?.22:.1);
+      return;
     }
+    /* ---- DARIUS: golpe de machado; 3º golpe sangra de verdade (DECIMATE) ---- */
+    l.cd=420;
+    const raio=110,noAlcance=alvo&&Math.abs(alvo.x-l.x)<raio;
+    const nv=(l.nivel||1);
+    if(!noAlcance){
+      /* fora de alcance: passo à frente com o machado (avanço curto) */
+      l.x=Math.min(ARENA.W-24,Math.max(24,l.x+l.dir*46));
+      est.efeitos.push({x:l.x,y:l.y,t:0,tipo:'passo'});
+      lolSom(220,.1);return;
+    }
+    l.machado=(l.machado||0)+1;
+    const decimate=l.machado>=3;
+    if(decimate)l.machado=0;
+    const dano=Math.round((decimate?22:13)*(1+nv*0.22));
+    if(alvo.esq<=0){
+      alvo.hp=Math.max(0,alvo.hp-dano);
+      if(decimate){alvo.sangra=3.5;l.hp=Math.min(l.hpMax, l.hp+dano*0.45)}  /* Decimate cura o Darius */
+      lolXp(id,decimate?26:18);lolOuro(id,16);
+    }
+    est.efeitos.push({x:alvo.x,y:alvo.y,t:0,tipo:decimate?'decimate':'corte'});
+    est.efeitos.push({x:l.x+l.dir*30,y:l.y-40,t:0,tipo:'machado'});
+    lolSom(decimate?120:180,decimate?.3:.18);
     return;
   }
   if(d.acao==='habilidade'){
-    if(l.cd>0)return;l.cd=1400;
     const ganho=1+(l.nivel||1)*0.18;
     if(l.camp==='gp'){
-      /* nível 2+: o segundo clique detona o barril na hora (arma-se a explosão) */
-      const meuBarril=est.barris.filter(b=>b.dono===id&&!b.detona).sort((a,b)=>Math.abs(a.x-l.x)-Math.abs(b.x-l.x))[0];
-      if(meuBarril&&l.nivel>=2){
-        meuBarril.detona=true;meuBarril.t=Math.max(meuBarril.t,1.1);
-        est.efeitos.push({x:meuBarril.x,y:meuBarril.y,t:0,tipo:'boom'});
-        lolSom(200,.22);return;
+      /* ---- GANGPLANK: 1º K põe barril; 2º K detona (a detonação NÃO espera a recarga) ---- */
+      const meu=est.barris.filter(b=>b.dono===id&&!b.detona);
+      if(meu.length){
+        const maisPerto=meu.slice().sort((a,b)=>Math.abs(a.x-l.x)-Math.abs(b.x-l.x))[0];
+        lolDetonarBarril(maisPerto,est);
+        lolSom(200,.26);
+        return;
       }
-      est.barris.push({x:l.x+l.dir*120,y:ARENA.chao,t:0,dono:id,faca:Math.round(24*ganho)});
+      if((l.cdHab||0)>0)return;
+      l.cdHab=1200;
+      est.barris.push({x:l.x+l.dir*130,y:ARENA.chao,t:0,dono:id,faca:Math.round(24*ganho),cadeia:0});
+      est.efeitos.push({x:l.x+l.dir*100,y:l.y-40,t:0,tipo:'barril'});
       lolSom(260,.18);
-    }else{
-      /* gancho do Darius: puxa quem estiver até 240px */
-      if(alvo&&Math.abs(alvo.x-l.x)<240){
-        alvo.x=l.x+l.dir*70;alvo.stun=420;alvo.sangra=2.5;
-        alvo.hp=Math.max(0,alvo.hp-Math.round(10*ganho));
-        est.efeitos.push({x:alvo.x,y:alvo.y,t:0,tipo:'gancho'});
-        lolXp(id,18);lolOuro(id,20);
-        lolSom(140,.25);
-      }else{
-        l.x=Math.min(ARENA.W-40,Math.max(40,l.x+l.dir*40));
-        lolXp(id,4);
-      }
+      return;
     }
+    /* ---- DARIUS: gancho de longo alcance + FÚRIA (giro que puxa, trava e sangra) ---- */
+    if((l.cdHab||0)>0)return;
+    /* se o gancho alcança, ele puxa na hora; senão o Darius avança e já liga a fúria */
+    const perto=alvo&&Math.abs(alvo.x-l.x)<330;
+    if(!perto&&alvo)l.x=Math.min(ARENA.W-24,Math.max(24,l.x+l.dir*90));
+    lolAtivarFuria(l,est);
+    l.cdHab=1300;
+    lolSom(140,.26);
     return;
   }
   if(d.acao==='sair'){
@@ -3134,7 +3246,7 @@ function lolAplicarAcao(d,local){
       est.lutadores[id]={id,nome:(p&&p.nome)?p.nome.replace(/\s*\(você\)\s*$/,''):(d.nome||'Convidado'),
         camp:d.camp||'gp',x:Object.keys(est.lutadores).length?640:260,y:ARENA.chao,hp:100,hpMax:100,
         cd:0,esq:0,stun:0,dir:Object.keys(est.lutadores).length?-1:1,pontos:0,
-        nivel:1,xp:0,ouro:0,itens:[]};
+        nivel:1,xp:0,ouro:0,itens:[],polvora:0,machado:0,furia:0};
       est.mensagem='Lutem!';
     }
     void local;return;
@@ -3154,6 +3266,12 @@ function lolDesenharParticipante(g,l,ehEu){
   g.font='52px system-ui';
   g.fillText(l.camp==='da'?'🪓':'🏴‍☠️',l.x-26,baseY);
   if(l.esq>0){g.globalAlpha=.35;g.strokeStyle='#7ef0ff';g.lineWidth=3;g.beginPath();g.arc(l.x,baseY-30,38,0,Math.PI*2);g.stroke();g.globalAlpha=1}
+  if(l.furia>0){
+    g.globalAlpha=.5;g.strokeStyle='#ff5a3c';g.lineWidth=4;
+    g.beginPath();g.arc(l.x,baseY-30,52,0,Math.PI*2);g.stroke();g.globalAlpha=1;
+  }
+  /* quem está sangrando pinga */
+  if(l.sangra>0){g.fillStyle='#c21b1b';for(let i=0;i<3;i++){g.beginPath();g.arc(l.x-12+i*12,baseY-6+((Date.now()/120+i)%3)*4,3,0,Math.PI*2);g.fill()}}
   /* vida (proporcional à vida máxima: subir de nível aumenta a barra) */
   const w=140,hp=Math.max(0,l.hp),hpMax=Math.max(1,l.hpMax||100);
   g.fillStyle='rgba(0,0,0,.65)';g.fillRect(l.x-w/2,baseY-110,w,13);
@@ -3189,25 +3307,50 @@ function desenharLol(){
     g.fillText('Clique em "Desafiar alguém" para chamar a sala.',W/2-190,110);
     return;
   }
-  /* barris */
+  /* barris do Gangplank: quanto mais perto de estourar, mais vermelho */
   (est.barris||[]).forEach(b=>{
-    g.fillStyle='#c98b3a';g.beginPath();g.arc(b.x,b.y-18,15,0,Math.PI*2);g.fill();
+    const quente=Math.min(1,(b.t||0)/1.6);
+    g.fillStyle=b.detona?'#ff7a2a':(quente>.6?'#e0722a':'#c98b3a');
+    g.beginPath();g.arc(b.x,b.y-18,15,0,Math.PI*2);g.fill();
     g.strokeStyle='#6b4a1a';g.lineWidth=3;g.beginPath();g.arc(b.x,b.y-18,15,0,Math.PI*2);g.stroke();
+    g.fillStyle='#fff';g.font='bold 11px system-ui';g.fillText('💣',b.x-8,b.y-14);
+    /* fio aceso */
+    g.strokeStyle=quente>.7?'#ffd166':'#8a6a2a';g.lineWidth=2;
+    g.beginPath();g.moveTo(b.x,b.y-33);g.lineTo(b.x+6,b.y-40);g.stroke();
   });
-  /* projéteis */
+  const ids=Object.keys(est.lutadores||{});
+  /* projéteis: bala de pólvora (laranja, com rastro) x tiro de pistola (azul) */
   (est.projeteis||[]).forEach(pr=>{
-    g.fillStyle=pr.dano>8?'#ffd166':'#9fe8d0';
-    g.beginPath();g.arc(pr.x,pr.y,5,0,Math.PI*2);g.fill();
+    if(pr.tipo==='polvora'){
+      g.fillStyle='rgba(255,140,40,.35)';
+      g.beginPath();g.arc(pr.x-pr.vx*0.02,pr.y,9,0,Math.PI*2);g.fill();
+      g.fillStyle='#ff8c28';g.beginPath();g.arc(pr.x,pr.y,6,0,Math.PI*2);g.fill();
+      g.fillStyle='#ffe6b0';g.beginPath();g.arc(pr.x,pr.y,3,0,Math.PI*2);g.fill();
+    }else{
+      g.fillStyle='#7ec8ff';g.beginPath();g.arc(pr.x,pr.y,4,0,Math.PI*2);g.fill();
+      g.strokeStyle='rgba(126,200,255,.45)';g.lineWidth=2;
+      g.beginPath();g.moveTo(pr.x,pr.y);g.lineTo(pr.x-pr.vx*0.03,pr.y);g.stroke();
+    }
+    if(pr.area){g.strokeStyle='rgba(255,140,40,.5)';g.lineWidth=2;g.beginPath();g.arc(pr.x,pr.y,pr.area,0,Math.PI*2);g.stroke()}
+  });
+  /* miras/alcances: o Darius mostra o alcance do machado */
+  ids.forEach(id=>{
+    const l=est.lutadores[id];
+    if(l.hp<=0)return;
+    if(l.camp==='da'){
+      g.strokeStyle='rgba(255,90,60,.14)';g.lineWidth=2;
+      g.beginPath();g.moveTo(l.x,l.y-30);g.lineTo(l.x+(l.dir<0?-110:110),l.y-30);g.stroke();
+    }
   });
   /* lutadores */
-  const ids=Object.keys(est.lutadores||{});
   ids.forEach(id=>{const l=est.lutadores[id];if(l.hp>0)lolDesenharParticipante(g,l,id==='eu')});
   ids.forEach(id=>{const l=est.lutadores[id];if(l.hp<=0)lolDesenharParticipante(g,l,id==='eu')});
   /* efeitos */
   (est.efeitos||[]).forEach(e=>{
     const k=1-e.t/0.7;g.globalAlpha=Math.max(0,k);
     g.font='30px system-ui';
-    const glifo={hit:'💥',gancho:'🪝',boom:'💣',level:'⭐'}[e.tipo]||'✨';
+    const glifo={hit:'💥',gancho:'🪝',boom:'💣',level:'⭐',decimate:'🩸',corte:'⚔️',
+      machado:'🪓',tiro:'💨',polvora:'🔥',barril:'🛢️',passo:'💨',furia:'🌀'}[e.tipo]||'✨';
     g.fillText(glifo,e.x-15,e.y-70-k*24);
     g.globalAlpha=1;
   });
@@ -3226,6 +3369,14 @@ function desenharLol(){
     pl.textContent=t.length?t.join('   |   '):'ninguém entrou no ringue';
   }
 }
+/* a explicação do duelo muda conforme o campeão: cada um tem mecânica própria */
+function lolDicaCampeao(){
+  const d=$('lolDica');if(!d)return;
+  const c=($('lolCamp')&&$('lolCamp').value)||LOLNET.campeao||'gp';
+  d.innerHTML=c==='da'
+    ? '<b>Darius 🪓</b> — J: machadada (o 3º golpe é o <b>Decimate</b>, sangra e te cura). K: <b>gancho</b> que puxa e trava o inimigo e liga a <b>fúria</b> 🌀 (giro que sangra). L: esquiva. Ele bate forte de perto.'
+    : '<b>Gangplank 🏴‍☠️</b> — J: tiro de pistola e a cada 3 tiros vem a <b>pólvora</b> 🔥 (dano em área). K: põe um <b>barril</b> 🛢️ e o outro K <b>detona</b> — a explosão acende os barris vizinhos em cadeia. L: esquiva. Ele machuca de longe.';
+}
 function lolSom(f,v){
   try{
     const c=ctx||(ctx=new AudioContext());
@@ -3242,7 +3393,12 @@ function montarHandlersLol(){
   if($('lolAtaque'))$('lolAtaque').onclick=()=>lolAcao('atacar');
   if($('lolHabilidade'))$('lolHabilidade').onclick=()=>lolAcao('habilidade');
   if($('lolEsquiva'))$('lolEsquiva').onclick=()=>lolAcao('esquiva');
-  if($('lolCamp'))$('lolCamp').onchange=()=>{LOLNET.campeao=$('lolCamp').value;lolAcao('entrar')};
+  if($('lolCamp'))$('lolCamp').onchange=()=>{
+    LOLNET.campeao=$('lolCamp').value;
+    lolDicaCampeao();
+    lolAcao('entrar');
+  };
+  lolDicaCampeao();
   if($('lolDuelo'))$('lolDuelo').onclick=()=>{
     if(!naSala){status('Entre numa sala para desafiar alguém.',true);return}
     LOLNET.campeao=$('lolCamp')?$('lolCamp').value:'gp';
@@ -3257,6 +3413,7 @@ function montarHandlersLol(){
       const msg={t:'lolPedido',de:meuNomeSala(),camp:LOLNET.campeao,chave:meuIdRede()||chaveAparelho()};
       if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
       $('lolDica').textContent='Pedido enviado ao anfitrião — quando ele abrir a arena, a luta começa.';
+      setTimeout(()=>{const d=$('lolDica');if(d&&/Pedido enviado/.test(d.textContent))lolDicaCampeao()},1600);
     }
   };
   if($('lolSair'))$('lolSair').onclick=()=>{
@@ -3606,7 +3763,7 @@ $('btnHost').onclick=async()=>{
   if(cad){eu.an=cad.an;eu.buf=new Float32Array(cad.an.fftSize)}
   status(mic?'Aguardando pessoas entrarem...':'Sem microfone: você só transmite, não fala. Aguardando...');
   /* entra no mural de salas (se estiver ligado) para os outros acharem sem código */
-  conectarMestre();publicarSala();candidatoMestre();subirMestreLocal();
+  conectarMestre();cuidarMural();candidatoMestre();subirMestreLocal();
   anunciarParaOutros();avisarOutrasAbas();renderSalas();
 
   /* qualidade da transmissão: aparece dentro da sala e troca ao vivo */
@@ -4059,7 +4216,7 @@ function oferecerReabrir(codigo){
       a ele e recebe tudo de uma vez;
    3. se o mestre fechar a aba, o id é liberado e outro anfitrião assume.
    A lista guarda só código, nome, tamanho da tela e nº de pessoas.        */
-const LOBBY={ID_MESTRE:'lista-salas',TTL:60000,PUB:4000,PEDE:4000,PEDE_RAPIDO:1500,MESTRE_ESPERA:15000};
+const LOBBY={ID_MESTRE:'lista-salas',TTL:60000,TTL_VIVA:9000,PUB:2500,PEDE:4000,PEDE_RAPIDO:1000,MESTRE_ESPERA:15000};
 const lobby={
   peer:null,dentro:false,usar:false,lista:[],visto:{},pedido:false,
   mestre:null,souMestre:false,salaObs:null,conexoes:new Set(),ultimo:0,
@@ -4083,7 +4240,7 @@ function peerLobby(){
   lobby.peer=p;
   p.on('open',()=>{
     conectarLista();
-    if(lobby.usar&&naSala&&souHost){conectarMestre();publicarSala();anunciarParaOutros()}
+    if(lobby.usar&&naSala&&souHost){conectarMestre();cuidarMural();anunciarParaOutros()}
   });
   return p;
 }
@@ -4144,8 +4301,10 @@ function receberLista(a){
     out.push({c,n:String(x.n||'Sala').slice(0,16),q:String(x.q||'').slice(0,12),t:String(x.t||'').slice(0,26),
       k:+x.k||0,f:+x.f||0,at:+x.at||agora});
   });
-  Object.keys(lobby.visto).forEach(c=>{if(agora-lobby.visto[c]>LOBBY.TTL)delete lobby.visto[c]});
-  const resto=lobby.lista.filter(x=>!vistos[x.c]&&lobby.visto[x.c]&&x.c!==codigoSala);
+  /* o que o mural não confirmou agora só continua na lista por poucos segundos:
+     antes ficava 2 minutos e aparecia sala vazia/fantasma para todo mundo */
+  Object.keys(lobby.visto).forEach(c=>{if(agora-lobby.visto[c]>LOBBY.TTL_VIVA)delete lobby.visto[c]});
+  const resto=lobby.lista.filter(x=>!vistos[x.c]&&lobby.visto[x.c]&&x.c!==codigoSala&&agora-x.at<LOBBY.TTL_VIVA);
   lobby.lista=out.concat(resto).sort((a,b)=>b.k-a.k||(a.c<b.c?-1:1));
   renderSalas();
 }
@@ -4183,14 +4342,40 @@ function mostrarFantasmasNaLista(){/* legado: a lista antiga de salas "saiu agor
 /* --- descrição da minha sala --- *//* --- descrição da minha sala --- */
 function dadosSala(){
   if(!codigoSala)return null;
+  /* sala só com o anfitrião: não publica (ninguém quer entrar numa sala vazia) */
+  if(souHost&&!salaTemGente())return null;
   const q=Q[+($('qual').value)||0]||Q[0];
   const eu=pessoas.eu&&pessoas.eu.nome?pessoas.eu.nome.replace(/\s*\(você\)\s*$/,'').trim():lerNome('Anfitrião');
   return {c:codigoSala,n:eu,q:q.w+'×'+q.h,k:Math.max(0,Object.keys(pessoas).length),f:mudo?1:0,at:Date.now()};
 }
 
 /* --- anfitrião: fica atendendo quem pergunta pela minha sala --- */
+/* sala com gente dentro = aparece no mural. Sala vazia (só o anfitrião
+   esperando) fica de fora: ninguém entra numa sala sem ninguém. */
+function salaTemGente(){
+  if(!souHost)return false;
+  const n=Object.keys(pessoas).filter(k=>k!=='eu'&&pessoas[k]&&!pessoas[k].fake&&!(pessoas[k].el&&pessoas[k].el.dataset.teste==='1')).length;
+  return n>0;
+}
+function sairDoMural(){
+  /* fecha o "posto" do mural e some da lista na hora */
+  try{if(lobby.salaObs){lobby.salaObs.destroy();lobby.salaObs=null}}catch(e){lobby.salaObs=null}
+  clearInterval(lobby.timerPub);
+  lobby.ultimoPub=0;
+  try{
+    const m=lobby.mestre;
+    if(m&&m.open)try{m.send({t:'sai',c:codigoSala})}catch(e){}
+  }catch(e){}
+  const i=lobby.lista.findIndex(x=>x.c===codigoSala);
+  if(i>=0){lobby.lista.splice(i,1);renderSalas()}
+}
+function cuidarMural(){
+  if(!lobby.usar||!souHost||!codigoSala)return;
+  if(salaTemGente()){publicarSala();return}
+  sairDoMural();
+}
 function publicarSala(){
-  if(!lobby.usar||!souHost||!codigoSala||lobby.salaObs)return;
+  if(!lobby.usar||!souHost||!codigoSala||lobby.salaObs||!salaTemGente())return;
   const obs=new Peer('fila-'+codigoSala.toLowerCase());
   lobby.salaObs=obs;
   obs.on('error',()=>{lobby.salaObs=null});
@@ -4246,7 +4431,7 @@ function candidatoMestre(){
       const registro=new Map();
       const limpar=()=>{
         const agora=Date.now();
-        for(const [c,v] of registro)if(agora-v.at>LOBBY.TTL*2)registro.delete(c);
+        for(const [c,v] of registro)if(agora-v.at>LOBBY.TTL)registro.delete(c);
       };
       const meu=dadosSala();if(meu)registro.set(meu.c,meu);
       /* o mestre também vê a lista na própria tela */
@@ -4277,12 +4462,15 @@ function candidatoMestre(){
       lobby.timerMestrePub=setInterval(()=>{
         const d=dadosSala();
         if(d){registro.set(d.c,{...d});limpar();espelharRegistro(registro)}
+        /* sala esvaziou (ou só tem o anfitrião): sai do registro NA HORA,
+           em vez de ficar no mural até o TTL vencer */
+        else if(codigoSala&&registro.delete(codigoSala)){espelharRegistro(registro)}
         /* se o id caiu, volta a procurar outro mestre */
         if(serv.disconnected||!serv.open){
           lobby.souMestre=false;clearInterval(lobby.timerMestrePub);
           try{serv.destroy()}catch(e){}
           clearInterval(lobby.timerPub);lobby.timerPub=null;   /* volta a publicar a sala */
-          publicarSala();conectarMestre();
+          cuidarMural();conectarMestre();
         }
       },LOBBY.PUB);
     });
@@ -4359,7 +4547,7 @@ function espelharRegistro(registro){
     lobby.visto[c]=agora;
     out.push({c,n:x.n,q:x.q,k:x.k,f:x.f,at:agora});
   }
-  Object.keys(lobby.visto).forEach(c=>{if(agora-lobby.visto[c]>LOBBY.TTL*2)delete lobby.visto[c]});
+  Object.keys(lobby.visto).forEach(c=>{if(agora-lobby.visto[c]>LOBBY.TTL_VIVA)delete lobby.visto[c]});
   lobby.lista=out.sort((a,b)=>b.k-a.k||(a.c<b.c?-1:1));
   renderSalas();
 }
@@ -4372,7 +4560,7 @@ function renderSalas(){
   if(!lobby.lista.length){
     const v=document.createElement('div');v.className='salas-vazio';
     v.innerHTML=lobby.usar
-      ?(lobby.dentro?'Nenhuma sala aberta agora.<br>Abra uma sala: ela aparece aqui para quem entrar no site.':'Procurando salas abertas…')
+      ?(lobby.dentro?'Nenhuma sala com gente dentro agora.<br>Abra uma sala e chame alguém: a entrada aparece na lista assim que a pessoa entra.':'Procurando salas abertas…')
       :'A lista de salas está desativada neste aparelho.';
     box.appendChild(v);
   }else{
@@ -4401,7 +4589,7 @@ function atualizarCarimbo(){
   if(!lobby.dentro){el.textContent='Procurando o mural de salas…';return}
   const s=Math.round((Date.now()-lobby.ultimo)/1000);
   el.textContent=lobby.ultimo
-    ?'Lista atualizada '+(s<2?'agora mesmo':s+'s atrás')+(lobby.lista.length?' · confere a cada 4s':' · ninguém publicou sala ainda')
+    ?'Lista atualizada '+(s<2?'agora mesmo':s+'s atrás')+(lobby.lista.length?' · confere a cada 2s':' · ninguém com gente dentro agora')
     :'Conectado ao mural · esperando a primeira resposta…';
 }
 function entrarNaSala(codigo){
@@ -4416,7 +4604,7 @@ function ligarLobby(){
   lobby.usar=true;salvarPref();
   peerLobby();
   conectarLista();
-  if(naSala)publicarSala();
+  if(naSala)cuidarMural();
   candidatoMestre();
   pedirLista();
   renderSalas();
@@ -4457,7 +4645,7 @@ $('btnSalas').onclick=()=>{
 $('chkLobby').onchange=e=>{e.target.checked?ligarLobby():pararLobby();avisarOutrasAbas()};
 if('BroadcastChannel' in window)try{
   new BroadcastChannel('sdt-lobby').onmessage=e=>{
-    if(e.data&&e.data.t==='ping'&&lobby.usar){pedirLista();if(naSala)publicarSala()}
+    if(e.data&&e.data.t==='ping'&&lobby.usar){pedirLista();if(naSala)cuidarMural()}
   };
 }catch(e){}
 let tiqueLobby=0;
@@ -4468,7 +4656,7 @@ setInterval(()=>{
 setInterval(()=>{
   if(!lobby.usar||TESTE.on)return;
   tiqueLobby++;
-  if(naSala)publicarSala();
+  if(naSala)cuidarMural();
   if(!lobby.dentro)conectarLista();
   /* 1 tique: pergunta ao mestre · 2 tiques: fala com cada anfitrião conhecido */
   if(lobby.lista.length){if(tiqueLobby%2)pedirLista();else consultarTudo()}
@@ -4494,6 +4682,7 @@ try{
     economia:()=>({ligado:economia,pausado:ecoPausado}),
     links:()=>({aviso:!!(connAviso&&connAviso.open),conns:conns.length,host:!!souHost}),
     idRede:()=>meuIdRede(),
+    salasAbertas:()=>lobby.lista.map(x=>({...x})),
     admin:(on)=>{if(on===undefined)return !!ADMIN.on;if(on)marcarAdmin();else desligarAdmin(false);return !!ADMIN.on},
     adminRestante:()=>Math.max(0,ADMIN.expira-Date.now()),
     poder:(p)=>poderAdmin(p),
