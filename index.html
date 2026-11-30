@@ -30,6 +30,7 @@ button.sec{background:var(--line);color:var(--text)}
 button.mini{margin:4px 4px 0 0;padding:6px 10px;font-size:.85rem}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #sala,#audio{display:none}
+#sala:fullscreen{display:block;background:var(--bg);border-radius:0;padding:16px;overflow:auto;max-width:none}
 #audio{margin-top:16px}
 #codeBig{font-size:2.2rem;letter-spacing:.25em;font-weight:700;color:var(--acc)}
 video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70vh}
@@ -56,20 +57,94 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
 /* personagens */
 .pers-ctrl{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:14px}
 .pers-ctrl>div{flex:1;min-width:160px}
-#palco{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
-#palco.off{display:none}
-.pers{width:110px;text-align:center}
-.pers .in{transition:transform .15s}
+
+/* ---- personagens fixos na tela: painel de "chamada" (estilo RE4) ---- */
+#chamada{position:fixed;left:16px;bottom:16px;z-index:60;display:none;pointer-events:none;
+  max-width:min(94vw,620px);transition:opacity .25s ease,transform .25s ease}
+#chamada.on{display:block}
+#chamada.dir{left:auto;right:16px}
+#chamada.top{top:16px;bottom:auto}
+#chamada.min .ch-frame{padding:6px 10px}
+#chamada.min #palco,#chamada.min .ch-sub{display:none}
+.ch-frame{position:relative;padding:9px 12px 8px;border-radius:3px;
+  background:linear-gradient(165deg,rgba(14,25,23,.88),rgba(5,9,11,.95));
+  border:1px solid rgba(90,209,168,.3);
+  box-shadow:0 18px 44px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.03);
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.ch-frame::before{content:"";position:absolute;inset:0;border-radius:3px;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px);
+  opacity:.45;mix-blend-mode:overlay}
+.ch-frame::after{content:"";position:absolute;left:-1px;top:-1px;width:26px;height:26px;pointer-events:none;
+  border-left:2px solid var(--acc);border-top:2px solid var(--acc);opacity:.75}
+.ch-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;position:relative;z-index:2;
+  font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
+.ch-top .pt{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);animation:pt 1.6s infinite}
+.ch-cnt{margin-left:auto;color:var(--mute);letter-spacing:.08em}
+.ch-btn{pointer-events:auto;margin:0;padding:0 8px;height:22px;line-height:1;font-size:.9rem;font-weight:700;
+  border-radius:3px;background:rgba(255,255,255,.07);color:var(--text);
+  border:1px solid rgba(255,255,255,.14);cursor:pointer}
+.ch-btn:hover{background:rgba(90,209,168,.18)}
+#selPersMini{pointer-events:auto;width:auto;padding:0 2px;height:22px;border-radius:3px;font-size:.85rem;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:var(--text);margin:0;letter-spacing:0}
+#palco{display:flex;gap:12px;align-items:flex-end;position:relative;z-index:2}
+.pers{width:92px;text-align:center;filter:saturate(.45) brightness(.72);opacity:.85;
+  transition:width .22s ease,filter .3s ease,opacity .3s ease}
+.pers.fala{width:124px;filter:none;opacity:1}
+.pers .moldura{position:relative;padding:3px;border-radius:3px;border:1px solid rgba(255,255,255,.13);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.3));transition:border-color .2s,box-shadow .2s,transform .3s}
+.pers.fala .moldura{border-color:rgba(90,209,168,.65);
+  box-shadow:0 0 calc(4px + var(--lvl,0) * 26px) rgba(90,209,168,.35),inset 0 0 20px rgba(90,209,168,.14)}
+.moldura i{position:absolute;width:9px;height:9px;border:2px solid var(--acc);opacity:0;transition:opacity .18s;pointer-events:none}
+.pers.fala .moldura i{opacity:.95}
+.moldura i:nth-child(1){top:-1px;left:-1px;border-right:0;border-bottom:0}
+.moldura i:nth-child(2){top:-1px;right:-1px;border-left:0;border-bottom:0}
+.moldura i:nth-child(3){bottom:-1px;left:-1px;border-right:0;border-top:0}
+.moldura i:nth-child(4){bottom:-1px;right:-1px;border-left:0;border-top:0}
+.pers .in{transition:transform .15s;transform-origin:50% 100%}
 .pers svg{width:100%;height:auto;display:block}
-.pers .nome{font-size:.8rem;color:var(--mute);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pers.fala .nome{color:var(--acc);font-weight:600}
-.pers.fala .in{animation:pula .28s infinite alternate}
-.pers.olha:not(.fala) .in{transform:rotate(-5deg)}
-.pers.reage .in{animation:susto .55s}
+.pers .nome{font-size:.68rem;color:var(--mute);margin-top:4px;letter-spacing:.08em;text-transform:uppercase;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pers.fala .nome{color:var(--acc);font-weight:700}
+.pers .eq{display:flex;gap:2px;justify-content:center;align-items:flex-end;height:9px;margin-top:2px;opacity:0;transition:opacity .2s}
+.pers.fala .eq{opacity:1}
+.pers .eq b{width:3px;height:3px;border-radius:1px;background:var(--acc);animation:eq .55s infinite alternate}
+.pers .eq b:nth-child(2){animation-delay:.12s}
+.pers .eq b:nth-child(3){animation-delay:.24s}
+.pers .eq b:nth-child(4){animation-delay:.36s}
+.pers .susto{position:absolute;top:-10px;right:-4px;font:800 1.2rem/1 system-ui,sans-serif;color:#ffb35c;
+  text-shadow:0 0 12px rgba(255,150,60,.95);opacity:0;pointer-events:none;z-index:3}
+.pers.reage .susto{animation:grito .75s ease-out}
+.pers.olha:not(.fala) .in{animation:olha .4s ease-out}
+.pers.reage .moldura{animation:susto .55s}
 .boca{transform-box:fill-box;transform-origin:center;transform:scaleY(var(--b,.1));transition:transform .07s}
-@keyframes pula{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.olho{transform-box:fill-box;transform-origin:center;animation:pisca 6.5s infinite}
+.pers.fala .in{animation:pula .3s infinite alternate}
+.pers:not(.fala):not(.reage) .in{animation:respira 5s ease-in-out infinite}
+.pers.reage .olho{animation:none;transform:scale(1.22)}
+.ch-sub{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:7px;position:relative;z-index:2;
+  border-top:1px solid rgba(255,255,255,.08);font-size:.78rem;color:var(--mute);min-height:1.1em}
+#chTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chTxt em{font-style:normal;color:var(--acc);font-weight:700}
+@keyframes pula{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@keyframes respira{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(1px) scaleY(.985)}}
+@keyframes olha{0%{transform:rotate(0)}45%{transform:rotate(-7deg)}100%{transform:rotate(0)}}
+.pers.reage .in{animation:susto .55s}
 @keyframes susto{0%{transform:scale(1)}30%{transform:scale(1.18) rotate(4deg)}60%{transform:scale(.95) rotate(-4deg)}100%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){.pers.fala .in,.pers.reage .in{animation:none}}
+@keyframes grito{0%{opacity:0;transform:scale(.4) rotate(-14deg)}22%{opacity:1;transform:scale(1.35) rotate(9deg)}60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
+@keyframes eq{from{height:2px}to{height:9px}}
+@keyframes pisca{0%,93%,100%{transform:scaleY(1)}95.5%,97%{transform:scaleY(.08)}}
+@keyframes pt{0%,100%{opacity:1}50%{opacity:.25}}
+@media(max-width:640px){
+  #chamada{left:8px;right:8px;bottom:8px;max-width:none}
+  #chamada.dir{left:8px;right:8px}
+  #chamada.top{top:8px;bottom:auto}
+  .pers{width:66px}
+  .pers.fala{width:86px}
+  #palco{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .pers.fala .in,.pers.reage .in,.pers:not(.fala):not(.reage) .in,.pers .eq b,.olho,.ch-top .pt{animation:none}
+}
 </style>
 </head>
 <body>
@@ -90,7 +165,11 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
         <option value="0">Leve: 720p, 30 fps (PC fraco)</option>
         <option value="1">Mais leve: 540p, 24 fps</option>
         <option value="2">Alta: 1080p, 30 fps</option>
+        <option value="3">Muito alta: 1080p, 60 fps (jogos)</option>
+        <option value="4">Quad HD: 1440p, 30 fps</option>
+        <option value="5">Ultra: 4K, 30 fps</option>
       </select>
+      <div class="nota" style="margin-top:6px">1080p60, 1440p e 4K exigem PC forte e boa internet (4K: uns 20 Mbps de envio; quem assiste também precisa de internet e PC bons). Se travar, volte para uma opção menor.</div>
       <button id="btnHost">Criar sala e escolher tela</button>
     </section>
     <section class="card">
@@ -111,6 +190,7 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
   <div class="row">
     <button id="btnMic" class="sec">Silenciar microfone</button>
     <button id="btnTela" class="sec" hidden>Compartilhar minha tela</button>
+    <button id="btnCheio" class="sec">Tela cheia</button>
     <button id="btnSair" class="sec">Sair</button>
   </div>
   <label class="chk" id="lblRelay" hidden><input type="checkbox" id="chkRelay"> Repassar a tela de um convidado para os outros convidados (usa mais internet e PC)</label>
@@ -122,18 +202,26 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
     <div id="lista"></div>
   </div>
 
-  <div class="pers-ctrl">
-    <div>
-      <label for="selPers" style="margin-top:0">Meu personagem</label>
-      <select id="selPers">
-        <option value="macaco">Macaco</option>
-        <option value="barbaro">Bárbaro</option>
-        <option value="robo">Robô</option>
+  <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="chkPers" checked> Mostrar personagens fixos na tela</label>
+  <div class="nota">Os personagens ficam presos no canto da tela (como as chamadas do RE4) e não atrapalham o vídeo. No painel: <b>⤡</b> troca de canto, <b>–</b> recolhe e o seletor 🐵/⚔️/🤖 troca seu personagem.</div>
+
+<div id="chamada" aria-label="Personagens da sala">
+  <div class="ch-frame">
+    <div class="ch-top">
+      <span class="pt"></span><span>Chamada</span>
+      <span class="ch-cnt"><b id="qtd2">0</b></span>
+      <select id="selPersMini" title="Meu personagem" aria-label="Meu personagem">
+        <option value="macaco">🐵</option>
+        <option value="barbaro">⚔️</option>
+        <option value="robo">🤖</option>
       </select>
+      <button class="ch-btn" id="chMov" title="Mudar de canto" aria-label="Mudar de canto">⤡</button>
+      <button class="ch-btn" id="chMin" title="Recolher" aria-label="Recolher">–</button>
     </div>
-    <label class="chk" style="margin:0 0 8px"><input type="checkbox" id="chkPers" checked> Mostrar personagens</label>
+    <div id="palco"></div>
+    <div class="ch-sub"><span id="chTxt">Silêncio na sala…</span></div>
   </div>
-  <div id="palco"></div>
+</div>
 </section>
 
 <section id="audio" class="card">
@@ -151,6 +239,18 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
       <button class="sec mini" data-p="estridente">Microfone estridente</button>
       <button class="sec mini" data-p="neutro">Sem efeitos</button>
     </div>
+    <label for="fx">Efeito de voz (todo mundo ouve o efeito)</label>
+    <select id="fx">
+      <option value="nenhum">Nenhum</option>
+      <option value="grosso" data-pitch="1">Voz grossa</option>
+      <option value="fino" data-pitch="1">Voz fina</option>
+      <option value="crianca" data-pitch="1">Criança / esquilo</option>
+      <option value="monstro" data-pitch="1">Monstro</option>
+      <option value="robo">Robô</option>
+      <option value="eco">Eco</option>
+      <option value="caverna">Caverna</option>
+      <option value="telefone">Telefone / rádio</option>
+    </select>
     <div id="slMic"></div>
     <label class="chk"><input type="checkbox" id="comp"> Nivelar o volume da voz (evita picos e voz baixa)</label>
     <label class="chk"><input type="checkbox" id="gate"> Cortar ruído quando eu não estiver falando</label>
@@ -173,12 +273,13 @@ video{width:100%;background:#000;border-radius:8px;margin-top:12px;max-height:70
 </main>
 
 <script>
-const Q=[{w:1280,h:720,fps:30,kbps:2000},{w:960,h:540,fps:24,kbps:1000},{w:1920,h:1080,fps:30,kbps:3500}];
+const Q=[{w:1280,h:720,fps:30,kbps:2000},{w:960,h:540,fps:24,kbps:1000},{w:1920,h:1080,fps:30,kbps:3500},
+  {w:1920,h:1080,fps:60,kbps:6000},{w:2560,h:1440,fps:30,kbps:8000},{w:3840,h:2160,fps:30,kbps:15000}];
 const $=id=>document.getElementById(id);
-let peer,mic,ctx,cad=null,gtela=null,mudo=false,tracksToStop=[],souHost=false;
+let peer,mic,ctx,cad=null,gtela=null,mudo=false,tracksToStop=[],souHost=false,naSala=false;
 
 /* ---------- configurações de áudio ---------- */
-const DEF={vol:120,bass:-3,pres:4,air:3,comp:true,gate:false,thr:-55,tela:100};
+const DEF={vol:120,bass:-3,pres:4,air:3,comp:true,gate:false,thr:-55,tela:100,fx:'nenhum'};
 const PRESETS={
   clara:{vol:120,bass:-3,pres:4,air:3,comp:true},
   abafado:{vol:140,bass:-5,pres:7,air:6,comp:true},
@@ -206,7 +307,9 @@ function aplicar(){
     cad.bass.gain.value=S.bass;cad.pres.gain.value=S.pres;cad.air.gain.value=S.air;
     cad.comp.ratio.value=S.comp?3.5:1;cad.comp.threshold.value=S.comp?-28:0;
     cad.vol.gain.value=mudo?0:S.vol/100;
+    if(cad.fxAtual!==S.fx){cad.setFx(S.fx);cad.fxAtual=S.fx}
   }
+  if($('fx').querySelector('option[value="'+S.fx+'"]'))$('fx').value=S.fx;
   if(gtela)gtela.gain.value=S.tela/100;
   $('comp').checked=S.comp;$('gate').checked=S.gate;
   $('slGate').hidden=!S.gate;$('marca').hidden=!S.gate;
@@ -223,6 +326,8 @@ function montarPainel(host){
   slider($('slGate'),'Sensibilidade do corte (linha vermelha na barra)',-80,-20,1,' dB',S.thr,set('thr'),'thr');
   $('comp').onchange=e=>{S.comp=e.target.checked;aplicar()};
   $('gate').onchange=e=>{S.gate=e.target.checked;aplicar()};
+  $('fx').onchange=e=>{S.fx=e.target.value;aplicar()};
+  if(!pitchOK)document.querySelectorAll('#fx [data-pitch]').forEach(o=>{o.disabled=true;o.textContent+=' (indisponível neste navegador)'});
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{Object.assign(S,PRESETS[b.dataset.p]);aplicar()});
   if(host){
     $('grpHost').hidden=false;
@@ -237,6 +342,47 @@ function montarPainel(host){
   aplicar();
 }
 
+/* ---------- efeitos de voz: mudança de tom (worklet) e reverb ---------- */
+let pitchOK=false;
+const PITCH_CODE=`
+class PS extends AudioWorkletProcessor{
+  static get parameterDescriptors(){return [{name:'ratio',defaultValue:1,minValue:0.5,maxValue:2}]}
+  constructor(){super();this.size=48000;this.buf=new Float32Array(this.size);this.w=0;this.ph=0;this.win=2200}
+  process(inputs,outputs,params){
+    const inp=inputs[0]&&inputs[0][0],out=outputs[0][0];if(!out)return true;
+    const rt=params.ratio;
+    for(let n=0;n<out.length;n++){
+      this.buf[this.w]=inp?inp[n]:0;
+      const r=rt.length>1?rt[n]:rt[0];
+      this.ph+=(1-r)/this.win;if(this.ph>=1)this.ph-=1;if(this.ph<0)this.ph+=1;
+      let y=0;
+      for(let k=0;k<2;k++){
+        let p=this.ph+k*0.5;if(p>=1)p-=1;
+        let pos=this.w-(p*this.win+1);if(pos<0)pos+=this.size;
+        const i0=Math.floor(pos),f=pos-i0,i1=(i0+1)%this.size;
+        const s=this.buf[i0]*(1-f)+this.buf[i1]*f,g=Math.sin(Math.PI*p);
+        y+=s*g*g;
+      }
+      out[n]=y;this.w=(this.w+1)%this.size;
+    }
+    return true;
+  }
+}
+registerProcessor('pitch-shift',PS);`;
+async function carregarPitch(c){
+  try{
+    if(!c.audioWorklet)return false;
+    const url=URL.createObjectURL(new Blob([PITCH_CODE],{type:'application/javascript'}));
+    await c.audioWorklet.addModule(url);
+    pitchOK=true;return true;
+  }catch(e){pitchOK=false;return false}
+}
+function impulso(c){
+  const n=Math.floor(c.sampleRate*1.8),b=c.createBuffer(2,n,c.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}
+  return b;
+}
+
 /* ---------- cadeia de efeitos do microfone ---------- */
 function criarCadeia(c,stream){
   const src=c.createMediaStreamSource(stream);
@@ -247,8 +393,31 @@ function criarCadeia(c,stream){
   const comp=c.createDynamicsCompressor();comp.knee.value=20;comp.attack.value=0.005;comp.release.value=0.2;
   const gate=c.createGain();const vol=c.createGain();
   const an=c.createAnalyser();an.fftSize=1024;
-  src.connect(hp);hp.connect(an);hp.connect(bass);bass.connect(pres);pres.connect(air);air.connect(comp);comp.connect(gate);gate.connect(vol);
-  return {ctx:c,bass,pres,air,comp,gate,vol,an,out:vol};
+  /* bloco de efeitos de voz entre o equalizador e o compressor */
+  const fxIn=c.createGain(),fxOut=c.createGain();
+  let pitch=null;
+  if(pitchOK){pitch=new AudioWorkletNode(c,'pitch-shift',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});pitch.channelCount=1;pitch.channelCountMode='explicit'}
+  const ringG=c.createGain();ringG.gain.value=0;
+  const osc=c.createOscillator();osc.frequency.value=55;osc.connect(ringG.gain);osc.start();
+  const delay=c.createDelay(1);delay.delayTime.value=0.28;
+  const fb=c.createGain();fb.gain.value=0.38;
+  const conv=c.createConvolver();conv.buffer=impulso(c);
+  const wet=c.createGain();wet.gain.value=0.7;
+  const hpP=c.createBiquadFilter();hpP.type='highpass';hpP.frequency.value=500;
+  const lpP=c.createBiquadFilter();lpP.type='lowpass';lpP.frequency.value=3200;
+  function setFx(n){
+    [fxIn,pitch,ringG,delay,fb,conv,wet,hpP,lpP].forEach(x=>{if(x)try{x.disconnect()}catch(e){}});
+    const pr={grosso:0.8,fino:1.35,crianca:1.65,monstro:0.6}[n];
+    if(pr&&pitch){pitch.parameters.get('ratio').value=pr;fxIn.connect(pitch);pitch.connect(fxOut)}
+    else if(n==='robo'){fxIn.connect(ringG);ringG.connect(fxOut)}
+    else if(n==='eco'){fxIn.connect(fxOut);fxIn.connect(delay);delay.connect(fxOut);delay.connect(fb);fb.connect(delay)}
+    else if(n==='caverna'){fxIn.connect(fxOut);fxIn.connect(conv);conv.connect(wet);wet.connect(fxOut)}
+    else if(n==='telefone'){fxIn.connect(hpP);hpP.connect(lpP);lpP.connect(fxOut)}
+    else fxIn.connect(fxOut);
+  }
+  setFx('nenhum');
+  src.connect(hp);hp.connect(an);hp.connect(bass);bass.connect(pres);pres.connect(air);air.connect(fxIn);fxOut.connect(comp);comp.connect(gate);gate.connect(vol);
+  return {ctx:c,bass,pres,air,comp,gate,vol,an,out:vol,setFx,fxAtual:'nenhum'};
 }
 const buf=new Float32Array(1024);let aberto=Date.now();
 setInterval(()=>{
@@ -269,7 +438,7 @@ const CHARS={
   barbaro:`<svg viewBox="0 0 100 100"><path d="M22 40Q6 32 4 8Q22 12 32 30Z" fill="#f2ead3"/><path d="M78 40Q94 32 96 8Q78 12 68 30Z" fill="#f2ead3"/><circle cx="50" cy="50" r="30" fill="#e0a77c"/><path d="M20 46A30 30 0 0 1 80 46Z" fill="#7b8794"/><path d="M32 46L44 40M68 46L56 40" stroke="#3a2415" stroke-width="3" stroke-linecap="round"/><circle cx="39" cy="50" r="3" fill="#222"/><circle cx="61" cy="50" r="3" fill="#222"/><path d="M20 58Q22 96 50 96Q78 96 80 58Q50 68 20 58Z" fill="#b5451b"/><ellipse class="boca" cx="50" cy="76" rx="9" ry="6" fill="#3a0d0d"/><path d="M34 66Q50 60 66 66Q50 72 34 66Z" fill="#b5451b"/></svg>`,
   robo:`<svg viewBox="0 0 100 100"><line x1="50" y1="8" x2="50" y2="20" stroke="#9fb3c8" stroke-width="3"/><circle cx="50" cy="8" r="5" fill="#ff7a7a"/><rect x="14" y="20" width="72" height="64" rx="10" fill="#9fb3c8"/><rect x="22" y="30" width="56" height="44" rx="6" fill="#10202b"/><rect x="31" y="38" width="12" height="12" rx="2" fill="#5ad1a8"/><rect x="57" y="38" width="12" height="12" rx="2" fill="#5ad1a8"/><rect class="boca" x="38" y="58" width="24" height="9" rx="2" fill="#5ad1a8"/><rect x="8" y="42" width="6" height="18" rx="2" fill="#7e93a8"/><rect x="86" y="42" width="6" height="18" rx="2" fill="#7e93a8"/></svg>`
 };
-let CFG={tipo:'macaco',on:true};
+let CFG={tipo:'macaco',on:true,min:false};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('sdt-pers')||'{}'))}catch(e){}
 function salvarCfg(){try{localStorage.setItem('sdt-pers',JSON.stringify(CFG))}catch(e){}}
 let meuNome='';
@@ -277,13 +446,14 @@ try{meuNome=localStorage.getItem('sdt-nome')||''}catch(e){}
 $('nome').value=meuNome;
 
 const pessoas={};
-let ultReacao=0,gPend=null;
+let ultReacao=0,gPend=null,falantes=new Set();
 
 function garantir(id,nome,tipo){
   let p=pessoas[id];
   if(!p){
     const el=document.createElement('div');el.className='pers';
-    el.innerHTML='<div class="in"></div><div class="nome"></div>';
+    el.innerHTML='<div class="moldura"><i></i><i></i><i></i><i></i><div class="in"></div><span class="susto">!</span></div>'+
+      '<div class="nome"></div><div class="eq"><b></b><b></b><b></b><b></b></div>';
     $('palco').appendChild(el);
     const chip=document.createElement('span');chip.className='chip';
     chip.innerHTML='<span class="dot"></span><span class="n"></span>';
@@ -293,7 +463,9 @@ function garantir(id,nome,tipo){
   }
   if(tipo&&tipo!==p.tipo&&CHARS[tipo]){p.tipo=tipo;p.el.querySelector('.in').innerHTML=CHARS[tipo]}
   if(!p.tipo){p.tipo='macaco';p.el.querySelector('.in').innerHTML=CHARS.macaco}
-  if(nome&&nome!==p.nome){p.nome=nome;p.el.querySelector('.nome').textContent=nome;p.chip.querySelector('.n').textContent=nome}
+  /* "Convidado 1" é só um nome provisório: não pode sobrescrever o nome real */
+  if(nome&&nome!==p.nome&&(!p.nome||!/^Convidado( \d+)?$/.test(nome))){p.nome=nome;p.el.querySelector('.nome').textContent=nome;p.chip.querySelector('.n').textContent=nome}
+  if(!p.nome&&nome){p.nome=nome;p.el.querySelector('.nome').textContent=nome;p.chip.querySelector('.n').textContent=nome}
   contar();
   return p;
 }
@@ -301,11 +473,14 @@ function remover(id){
   const p=pessoas[id];if(!p)return;
   p.el.remove();p.chip.remove();delete pessoas[id];contar();
 }
-function contar(){$('qtd').textContent=Object.keys(pessoas).length}
+function contar(){
+  const n=Object.keys(pessoas).length;
+  $('qtd').textContent=n;$('qtd2').textContent=n;
+}
 function ligarAnalisador(id,stream){
   const p=pessoas[id];if(!p||!ctx)return;
   const an=ctx.createAnalyser();an.fftSize=512;
-  ctx.createMediaStreamSource(stream).connect(an);
+  try{ctx.createMediaStreamSource(stream).connect(an)}catch(e){return}
   p.an=an;p.buf=new Float32Array(an.fftSize);
 }
 function lerDb(p){
@@ -318,12 +493,29 @@ function reagir(exceto){
   Object.keys(pessoas).forEach(id=>{
     if(id===exceto)return;
     const el=pessoas[id].el;el.classList.remove('reage');void el.offsetWidth;el.classList.add('reage');
-    setTimeout(()=>el.classList.remove('reage'),600);
+    setTimeout(()=>el.classList.remove('reage'),760);
   });
+}
+/* o painel só conversa com o usuário pelo botão de mover; o resto é decorativo */
+const CH_POS=['','dir','top','dir top'];
+let chPos=+((()=>{try{return localStorage.getItem('sdt-chpos')||0}catch(e){return 0}})())||0;
+if(!(chPos>=0&&chPos<CH_POS.length))chPos=0;
+function aplicarChamada(){
+  const c=$('chamada');
+  c.classList.remove('dir','top');
+  CH_POS[chPos].split(' ').filter(Boolean).forEach(k=>c.classList.add(k));
+  c.classList.toggle('on',!!(CFG.on&&naSala));
+  c.classList.toggle('min',!!CFG.min);
+  $('chMin').textContent=CFG.min?'+':'–';
+  $('chMin').title=CFG.min?'Mostrar personagens':'Recolher';
+  $('chMin').setAttribute('aria-expanded',CFG.min?'false':'true');
+  try{localStorage.setItem('sdt-chpos',chPos)}catch(e){}
+  salvarCfg();
 }
 setInterval(()=>{
   if(!CFG.on)return;
-  let alguem=false,gr=null;
+  let gr=null;
+  const agoraFalantes=new Set();
   for(const id in pessoas){
     const p=pessoas[id];let f,db;
     if(p.remoto){f=!!p.f;db=f?-30:-100}
@@ -333,28 +525,60 @@ setInterval(()=>{
       f=db>lim;
       if(souHost&&f&&db>-22)gr=id;
     }
-    p.fala=f;if(f)alguem=true;
+    p.fala=f;if(f)agoraFalantes.add(id);
     p.el.classList.toggle('fala',f);p.chip.classList.toggle('fala',f);
-    p.el.style.setProperty('--b',f?Math.min(1,Math.max(.3,(db+50)/28)):.08);
+    const lvl=f?Math.min(1,Math.max(.15,(db+50)/28)):.05;
+    p.el.style.setProperty('--b',f?Math.max(.25,lvl):.08);
+    p.el.style.setProperty('--lvl',lvl.toFixed(2));
   }
-  for(const id in pessoas)pessoas[id].el.classList.toggle('olha',alguem);
+  const ch=$('chamada');
+  /* quando alguém começa a falar, os outros personagens "olham" para quem falou */
+  if([...agoraFalantes].some(id=>!falantes.has(id))){
+    for(const id in pessoas){
+      if(agoraFalantes.has(id))continue;
+      const el=pessoas[id].el;el.classList.remove('olha');void el.offsetWidth;el.classList.add('olha');
+    }
+  }else if(!agoraFalantes.size){
+    for(const id in pessoas)pessoas[id].el.classList.remove('olha');
+  }
+  falantes=agoraFalantes;
+  /* legenda estilo "quem está falando" */
+  const quem=Object.keys(pessoas).filter(id=>pessoas[id].fala);
+  const txt=$('chTxt');
+  let html;
+  if(quem.length){
+    html=quem.length>1
+      ? '<em>'+quem.length+' pessoas</em> falando ao mesmo tempo'
+      : '<em>'+esc(pessoas[quem[0]].nome||'Alguém')+'</em> está falando';
+  }else html='Silêncio na sala…';
+  if(html!==ch.dataset.txt){ch.dataset.txt=html;txt.innerHTML=html}
   const agora=Date.now();
   if(souHost&&gr&&agora-ultReacao>1500){ultReacao=agora;reagir(gr);gPend=(gr==='eu'?'host':gr)}
 },80);
-
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 /* ---------- utilidades ---------- */
 function status(t,err){const s=$('status');s.textContent=t;s.className=err?'erro':''}
-function mostrarSala(host){$('inicio').style.display='none';$('sala').style.display='block';$('infoHost').hidden=!host}
+function mostrarSala(host){
+  $('inicio').style.display='none';$('sala').style.display='block';$('infoHost').hidden=!host;
+  naSala=true;aplicarChamada();
+}
 function lerNome(padrao){
   const n=$('nome').value.trim().slice(0,16)||padrao;
   try{localStorage.setItem('sdt-nome',$('nome').value.trim())}catch(e){}
   return n;
 }
-$('selPers').value=CHARS[CFG.tipo]?CFG.tipo:'macaco';
-$('chkPers').checked=CFG.on;$('palco').classList.toggle('off',!CFG.on);
+if(!CHARS[CFG.tipo])CFG.tipo='macaco';
 let aoMudarPers=()=>{};
-$('selPers').onchange=e=>{CFG.tipo=e.target.value;salvarCfg();if(pessoas.eu)garantir('eu',null,CFG.tipo);aoMudarPers()};
-$('chkPers').onchange=e=>{CFG.on=e.target.checked;salvarCfg();$('palco').classList.toggle('off',!CFG.on)};
+$('selPersMini').value=CFG.tipo;
+$('selPersMini').onchange=e=>{CFG.tipo=e.target.value;salvarCfg();if(pessoas.eu)garantir('eu',null,CFG.tipo);aoMudarPers()};
+
+$('chkPers').checked=CFG.on;
+$('chkPers').onchange=e=>{CFG.on=e.target.checked;aplicarChamada()};
+$('chMin').onclick=()=>{CFG.min=!CFG.min;aplicarChamada()};
+$('chMov').onclick=()=>{chPos=(chPos+1)%CH_POS.length;aplicarChamada();
+  $('chMov').title='Canto '+['inferior esquerdo','inferior direito','superior esquerdo','superior direito'][chPos]};
+aplicarChamada();
+$('chMov').title='Canto '+['inferior esquerdo','inferior direito','superior esquerdo','superior direito'][chPos];
 
 function limitarBitrate(call,kbps){
   setTimeout(()=>{
@@ -379,6 +603,13 @@ $('btnMic').onclick=()=>{
   mudo=!mudo;aplicar();
   $('btnMic').textContent=mudo?'Ativar microfone':'Silenciar microfone';
 };
+$('btnCheio').onclick=()=>{
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if($('sala').requestFullscreen)$('sala').requestFullscreen().catch(()=>status('Este navegador não liberou a tela cheia.',true));
+};
+document.addEventListener('fullscreenchange',()=>{
+  $('btnCheio').textContent=document.fullscreenElement?'Sair da tela cheia':'Tela cheia';
+});
 $('btnSair').onclick=()=>{tracksToStop.forEach(t=>t.stop());if(peer)peer.destroy();location.reload()};
 
 /* ---------- telas de convidados ---------- */
@@ -414,6 +645,7 @@ $('btnHost').onclick=async()=>{
   }catch(e){status('Compartilhamento cancelado.',true);mostrarSala(true);return}
   tracksToStop.push(...tela.getTracks());
   mic=await pegarMic();
+  await carregarPitch(ctx);
 
   /* áudio da tela e voz do anfitrião saem em fluxos SEPARADOS */
   const dTela=ctx.createMediaStreamDestination();
@@ -505,6 +737,7 @@ $('btnJoin').onclick=async()=>{
   const nome=lerNome('Convidado');
   mostrarSala(false);status('Conectando...');
   mic=await pegarMic();
+  await carregarPitch(ctx);
 
   const dest=ctx.createMediaStreamDestination();
   if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(dest)}
