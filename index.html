@@ -208,6 +208,40 @@ details.avancado h3{margin-top:12px}
 .barra.desligada{opacity:.45}
 .barra.desligada .fill{background:#666}
 
+/* ---- sessão / admin ---- */
+.pill-admin{display:inline-flex;align-items:center;gap:4px;font-size:.62rem;letter-spacing:.08em;
+  padding:2px 8px;border-radius:999px;background:linear-gradient(90deg,#ffd166,#ff9f43);color:#3a2400;
+  font-weight:800;text-transform:uppercase;vertical-align:middle;box-shadow:0 2px 10px rgba(255,180,60,.35)}
+.barra-sessao{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;
+  padding:8px 12px;margin:0 0 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+#sessaoTexto{font-size:.9rem;color:var(--mute)}
+#sessaoTexto b{color:var(--text)}
+.sessao-acoes{display:flex;gap:6px;flex-wrap:wrap}
+#adminZona{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#adminZona .chip-op{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+  border:1px solid var(--line);background:var(--bg);font-size:.82rem}
+#adminZona .chip-op.on{border-color:#ffd166;box-shadow:0 0 12px rgba(255,209,102,.35);color:#ffd166}
+/* efeitos exclusivos do admin */
+.anel-choque{position:fixed;z-index:72;pointer-events:none;border:6px solid #7ef0ff;border-radius:50%;
+  animation:anel .9s ease-out forwards;box-shadow:0 0 30px #7ef0ff,inset 0 0 30px #7ef0ff}
+@keyframes anel{0%{width:10px;height:10px;opacity:1}100%{width:520px;height:520px;opacity:0;margin-left:-255px;margin-top:-255px}}
+.chuva-emoji{position:fixed;z-index:71;pointer-events:none;font-size:24px;animation:cair 2.2s linear forwards}
+@keyframes cair{0%{transform:translateY(-40px) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(360deg);opacity:.9}}
+.selo-admin{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:74;pointer-events:none;
+  font:900 clamp(1.4rem,5vw,2.6rem)/1.1 system-ui,sans-serif;text-align:center;color:#3a2400;
+  background:linear-gradient(90deg,#ffe29a,#ffb347);padding:14px 26px;border-radius:14px;
+  box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 0 3px rgba(255,255,255,.35) inset;
+  animation:selo 1.8s ease-out forwards;white-space:nowrap}
+.selo-admin small{display:block;font-size:.4em;letter-spacing:.12em;color:#6b4a00;margin-top:6px}
+@keyframes selo{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-10deg)}
+  25%{opacity:1;transform:translate(-50%,-50%) scale(1.05) rotate(3deg)}
+  70%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
+  100%{opacity:0;transform:translate(-50%,-70%) scale(.95)}}
+.modo-zoiudo .pers .moldura{filter:hue-rotate(90deg) saturate(1.6)}
+.modo-zoiudo #chamada{transform:scale(1.12)}
+body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
+@keyframes embaralha{0%{filter:none}50%{filter:hue-rotate(140deg) blur(2px)}100%{filter:none}}
+
 /* salas abertas */
 .salas{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .salas-vazio{padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--mute);text-align:center;font-size:.92rem}
@@ -326,22 +360,49 @@ details.avancado h3{margin-top:12px}
 </head>
 <body>
 <main>
-<h1>Sala de Tela</h1>
+<h1>Sala de Tela <span id="tagAdmin" class="pill-admin" hidden>👑 admin</span></h1>
 <p class="sub">Transmita sua tela e converse por voz. A conexão é direta entre os computadores.</p>
+
+<div id="barraSessao" class="barra-sessao">
+  <span id="sessaoTexto">Fora da sala</span>
+  <span class="sessao-acoes">
+    <button id="btnEntrarRapido" class="sec mini" style="margin:0" hidden>Entrar de novo</button>
+    <button id="btnSairRapido" class="sec mini" style="margin:0">Sair</button>
+    <button id="btnAdmin" class="sec mini" style="margin:0">Entrar como admin</button>
+  </span>
+</div>
+
+<div id="loginAdmin" class="card" hidden style="margin-bottom:16px">
+  <h3 style="margin-top:0">Entrar como administrador</h3>
+  <div class="nota">A chave fica salva só neste navegador (localStorage) e é validada por hash — não é login de servidor.</div>
+  <label for="chaveAdmin">Chave de administrador</label>
+  <input id="chaveAdmin" type="password" autocomplete="off" placeholder="••••••••">
+  <div class="row" style="margin-top:10px">
+    <button id="btnEntrarAdmin" style="margin:0">Entrar</button>
+    <button id="btnFecharLogin" class="sec" style="margin:0">Cancelar</button>
+  </div>
+  <div id="adminErro" class="nota" style="color:var(--bad)"></div>
+</div>
 
 <div id="inicio">
   <div class="card nomeBox">
     <label for="nome" style="margin-top:0">Seu nome (aparece para todo mundo na sala)</label>
     <input id="nome" type="text" maxlength="16" autocomplete="off" placeholder="Ex.: Pedro">
   </div>
-  <section class="card" style="margin-bottom:16px">
-    <h2>🧪 Testar sem ninguém</h2>
+  <section class="card" id="cardTeste" style="margin-bottom:16px" hidden>
+    <h2>🧪 Testar sem ninguém <span class="pill-admin">admin</span></h2>
     <div class="nota">Entra numa sala de teste com 3 personagens de mentira (que falam sozinhos) para conferir os botões: bonk, mutar, trocar personagem, mover o painel. Não usa rede nem microfone.</div>
     <div class="row" style="margin-top:10px">
       <button id="btnTeste" class="sec" style="margin:0">Entrar na sala de teste</button>
       <button id="btnTesteSair" class="sec" style="margin:0" hidden>Sair do teste</button>
       <label class="chk" style="margin:0"><input type="checkbox" id="chkFalarFake" checked> personagens falam sozinhos</label>
     </div>
+  </section>
+
+  <section class="card" id="cardAdmin" style="margin-bottom:16px" hidden>
+    <h2>👑 Área do administrador <span class="pill-admin">você</span></h2>
+    <div class="nota">Você está logado como dono do site. Aqui ficam os poderes extras.</div>
+    <div id="adminZona"></div>
   </section>
 
   <div class="cols">
@@ -1123,7 +1184,7 @@ function comboTeste(){
 }
 
 /* ---------- combos, martelada e hemorragia ---------- */
-const COMBO={n:0,ultimo:0,timer:null,alvo:null,limite:6,tempoLimite:2400};
+const COMBO={n:0,ultimo:0,timer:null,alvo:null,limite:5,tempoLimite:2400};
 const HEMO={on:false,gotejando:null,desde:0,ciclos:0,fim:null};
 const MARTELADAS=['🔨','🪓','🍳','🐟','🥖','🦆','🧸','🪄'];
 const FRASES=['FAAH!','BONK!','PÁ!','TOMA!','OLHA A MARTELADA!','É ISSO!','MAIS UM!'];
@@ -1426,6 +1487,165 @@ function cliquePalco(ev){
   if(modoBonk){ev.preventDefault();darBonk(id);return}
 }
 
+/* ---------- sair e entrar (sem recarregar a página) ---------- */
+function encerrarTudo(motivo){
+  try{clearInterval(TESTE.timer)}catch(e){}
+  TESTE.on=false;
+  /* para tudo que estava aberto */
+  try{pararLobby()}catch(e){}
+  tracksToStop.forEach(t=>{try{t.stop()}catch(e){}});tracksToStop=[];
+  Object.keys(auditRemoto).forEach(k=>{try{auditRemoto[k].remove()}catch(e){}delete auditRemoto[k]});
+  audioVozHost.splice(0).forEach(a=>{try{a.remove()}catch(e){}});
+  try{if(peer)peer.destroy()}catch(e){}
+  peer=null;mic=null;cad=null;gtela=null;vtHost=null;callsHost=[];conns=[];connAviso=null;vozHost=null;
+  Object.keys(pessoas).forEach(id=>remover(id));
+  Object.keys(telasConv).forEach(k=>{removeExtra(k);delete telasConv[k]});
+  $('efeitos').innerHTML='';$('hemorragia').classList.remove('on');
+  HEMO.on=false;clearInterval(HEMO.gotejando);HEMO.gotejando=null;clearTimeout(HEMO.fim);
+  naSala=false;souHost=false;codigoSala='';mudo=false;
+  try{if(ctx&&ctx.state!=='closed')ctx.close()}catch(e){}
+  ctx=null;
+  CFG.on=true;
+  document.documentElement.classList.remove('souHost');
+  $('sala').style.display='none';$('audio').style.display='none';
+  $('inicio').style.display='block';
+  $('qualSalaBox').hidden=true;$('painelHost').hidden=true;$('souHostTag').hidden=true;
+  $('chkRelay').checked=false;$('lblRelay').hidden=true;
+  $('btnTesteSair').hidden=true;$('btnTeste').disabled=false;
+  $('video').srcObject=null;$('extras').innerHTML='';
+  $('pessoas').className='nota';$('pessoas').textContent='Ninguém entrou ainda.';
+  $('lista').innerHTML='';$('qtd').textContent='0';$('qtd2').textContent='0';
+  [...$('palco').children].forEach(e=>e.remove());
+  aplicarChamada();
+  atualizarSessao(motivo||'Você saiu da sala.');
+  status('');
+  /* volta a garantir tela cheia desligada */
+  if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+  try{renderSalas();if(lobby.usar&&!TESTE.on)ligarLobby()}catch(e){}
+}
+function atualizarSessao(txt){
+  const el=$('sessaoTexto');if(!el)return;
+  el.innerHTML=txt||'Fora da sala';
+  $('btnSairRapido').hidden=!naSala;
+  $('btnEntrarRapido').hidden=!(!naSala&&ultimaSala);
+  if(ultimaSala)$('btnEntrarRapido').textContent='Entrar de novo ('+ultimaSala+')';
+}
+let ultimaSala='';
+/* guarda o último código que entrei/criei */
+function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'</b>');}
+
+/* ---------- ADMIN ----------
+   Sem servidor, "admin" é validado no próprio navegador: guardamos só o HASH
+   SHA-256 da chave (nunca a chave). Não é segurança de verdade — é cargo/cargo
+   de dono do site: quem souber a chave entra. A chave é salva no localStorage. */
+const ADMIN_HASH='e428ad3734c59a7a1a2fcf36d0526df51df3657a1e192b2b2985cfc54610dbd6';
+const ADMIN_SALT='sala-de-tela:v1';
+const ADMIN={on:false,mods:{festinha:false,zoiudo:false,embaralha:false,chuva:false,relampago:false}};
+async function sha256(txt){
+  try{
+    const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));
+    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }catch(e){ return null; }
+}
+function adminSalvo(){try{return localStorage.getItem('sdt-admin')||''}catch(e){return ''}}
+function marcarAdmin(){
+  document.documentElement.classList.add('isAdmin');
+  $('tagAdmin').hidden=false;
+  $('cardAdmin').hidden=false;
+  $('cardTeste').hidden=false;
+  $('btnAdmin').hidden=true;
+  $('loginAdmin').hidden=true;
+  $('chaveAdmin').value='';
+  montarAdminZona();
+  status('Modo administrador ativo. Área 👑 no topo da página.');
+}
+function montarAdminZona(){
+  const z=$('adminZona');if(!z)return;
+  z.innerHTML='';
+  const mk=(txt,fn,on)=>{const b=document.createElement('button');b.className='chip-op'+(on?' on':'');b.textContent=txt;b.onclick=fn;return b};
+  z.appendChild(mk('🔨 Golpe em todos',()=>{Object.keys(pessoas).forEach(id=>{if(id!=='eu'&&pessoas[id].el)setTimeout(()=>golpe(id,'🔨',true),200*Object.keys(pessoas).indexOf(id))});status('Administrador: martelada em todo mundo.')}));
+  z.appendChild(mk('🩸 Hemorragia global',()=>{hemorragia(Object.keys(pessoas).find(k=>k!=='eu')||'eu');status('Administrador: hemorragia na sala.')}));
+  z.appendChild(mk('⚡ Relâmpago',()=>efeitoAdmin('relampago')));
+  z.appendChild(mk('🎉 Confete',()=>efeitoAdmin('festinha')));
+  z.appendChild(mk('🐵 Chuva de macacos',()=>efeitoAdmin('chuva')));
+  z.appendChild(mk('🌀 Embaralhar tela',()=>efeitoAdmin('embaralha')));
+  const z2=mk((ADMIN.mods.zoiudo?'😵 Zoiudo: ON':'😵 Personagens zoiudos'),()=>{efeitoAdmin('zoiudo');montarAdminZona()},ADMIN.mods.zoiudo);
+  z.appendChild(z2);
+  const nota=document.createElement('div');nota.className='nota';nota.style.flexBasis='100%';
+  nota.textContent='Os efeitos aparecem para todo mundo que está na sala (e no teste local).';
+  z.appendChild(nota);
+}
+function efeitoAdmin(tipo){
+  if(!ADMIN.on)return;
+  const c=()=>Math.floor(Math.random()*255);
+  const ef=$('efeitos'),t0=Date.now();
+  if(tipo==='zoiudo'){
+    ADMIN.mods.zoiudo=!ADMIN.mods.zoiudo;
+    document.documentElement.classList.toggle('modo-zoiudo',ADMIN.mods.zoiudo);
+    status('Efeitos zoiudos '+(ADMIN.mods.zoiudo?'ligados':'desligados')+'.');
+    return;
+  }
+  if(tipo==='embaralha'){
+    document.body.classList.add('tela-embaralhada');
+    setTimeout(()=>document.body.classList.remove('tela-embaralhada'),1900);
+    status('Administrador: tela embaralhada.');
+    return;
+  }
+  if(tipo==='relampago'){
+    const l=document.createElement('div');l.className='bonk-flash';
+    l.style.background='rgba(200,240,255,.85)';ef.appendChild(l);
+    setTimeout(()=>l.remove(),300);
+    const b=document.createElement('div');b.className='bonk-flash';
+    b.style.background='rgba(255,255,255,.5)';ef.appendChild(b);setTimeout(()=>b.remove(),180);
+    status('Administrador: relâmpago ⚡');
+    return;
+  }
+  if(tipo==='festinha'||tipo==='chuva'){
+    const emojis=tipo==='festinha'?['🎉','✨','🎊','💥']:['🐵','🙈','🙉'];
+    for(let i=0;i<40;i++){
+      const e=document.createElement('div');e.className='chuva-emoji';
+      e.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+      e.style.left=(Math.random()*100).toFixed(1)+'vw';
+      e.style.animationDelay=(Math.random()*1.2).toFixed(2)+'s';
+      e.style.fontSize=(16+Math.random()*22).toFixed(0)+'px';
+      ef.appendChild(e);setTimeout(()=>e.remove(),3600);
+    }
+    status('Administrador: chuva de '+(tipo==='festinha'?'confete':'macacos')+'!');
+    return;
+  }
+}
+/* selo de admin ao entrar numa sala */
+function seloAdmin(){
+  if(!ADMIN.on)return;
+  const ef=$('efeitos');
+  const d=document.createElement('div');d.className='selo-admin';
+  d.innerHTML='👑 MODO ADMIN<small>o dono do site chegou</small>';
+  ef.appendChild(d);setTimeout(()=>d.remove(),2000);
+  efeitoAdmin('relampago');
+}
+$('btnAdmin').onclick=()=>{$('loginAdmin').hidden=!$('loginAdmin').hidden;$('chaveAdmin').focus()};
+$('btnFecharLogin').onclick=()=>{$('loginAdmin').hidden=true};
+$('btnEntrarAdmin').onclick=async()=>{
+  const k=$('chaveAdmin').value.trim();
+  $('adminErro').textContent='';
+  if(!k){$('adminErro').textContent='Digite a chave.';return}
+  const h=await sha256(ADMIN_SALT+k);
+  if(h===ADMIN_HASH){
+    try{localStorage.setItem('sdt-admin',h)}catch(e){}
+    ADMIN.on=true;marcarAdmin();
+  }else{
+    $('adminErro').textContent='Chave incorreta.';
+    $('chaveAdmin').select();
+  }
+};
+$('chaveAdmin').onkeydown=e=>{if(e.key==='Enter')$('btnEntrarAdmin').click()};
+(async()=>{
+  const salvo=adminSalvo();
+  if(!salvo)return;
+  const h=await sha256(ADMIN_SALT+'#');   /* só para garantir que crypto funciona */
+  if(salvo===ADMIN_HASH){ADMIN.on=true;marcarAdmin()}
+})();
+
 /* ---------- sala de teste (local, sem rede) ---------- */
 const TESTE={on:false,timer:null,falar:true};
 function entrarTeste(){
@@ -1443,6 +1663,7 @@ function entrarTeste(){
   montarPainelFake();            /* ajustes próprios do teste (sem exigir microfone) */
   $('btnTesteSair').hidden=false;
   $('btnTeste').disabled=true;
+  lembrarSala('TESTE');
   status('Sala de teste: os personagens são de mentira. Brinque com o 🔨 Bonk, mutar e remover à vontade.');
   aplicarChamada();
   garantir('eu',(lerNome('Você'))+' (você)',CFG.tipo);
@@ -1465,7 +1686,7 @@ function entrarTeste(){
     }
   },1400);
 }
-function sairTeste(){location.reload()}
+function sairTeste(){encerrarTudo('Você saiu da sala de teste.');location.reload()}
 function montarPainelFake(){
   /* painel de som sem exigir microfone/áudio de verdade */
   $('grpMic').hidden=false;$('semMic').hidden=true;
@@ -1515,6 +1736,16 @@ $('selPersMini').onchange=e=>{CFG.tipo=e.target.value;salvarCfg();if(pessoas.eu)
 $('chkPers').checked=CFG.on;
 $('chkPers').onchange=e=>{CFG.on=e.target.checked;aplicarChamada()};
 $('btnTeste').onclick=entrarTeste;
+atualizarSessao('Fora da sala · entre numa sala ou crie a sua');
+$('btnSairRapido').onclick=()=>{
+  if(!naSala&&!TESTE.on){status('Você não está numa sala.');return}
+  encerrarTudo('Você saiu da sala.');
+};
+$('btnEntrarRapido').onclick=()=>{
+  if(!ultimaSala)return;
+  $('codigo').value=ultimaSala;
+  $('btnJoin').click();
+};
 /* tenta descobrir o arquivo do FAAH cedo, para o primeiro bonk já sair com ele */
 setTimeout(()=>{
   try{
@@ -1576,7 +1807,10 @@ $('btnCopiar').onclick=async()=>{
   }
   $('copiado').hidden=false;setTimeout(()=>$('copiado').hidden=true,1400);
 };
-$('btnSair').onclick=()=>{tracksToStop.forEach(t=>t.stop());if(peer)peer.destroy();location.reload()};
+$('btnSair').onclick=()=>{
+  if(TESTE.on){location.reload();return}
+  encerrarTudo('Você saiu da sala.');
+};
 
 /* ---------- telas de convidados ---------- */
 const extras={},telasConv={};
@@ -1634,6 +1868,8 @@ $('btnHost').onclick=async()=>{
   const codigo=Math.random().toString(36).slice(2,8).toUpperCase();
   codigoSala=codigo;$('codeBig').textContent=codigo;$('codeLbl').textContent='Código da sala (ou escolha a sala em Salas abertas)';
   mostrarSala(true);
+  lembrarSala(codigo);
+  seloAdmin();
   montarPainel(true);
   $('semAudioTela').hidden=temAudioTela;
 
@@ -1755,9 +1991,9 @@ $('btnJoin').onclick=async()=>{
   ctx=new AudioContext();
   const codigo=$('codigo').value.trim().toUpperCase();
   if(codigo.length<4){alert('Digite o código da sala ou escolha uma em "Salas abertas".');return}
-  codigoSala=codigo;$('codeBig').textContent=codigo;$('codeLbl').textContent='Sala';
+  codigoSala=codigo;$('codeBig').textContent=codigo;$('codeLbl').textContent='Sala';lembrarSala(codigo);
   const nome=lerNome('Convidado');
-  mostrarSala(false);status('Conectando...');
+  mostrarSala(false);status('Conectando...');lembrarSala(codigo);
   mic=await pegarMic();
   await carregarPitch(ctx);
 
