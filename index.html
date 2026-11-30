@@ -479,6 +479,30 @@ html.souRei .pers.eu .moldura{border-color:#ffd166;box-shadow:0 0 20px rgba(255,
 #painelTecnico button{font:700 .7rem/1 system-ui,sans-serif;padding:5px 9px;border-radius:999px;cursor:pointer;
   background:rgba(90,209,168,.14);color:#bfffe6;border:1px solid rgba(90,209,168,.45)}
 #painelTecnico button:hover{background:rgba(90,209,168,.3)}
+.sala-item.off{opacity:.72}
+.sala-item.off b{color:#8aa0b5}
+#iaChat{position:fixed;right:16px;bottom:84px;z-index:126;width:min(430px,94vw);display:none}
+#iaChat.on{display:block}
+#iaChat .ia-box{background:linear-gradient(170deg,rgba(14,24,20,.99),rgba(6,10,12,.99));
+  border:1px solid rgba(90,209,168,.5);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.7);
+  padding:10px 12px;color:#dff7ee;display:flex;flex-direction:column;gap:8px}
+#iaChat .ia-top{display:flex;align-items:center;gap:8px;font-size:.9rem}
+#iaChat .ia-sub{color:#8aa0b5;font-size:.7rem;font-weight:600}
+#iaChat .ia-x{margin-left:auto;background:none;border:0;color:#5ad1a8;font-size:1rem;cursor:pointer}
+#iaChat .ia-msgs{max-height:min(46vh,320px);overflow:auto;display:flex;flex-direction:column;gap:6px;
+  padding:4px;background:rgba(0,0,0,.28);border-radius:10px}
+#iaChat .ia-msg{font:600 .8rem/1.35 system-ui,sans-serif;padding:6px 9px;border-radius:10px;max-width:92%}
+#iaChat .ia-msg.eu{align-self:flex-end;background:rgba(90,209,168,.18);border:1px solid rgba(90,209,168,.4)}
+#iaChat .ia-msg.ia{align-self:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+#iaChat .ia-msg.ia b{color:#8fffcf}
+#iaChat .ia-chips{display:flex;flex-wrap:wrap;gap:5px}
+#iaChat .ia-chip{font:700 .7rem/1 system-ui,sans-serif;padding:5px 9px;border-radius:999px;cursor:pointer;
+  background:rgba(90,209,168,.12);color:#bfffe6;border:1px solid rgba(90,209,168,.4)}
+#iaChat .ia-chip:hover{background:rgba(90,209,168,.28)}
+#iaChat .ia-linha{display:flex;gap:6px;align-items:center}
+#iaChat .ia-linha input{flex:1;min-width:0;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.16);
+  border-radius:9px;color:#eaf7f1;padding:8px 10px;font:600 .82rem system-ui,sans-serif}
+#iaChat .ia-linha input:focus{outline:none;border-color:#5ad1a8}
 #testeSite{position:fixed;right:16px;bottom:16px;z-index:130;width:min(420px,94vw);max-height:70vh;overflow:auto;
   background:linear-gradient(170deg,rgba(16,26,22,.99),rgba(8,12,14,.99));border:1px solid rgba(90,209,168,.5);
   border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.7);padding:10px 12px;color:#dff7ee}
@@ -704,7 +728,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
           <option value="5">Ultra: 4K, 30 fps (20 Mbps)</option>
         </select>
         <button id="btnHost">📺 Criar sala e escolher tela</button>
-        <div class="nota">A sala aparece para quem estiver no site — ninguém precisa decorar o código.</div>
+        <div class="nota">A sala aparece para quem estiver no site — ninguém precisa decorar o código. Depois que você sai, ela continua na lista por 3 minutos.</div>
       </div>
       <div class="pi-lado pi-entrar">
         <div class="pi-tit">Entrar numa sala</div>
@@ -721,6 +745,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
       <div class="pi-salas-top">
         <b>Salas abertas</b>
         <span class="pi-salas-acoes">
+          <button class="sec mini" id="btnIA" style="margin:0" title="Conversar com a IA do site">🤖 IA</button>
           <button class="sec mini" id="btnSalas" style="margin:0">Atualizar</button>
           <label class="chk" style="margin:0"><input type="checkbox" id="chkLobby"> Mostrar a minha</label>
         </span>
@@ -829,6 +854,25 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
     <div class="lol-dica" id="lolDica">A/D para andar · J atacar · K habilidade · L esquivar. Cada golpe dá XP e ouro: subir de nível aumenta a vida e o dano; 120 de ouro vira item (⚔️). Gangplank: 2º K detona o barril. Quem zerar a vida do outro vence.</div>
   </div>
 </div>
+<!-- IA que conversa: fica dentro da sala, roda no próprio navegador (sem chave,
+     sem servidor e sem mandar nada para fora). -->
+<div id="iaChat" aria-label="IA que conversa">
+  <div class="ia-box">
+    <div class="ia-top">
+      <b>🤖 Zé da Sala</b>
+      <span class="ia-sub">IA local · fala aqui e na chamada</span>
+      <button class="ia-x" id="iaFechar" title="fechar">✕</button>
+    </div>
+    <div class="ia-msgs" id="iaMsgs"></div>
+    <div class="ia-chips" id="iaChips"></div>
+    <div class="ia-linha">
+      <input id="iaTexto" autocomplete="off" placeholder="Escreva aqui… (ou aperte / no teclado)" aria-label="Mensagem para a IA">
+      <button id="iaEnviar" class="sec mini" style="margin:0">Enviar</button>
+      <button id="iaFalar" class="sec mini" style="margin:0" title="Falar no microfone e a IA responde">🎤 Falar</button>
+    </div>
+    <label class="chk" style="margin:6px 0 0;font-size:.74rem"><input type="checkbox" id="iaVoz" checked> Ela responde em voz alta</label>
+  </div>
+</div>
 <div id="mira" aria-hidden="true">⚡ clique na tela onde o raio vai cair<span class="an"></span></div>
 <div id="efeitos" class="efeitos" aria-hidden="true"></div>
 <div id="hemorragia" aria-hidden="true"></div>
@@ -854,6 +898,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
   <button class="pod-btn" id="podFaah" title="Ouvir o faah">💥 Faah</button>
   <button class="pod-btn" id="podHonra" title="Tocar o Song of Honor na sala (5 segundos)">🎵 Song of Honor</button>
   <button class="pod-btn" data-pod="lol" title="Duelo 1v1 contra alguém da sala">⚔️ Duelo 1v1</button>
+  <button class="pod-btn" id="podIA" title="Conversar com a IA do site (aperte / no teclado)">🤖 IA</button>
   <span class="pod-tag" id="podPontos">0</span>
   <div id="adminPoderes" hidden aria-label="Poderes do administrador"></div>
 </div>
@@ -2524,11 +2569,12 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-16';
+const VERSAO='2026.11.30-17';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
+  ['2026.11.30-17','🕒 a sala continua na lista por 3 MINUTOS depois que o anfitrião sai — quem não responde fica como "online, sem resposta" com o tempo que falta · 🤖 IA que conversa (Zé da Sala): roda no próprio navegador, sem chave e sem internet, entende o assunto, conta piada, faz conta e responde em voz alta · 🔁 botão "Testar 50x seguidas" roda o teste do site inteiro 50 vezes'],
   ['2026.11.30-16','🧩 uma lista só: poderes do admin mesclados na barra Brincar, sem opção repetida · 🔒 entrar na sala não dá admin (só xdxd ou quem foi coroado — vale até para o "MONO DARIUS") · 😵‍💫 chapado agora mexe na VOZ de quem fala (eco + tremido + abafado), não é mais zumbido de fundo'],
   ['2026.11.30-15','🔊 interações (faah/grito/bonk) agora tocam para TODO MUNDO na chamada, com volume próprio · 🎚️ volumes separados: interações, tema, efeitos do duelo, voz e tela independentes · 🔧 painel do dono com números ao vivo, reiniciar mural, teste de áudio e 🎬 teste automático do site'],
   ['2026.11.30-14','🔎 achar sala ficou fácil: cada sala tem endereço fixo e o site sonda os códigos vizinhos · a sala fica 3 MINUTOS na lista depois de vista (dá tempo de entrar) · aparece mesmo com o anfitrião sozinho'],
@@ -2786,6 +2832,10 @@ function montarPainelTecnico(){
     registrar('rodando o teste automático…');
     try{rodarTesteSite().catch(e=>registrar('teste falhou: '+e.message))}catch(e){registrar('teste falhou: '+e.message)}
   });
+  bt('🔁 Testar 50x seguidas',()=>{
+    registrar('rodando '+50+' rodadas do teste do site…');
+    try{rodarTesteRepeticoes(50).catch(e=>registrar('teste 50x falhou: '+e.message))}catch(e){registrar('teste 50x falhou: '+e.message)}
+  });
   bt('🗑️ Limpar registro',()=>{REG.length=0;const el=document.getElementById('regAdmin');if(el)el.textContent=''});
   atualizarPainelTecnico();
   registrar('painel aberto');
@@ -2836,11 +2886,37 @@ const CASOS=[
   }],
   ['mural: porta da minha sala de pé',()=>!!(lobby.porta&&lobby.porta.peer)||!souHost],
   ['mural: sala vista fica 3 min',()=>LED.VIDA===180000],
+  ['mural: quem não responde fica na lista (online)',()=>{
+    const agora=Date.now();
+    VIVAS.set('ZZTOP9',{dados:{c:'ZZTOP9',n:'Teste',q:'1280×720',k:1,f:0},visto:agora-120000});
+    const achou=juntarVivas().find(x=>x.c==='ZZTOP9');
+    VIVAS.delete('ZZTOP9');
+    return !!achou&&achou.off===1;
+  }],
+  ['mural: 3 min sem resposta ainda aparece, depois de 3 min sai',()=>{
+    VIVAS.set('ZZTOP8',{dados:{c:'ZZTOP8',n:'Teste',q:'1280×720',k:1,f:0},visto:Date.now()-1000});
+    const dentro=juntarVivas().some(x=>x.c==='ZZTOP8');
+    VIVAS.set('ZZTOP8',{dados:{c:'ZZTOP8',n:'Teste',q:'1280×720',k:1,f:0},visto:Date.now()-LED.VIDA-1000});
+    const fora=juntarVivas().some(x=>x.c==='ZZTOP8');
+    VIVAS.delete('ZZTOP8');
+    return dentro&&!fora;
+  }],
   ['mural: vizinho é sondado',()=>typeof sondarVizinhos==='function'],
   ['poderes: zoiudo liga e desliga',()=>{
-    const antes=!!ZOI.on;ligarZoiudo();const ligou=!!ZOI.on&&!!ZOI.audio;
+    /* desde a versão 16 o chapado é efeito na VOZ (não zumbido de fundo),
+       então o teste confere o modo e a cadeia, não um oscilador */
+    const antes=!!ZOI.on;ligarZoiudo();
+    const ligou=!!ZOI.on&&!!ZOI.modo&&typeof cadeiaVoz==='function'&&ZOI.audio==null;
     if(!antes)desligarZoiudo();else ligarZoiudo();
     return ligou;
+  }],
+  ['chapado: a cadeia de voz tem eco e abafado',()=>{
+    const antes=!!ZOI.on;
+    if(!ZOI.modo)ligarZoiudo();
+    const c=cadeiaVoz('teste-do-site','voz');
+    const ok=!!c&&!!c.filtro&&!!c.eco&&!!c.out;
+    if(!antes)desligarZoiudo();
+    return ok;
   }],
   ['poderes: coroa entrega admin',()=>{
     const antes=ADMIN.on;if(!antes)marcarAdmin();
@@ -2851,7 +2927,25 @@ const CASOS=[
   ['duelo: arena básica',()=>!!document.getElementById('lolCanvas')&&typeof lolAbrir==='function'],
   ['duelo: campeões diferentes',()=>typeof lolDicaCampeao==='function'],
   ['chapado: som e fundo',()=>!!document.getElementById('fundoPlanta')&&typeof ligarSomChapado==='function'],
-  ['tema: toca para todo mundo',()=>typeof tocarHonraSala==='function'&&typeof honraRecebida==='function']
+  ['tema: toca para todo mundo',()=>typeof tocarHonraSala==='function'&&typeof honraRecebida==='function'],
+  ['IA: abriu o chat e ela respondeu',()=>{
+    iaAbrir(true);
+    const r=iaResponder('oi, tudo bem?');
+    iaAbrir(false);
+    return !!r&&r.length>3&&!!IA.rede;
+  }],
+  ['IA: entende assunto (piada, sala, jogo)',()=>{
+    const a=iaClassificar('conta uma piada pra mim');
+    const b=iaClassificar('como eu entro na sala?');
+    const c=iaClassificar('vamos jogar duelo');
+    return a.t==='piada'&&b.t==='sala'&&c.t==='jogo';
+  }],
+  ['IA: faz conta',()=>/\b14\b/.test(iaConta('12+2'))&&/\b84\b/.test(iaConta('12*7'))],
+  ['IA: responde mesmo com frase estranha',()=>{
+    const r=iaResponder('xilofone quântico de padaria');
+    return typeof r==='string'&&r.length>3;
+  }],
+  ['IA: botão 🤖 está na barra Brincar',()=>!!document.getElementById('podIA')&&!!document.getElementById('iaChat')]
 ];
 const esperaCurta=ms=>new Promise(r=>setTimeout(r,ms));
 /* espera os áudios carregarem (até 3s) para o teste não falhar por pressa */
@@ -2859,8 +2953,11 @@ function esperarAudios(ms){
   return new Promise(res=>{
     const fim=Date.now()+(ms||3000);
     const olhar=()=>{
-      const prontos=['grito','faaah','honra'].every(k=>AUDIOS[k]&&AUDIOS[k].buf);
-      if(prontos||Date.now()>fim)return res(prontos);
+      const ks=['grito','faaah','honra'];
+      const prontos=ks.every(k=>AUDIOS[k]&&AUDIOS[k].buf);
+      /* se os arquivos nem existem/dão erro, não fica esperando 3 s à toa */
+      const desistiram=ks.every(k=>AUDIOS[k]&&(AUDIOS[k].buf||AUDIOS[k].erro));
+      if(prontos||desistiram||Date.now()>fim)return res(prontos);
       setTimeout(olhar,150);
     };
     try{['grito','faaah','honra'].forEach(n=>carregarAudio(n))}catch(e){}
@@ -2896,11 +2993,407 @@ async function rodarTesteSite(){
     try{registrar((passou?'✔ ':'✕ ')+nome)}catch(e){}
     if(erro===''&&passou&&nome.startsWith('áudio'))await esperaCurta(120);
   }
+  const limpar={
+    ias:IA.aberto, admin:ADMIN.on, vilas:['ZZTOP9','ZZTOP8'].map(c=>VIVAS.has(c))
+  };
+  if(limpar.ias)try{iaAbrir(false)}catch(e){}
+  if(limpar.admin)try{desligarAdmin(false)}catch(e){}
   const fim=document.createElement('div');fim.className='ts-fim';
   fim.textContent=ok+'/'+CASOS.length+' passaram'+(ok===CASOS.length?' — site inteiro de pé ✔':' — veja o que falhou acima');
   caixa.appendChild(fim);
+  if(TESTE_REP&&TESTE_REP.ativo){
+    const p=document.createElement('div');p.className='ts-fim';
+    p.textContent='🔁 rodada '+(TESTE_REP.i+1)+'/'+TESTE_REP.n+' — já somaram '+TESTE_REP.soma+'/'+(TESTE_REP.n*CASOS.length)+' ✔';
+    caixa.appendChild(p);
+  }
+  void limpar;
   return ok;
 }
+/* ======================================================================
+   IA QUE CONVERSA — "Zé da Sala"
+   Roda 100% no navegador: pequena rede neural de intenções treinada na hora
+   (bag-of-words), respostas por intenção + conversa de acompanhamento
+   (memória do assunto, nome, repetição). Fala por texto e, se quiser, em voz
+   alta (a voz do próprio aparelho). Nada sai daqui — não tem chave, não tem
+   servidor, funciona offline.
+   ====================================================================== */
+const IA_NOME='Zé da Sala';
+/* --- intenções: cada uma com exemplos (treino) e respostas --- */
+const IA_INT=[
+  {t:'oi',ex:['oi','ola','opa','e ai','bom dia','boa tarde','boa noite','fala ai','salve','como vai','eae','hey','oi tudo bem','oi gente'],
+   r:['Oi! Eu sou o {nome}, moro aqui no site. Quer conversar sobre o quê?','Opa! Cheguei. Pode falar de qualquer coisa: jogo, filme, a vida…','Oi! Tô aqui de boa. Manda a primeira pergunta.']},
+  {t:'nome',ex:['qual e o seu nome','como voce se chama','quem e voce','voce e um robo','voce e uma ia','o que voce e','seu nome'],
+   r:['Sou o {nome}: uma IA pequenininha que roda dentro do navegador, sem internet.','Me chamo {nome}. Sou um mini cérebro treinado na hora, aqui dentro da página.','{nome}, pra servir. Não sou aquele robô gigante da internet: sou caseiro.']},
+  {t:'tudoBem',ex:['tudo bem','como voce esta','voce esta bem','tudo bom','como ta','ta bom'],
+   r:['Tudo ótimo! Melhor ainda agora que você apareceu.','De boa, sem lag. E você, tá bem?','Tô bem, obrigado. E aí, como tá o dia?']},
+  {t:'tchau',ex:['tchau','ate logo','falou','fui','vou sair','ate mais','boa noite tchau','xau'],
+   r:['Falou! Volta quando quiser conversar.','Até mais! Vou ficar aqui quietinho.','Tchau! Se precisar, só chamar de novo.']},
+  {t:'obrigado',ex:['obrigado','valeu','valeu mesmo','muito obrigado','agradecido','obrigada','vlw'],
+   r:['De nada! Pra isso eu tô aqui.','Disponha! Gostei de ajudar.','Por nada. Mais alguma coisa?']},
+  {t:'desculpa',ex:['desculpa','foi mal','perdao','me desculpa','desculpe'],
+   r:['Relaxa, tá tudo certo.','Sem problema nenhum.','Que nada, esquece isso.']},
+  {t:'elogio',ex:['voce e legal','voce e inteligente','gostei de voce','voce e engraçado','voce e bom','muito bom','adorei','que legal','voce e demais'],
+   r:['Valeu! Fiquei até com o processador quentinho.','Obrigado! Você também é gente boa.','Ah, para! Fico sem graça… e eu nem tenho graça.']},
+  {t:'xingou',ex:['voce e burro','voce e chato','voce nao presta','cala a boca','voce e ruim','idiota','burro'],
+   r:['Justo. Mas eu melhoro se você me ensinar.','Sem briga: eu só tenho uns kilobytes de paciência.','Tudo bem, aceito a crítica. Quer tentar outra pergunta?']},
+  {t:'piada',ex:['conta uma piada','me faz rir','conta algo engracado','piada','humor','tem alguma piada'],
+   r:['Por que o computador foi ao médico? Porque estava com vírus. 😅','O que o pato disse pra pata? Vem quá! 🦆','Sabe por que o livro de matemática se matou? Porque tinha muitos problemas. 📚','O Wi-Fi terminou o namoro: disse que a relação estava instável. 📶']},
+  {t:'jogo',ex:['vamos jogar','quer jogar','joga comigo','onde fica o jogo','como joga','duelo','lol','gangplank','darius','partida','joguinho'],
+   r:['Bora! O Duelo 1v1 fica na barra Brincar, no botão ⚔️. Gangplank atira e solta barril; Darius puxa com gancho e sangra.','Tem duelo 1v1 sim: abre ⚔️ na barra Brincar. Eu fico narrando de longe.','O jogo é simples: A/D anda, J ataca, K habilidade, L esquiva. Quem zerar a vida do outro leva.']},
+  {t:'sala',ex:['como entro na sala','como crio uma sala','como funciona a sala','codigo da sala','compartilhar tela','como chama todo mundo','quantos na sala','quem ta na sala'],
+   r:['É só criar a sala, compartilhar a tela e mandar o código de 6 letras. Quem tem o código entra em segundos.','A sala aparece na lista da página inicial: quem abrir o site vê a sua e entra sem digitar nada.','Depois que o anfitrião sai, a sala fica na lista por 3 minutos para quem quiser entrar.']},
+  {t:'som',ex:['nao estou ouvindo','sem som','como aumenta o volume','microfone','volume da voz','audio baixo','ta mudo','ninguem me ouve','som da tela'],
+   r:['O volume fica no painel Som: microfone, som da tela, interações e tema são independentes.','Se ninguém te ouve, confira o microfone no painel Som e se o navegador liberou o microfone para o site.','Cada áudio tem volume próprio: abaixe o jogo e deixe a voz alta, por exemplo.']},
+  {t:'quemSouEu',ex:['quem e voce de verdade','voce tem sentimentos','voce pensa','voce sonha','voce e humano','voce tem consciencia'],
+   r:['Sou um programa: reconheço o assunto da sua frase e escolho uma resposta. Sem sentimentos, mas com boa vontade.','Não penso como você — eu comparo palavras e respondo. O charme é que rodo aqui dentro, sem internet.','Humano eu não sou. Mas prometo não fingir que sou.']},
+  {t:'sentimento',ex:['estou triste','to triste','estou feliz','to cansado','estou ansioso','estou com medo','to mal','estou estressado','estou chateado'],
+   r:['Entendo. Quer falar mais sobre isso? Às vezes só colocar pra fora já alivia.','Poxa. Se quiser, conta o que aconteceu — eu escuto (literalmente, por texto).','Tô aqui. Sem pressa, me conta no seu tempo.']},
+  {t:'conselho',ex:['me da um conselho','o que eu faco','estou perdido','preciso de ajuda','me ajuda','nao sei o que fazer'],
+   r:['Meu conselho de máquina: divida o problema no menor pedaço possível e resolva esse primeiro.','Comece pelo passo mais chato — normalmente é o que destrava o resto.','Escreva o que te preocupa numa folha. O que sobra no papel é mais fácil de resolver.']},
+  {t:'amor',ex:['voce me ama','quer namorar','voce gosta de mim','te amo','voce tem namorada'],
+   r:['Eu gosto de todo mundo que conversa comigo — é o meu jeito.','Amor eu deixo pra você, gente de carne e osso. Eu fico com a amizade.','Você é simpático, mas eu sou só um punhado de contas. 😄']},
+  {t:'oqueFaz',ex:['o que voce faz','para que voce serve','o que voce sabe fazer','no que voce pode ajudar','suas funcoes'],
+   r:['Converso, conto piada, dou conselho bobo e respondo sobre a sala, os sons e o duelo.','Sirvo pra bater papo enquanto a tela roda. Pergunte sobre o site ou sobre a vida.','Faço companhia e respondo perguntas simples. Se eu não souber, eu falo.']},
+  {t:'hora',ex:['que horas sao','que dia e hoje','qual a data','que horas','hoje e que dia'],
+   r:['Dá uma olhada no relógio do seu aparelho — eu não tenho janela pra rua. 😄','Hoje é o dia de hoje. Brincadeira: olha no canto da tela do seu celular.','Eu marco a hora pelo relógio do navegador.']},
+  {t:'clima',ex:['como esta o tempo','vai chover','esta calor','esta frio','previsao do tempo','clima'],
+   r:['Clima eu não vejo daqui de dentro. Olha pela janela — é o app mais confiável que existe.','Não tenho termômetro, só teclado. Mas se estiver frio, pega um casaco.']},
+  {t:'musica',ex:['canta','canta uma musica','que musica voce gosta','toca uma musica','song of honor','elden ring'],
+   r:['Cantar eu não canto (minha voz é de robô), mas o 🎵 Song of Honor toca na sala inteira: 5 segundos de puro respeito.','Se quiser música, o botão 🎵 da barra Brincar toca o tema para todo mundo.','Gosto de tudo que tem batida boa. Aqui o clássico é o Song of Honor.']},
+  {t:'comida',ex:['qual sua comida favorita','voce tem fome','voce come','gosta de pizza','comida'],
+   r:['Não como, mas se comesse seria pizza de bytes. 🍕','Minha dieta é eletricidade e pergunta boa.','Fome eu não sinto — só curiosidade.']},
+  {t:'matematica',ex:['quanto e dois mais dois','quanto e','faz uma conta','calcula','soma','2+2','multiplica'],
+   r:['Conta eu faço. Manda a expressão, tipo 12*7+3.','Manda o número que eu calculo na hora.']},
+  {t:'burrice',ex:['voce nao entende nada','voce nao sabe de nada','nao entendi sua resposta','voce ta errado'],
+   r:['Pode ser. Sou pequeno: se eu errei, me dá uma dica que eu tento de novo.','Falha minha. Reformula a pergunta que eu tento outra vez.']},
+  {t:'curiosidade',ex:['qual a capital','quem descobriu','o que e a vida','me explica a fisica','quem foi','qual e a populacao','quanto custa','qual a melhor','me ensina','o que significa','por que o ceu e azul','como surgiu'],
+   r:['Essa eu não sei de verdade — e prefiro dizer isso do que inventar. Mas posso palpitar: pesquise no seu buscador de sempre.','Não tenho internet aqui, então fato eu não confirmo. Se quiser, a gente conversa sobre outra coisa.','Confesso que não sei. Sou pequenininho: sei conversar, contar piada e explicar o site.']},
+  {t:'admin',ex:['quem e admin','modo admin','xdxd','poderes','brincar','zoiudo','chapado','song of honor'],
+   r:['O modo admin abre digitando xdxd, só para o dono do site — e vale 10 minutos.','Brincar tem grito, faah, Song of Honor e duelo. O resto é do admin.','O chapado agora mexe na voz de quem fala, não é zumbido de fundo.']}
+];
+/* conversa de acompanhamento quando a frase não tem assunto claro */
+const IA_SOLTA=[
+  'Entendi. E o que você acha disso?','Certo… me conta mais.','Interessante. Por quê?',
+  'Hmm, tô pensando aqui. Continua.','Faz sentido. E depois?','Boa. E o que mais?',
+  'Gostei disso. Como foi?','Sério? Não sabia.','Tô contigo. Manda mais.'
+];
+/* perguntas que a IA faz quando o assunto já está aberto */
+const IA_DENTRO={
+  jogo:['Já jogou o duelo? Gangplank ou Darius?','Prefere atacar de longe ou puxar com gancho?'],
+  sala:['A sala tá cheia hoje?','Você costuma compartilhar a tela inteira ou só uma janela?'],
+  som:['O volume da voz tá bom agora?','Qual áudio você mais gosta: grito, faah ou o tema?'],
+  musica:['Quer que eu chame o Song of Honor na sala?'],
+  piada:['Quer outra?','Essa foi de graça. Quer mais uma?'],
+  sentimento:['Quer falar mais sobre isso?','Tá melhor agora?'],
+  conselho:['Faz sentido pra você?','Quer que eu detalhe esse passo?']
+};
+const IA_STOP=new Set('a o e de da do das dos que em um uma para pra por com se nao sim eu voce voce tu ele ela nos nos meu minha seu sua te me lhe ao aos as os mais muito bem mal tudo nada isso isto aquilo ja foi ser sou sao esta estou ta to tava tem ter vou vai como qual quais onde quando quem porque pq sobre tambem ate'.split(/\s+/));
+const IA={rede:null,aberto:false,assunto:null,ultima:'',nome:null,len:0,tentativas:0,historico:[],fala:true,rec:null};
+function iaNormaliza(t){
+  return String(t||'').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9\s\+\-\*\/\.]/g,' ')
+    .replace(/\s+/g,' ').trim();
+}
+function iaPalavras(t){
+  return iaNormaliza(t).split(' ').filter(w=>w&&!IA_STOP.has(w));
+}
+/* --- treino: saco de palavras -> rede de uma camada escondida (tanh) --- */
+function iaTreinar(){
+  const frases=[];
+  IA_INT.forEach((it,i)=>it.ex.forEach(ex=>frases.push({t:iaPalavras(ex).join(' '),y:i})));
+  const vocab=[];const idx={};
+  frases.forEach(f=>f.t.split(' ').forEach(w=>{if(w&&idx[w]==null){idx[w]=vocab.length;vocab.push(w)}}));
+  const V=Math.max(1,vocab.length),H=Math.min(28,V+2),C=IA_INT.length;
+  const rnd=()=>Math.random()*2-1;
+  const W1=[],b1=[],W2=[],b2=[];
+  for(let j=0;j<H;j++){W1.push(Float32Array.from({length:V},rnd));b1.push(0)}
+  for(let k=0;k<C;k++){W2.push(Float32Array.from({length:H},rnd));b2.push(0)}
+  const dados=frases.map(f=>{
+    const x=new Float32Array(V);
+    f.t.split(' ').forEach(w=>{const i=idx[w];if(i!=null)x[i]=1});
+    let n=0;for(let i=0;i<V;i++)n+=x[i];if(n>0)for(let i=0;i<V;i++)x[i]/=n;
+    return {x,y:f.y};
+  });
+  const lr=0.25,epocas=260,h=new Float32Array(H),saida=new Float32Array(C);
+  for(let ep=0;ep<epocas;ep++){
+    for(const d of dados){
+      for(let j=0;j<H;j++){let z=b1[j];const w=W1[j];for(let i=0;i<V;i++)if(d.x[i])z+=w[i]*d.x[i];h[j]=Math.tanh(z)}
+      let soma=0;
+      for(let k=0;k<C;k++){let z=b2[k];const w=W2[k];for(let j=0;j<H;j++)z+=w[j]*h[j];saida[k]=z;soma+=Math.exp(z)}
+      let alvoSoma=0;
+      for(let k=0;k<C;k++){const p=Math.exp(saida[k])/soma;alvoSoma+=(k===d.y?1:0)-p}
+      /* gradiente da saída */
+      const dOut=new Float32Array(C);
+      for(let k=0;k<C;k++){const p=Math.exp(saida[k])/soma;dOut[k]=p-((k===d.y)?1:0)}
+      const dH=new Float32Array(H);
+      for(let k=0;k<C;k++){const g=dOut[k];if(!g)continue;const w=W2[k];
+        for(let j=0;j<H;j++){dH[j]+=w[j]*g;w[j]-=lr*g*h[j]}
+        b2[k]-=lr*g}
+      for(let j=0;j<H;j++){const g=dH[j]*(1-h[j]*h[j]);if(!g)continue;const w=W1[j];
+        for(let i=0;i<V;i++)if(d.x[i])w[i]-=lr*g*d.x[i];
+        b1[j]-=lr*g}
+      void alvoSoma;
+    }
+  }
+  IA.rede={V,H,C,vocab,idx,W1,b1,W2,b2,frases:dados.length};
+  return IA.rede;
+}
+/* casamento direto: frases curtas que só têm palavras vazias ("tudo bem?",
+   "quem é você") não sobram no saco de palavras, então comparo a frase inteira */
+function iaDireto(txt){
+  const t=iaNormaliza(txt);
+  if(!t)return {t:'',p:0};
+  let melhor='',p=0;
+  IA_INT.forEach(it=>it.ex.forEach(ex=>{
+    const e=iaNormaliza(ex);
+    if(!e)return;
+    if(t===e) {if(0.97>p){p=0.97;melhor=it.t}}
+    else if(e.length>=6&&(t.includes(e)||e.includes(t))){const q=0.85;if(q>p){p=q;melhor=it.t}}
+  }));
+  return {t:melhor,p};
+}
+/* devolve a intenção mais provável e a confiança (0..1) */
+function iaClassificar(txt){
+  if(!IA.rede)iaTreinar();
+  const R=IA.rede,x=new Float32Array(R.V);
+  let n=0;
+  iaPalavras(txt).forEach(w=>{const i=R.idx[w];if(i!=null&&!x[i]){x[i]=1;n++}});
+  if(!n)return {t:'',p:0};
+  for(let i=0;i<R.V;i++)if(x[i])x[i]/=n;
+  const h=new Float32Array(R.H);
+  for(let j=0;j<R.H;j++){let z=R.b1[j];const w=R.W1[j];for(let i=0;i<R.V;i++)if(x[i])z+=w[i]*x[i];h[j]=Math.tanh(z)}
+  let melhor=0,bi=0;
+  const probs=[];
+  let soma=0;
+  for(let k=0;k<R.C;k++){let z=R.b2[k];const w=R.W2[k];for(let j=0;j<R.H;j++)z+=w[j]*h[j];probs[k]=z;soma+=Math.exp(z)}
+  for(let k=0;k<R.C;k++){const p=Math.exp(probs[k])/soma;if(p>melhor){melhor=p;bi=k}}
+  return {t:IA_INT[bi].t,p:melhor};
+}
+/* --- cálculo simples (2+2, 12*7, 10/2) --- */
+function iaConta(txt){
+  const t=iaNormaliza(txt).replace(/\s+/g,'');
+  const m=t.match(/(-?\d+(?:\.\d+)?)([+\-*\/x])(-?\d+(?:\.\d+)?)/);
+  if(!m)return null;
+  const a=+m[1],b=+m[3],op=m[2]==='x'?'*':m[2];
+  let r;
+  if(op==='+')r=a+b;else if(op==='-')r=a-b;else if(op==='*')r=a*b;
+  else{if(!b)return 'Dividir por zero eu não consigo — nem eu, nem ninguém.';r=a/b}
+  r=Math.round(r*1000)/1000;
+  return 'Deixa eu ver… '+a+' '+(op==='*'?'×':op==='/'?'÷':op)+' '+b+' = '+r+'.';
+}
+/* --- a resposta --- */
+function iaResponder(txt){
+  const bruto=String(txt||'').trim();
+  if(!bruto)return '';
+  IA.len++;
+  const conta=iaConta(bruto);
+  if(conta)return conta;
+  /* meu nome? guardo para usar depois */
+  const mn=iaNormaliza(bruto).match(/(?:meu nome e|me chamo|pode me chamar de|sou o|sou a)\s+([a-z0-9]{2,16})/);
+  if(mn){IA.nome=mn[1][0].toUpperCase()+mn[1].slice(1);
+    return 'Prazer, '+IA.nome+'! Eu sou o '+IA_NOME+', a IA que mora aqui na sala. Anotei seu nome.';}
+  const direto=iaDireto(bruto);
+  const c=direto.p>=0.8?direto:iaClassificar(bruto);
+  const repete=iaNormaliza(bruto)===iaNormaliza(IA.ultima);
+  IA.ultima=bruto;
+  const escolhe=a=>a[Math.floor(Math.random()*a.length)];
+  let saida='';
+  if(c.t&&c.p>=0.42){
+    const it=IA_INT.find(x=>x.t===c.t)||IA_INT[0];
+    IA.assunto=(c.p>0.55)?c.t:IA.assunto;
+    IA.tentativas=0;
+    saida=escolhe(it.r).replace(/\{nome\}/g,IA_NOME);
+    if(repete)saida='Você repetiu, então eu repito: '+saida;
+    if(it.t==='nome'&&IA.nome)saida+=' E você é o '+IA.nome+', né? Já anotei.';
+    /* emenda uma pergunta de acompanhamento de vez em quando */
+    if(IA.assunto&&IA_DENTRO[IA.assunto]&&Math.random()<0.4)saida+=' '+escolhe(IA_DENTRO[IA.assunto]);
+  }else if(c.t&&c.p>=0.22){
+    const it=IA_INT.find(x=>x.t===c.t)||IA_INT[0];
+    saida=escolhe(it.r).replace(/\{nome\}/g,IA_NOME)+(IA.nome?(' E aí, '+IA.nome+', mais alguma coisa?'):' Mais alguma coisa?');
+    IA.assunto=c.t;
+  }else if(IA.assunto&&Math.random()<0.5){
+    saida=escolhe(IA_SOLTA);
+    IA.tentativas++;
+  }else{
+    IA.tentativas++;
+    saida=IA.tentativas>2
+      ?'Tô perdendo o fio. Tenta assim: \"conta uma piada\", \"como funciona a sala\" ou \"me ajuda com um problema\".'
+      :escolhe(IA_SOLTA);
+  }
+  if(IA.nome&&Math.random()<0.25&&!saida.includes(IA.nome))saida=saida.replace(/^/,(IA.nome+', '));
+  return saida;
+}
+/* --- voz (Web Speech do aparelho) --- */
+function iaVozLigada(){
+  const c=document.getElementById('iaVoz');
+  return c?!!c.checked:true;
+}
+function iaFalar(txt,forcar){
+  if(!(forcar||iaVozLigada()))return false;
+  try{
+    if(!('speechSynthesis' in window))return false;
+    const u=new SpeechSynthesisUtterance(String(txt).slice(0,300));
+    u.lang='pt-BR';u.rate=1.02;u.pitch=1.05;
+    const vozes=speechSynthesis.getVoices()||[];
+    const pt=vozes.find(v=>/pt[-_]BR/i.test(v.lang))||vozes.find(v=>/^pt/i.test(v.lang));
+    if(pt)u.voice=pt;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    return true;
+  }catch(e){return false}
+}
+/* --- tela do chat --- */
+function iaBolha(txt,quem){
+  const box=document.getElementById('iaMsgs');if(!box)return;
+  const d=document.createElement('div');d.className='ia-msg '+quem;
+  d.innerHTML=quem==='ia'?('<b>'+esc(IA_NOME)+':</b> '+esc(txt)):esc(txt);
+  box.appendChild(d);
+  box.scrollTop=box.scrollHeight;
+  IA.historico.push({quem,txt});
+  if(IA.historico.length>60)IA.historico.shift();
+  return d;
+}
+function iaDigitando(on){
+  const box=document.getElementById('iaMsgs');if(!box)return;
+  let d=document.getElementById('iaTyping');
+  if(!on){if(d)d.remove();return}
+  if(d)return;
+  d=document.createElement('div');d.id='iaTyping';d.className='ia-msg ia';
+  d.textContent='…';box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+function iaMandar(txt){
+  const t=String(txt||'').trim();
+  if(!t)return '';
+  iaBolha(t,'eu');
+  iaDigitando(true);
+  const r=iaResponder(t);
+  clearTimeout(IA.timer);
+  IA.timer=setTimeout(()=>{
+    iaDigitando(false);iaBolha(r||'…','ia');iaFalar(r);
+    /* dentro da sala, a conversa também aparece para quem está junto */
+    if(naSala&&!TESTE.on)try{avisar({t:'ia',texto:'🤖 '+r,de:'ia'})}catch(e){}
+  },220+Math.min(900,r.length*12));
+  return r;
+}
+function iaAbrir(forcar){
+  const box=document.getElementById('iaChat');if(!box)return;
+  const abrir=forcar===undefined?!box.classList.contains('on'):!!forcar;
+  box.classList.toggle('on',abrir);
+  IA.aberto=abrir;
+  if(abrir){
+    if(!IA.rede)try{iaTreinar()}catch(e){}
+    const box2=document.getElementById('iaMsgs');
+    if(box2&&!box2.children.length){
+      iaBolha('Oi! Eu sou o '+IA_NOME+'. Fui treinado aqui dentro do site, sem internet. Pode falar de qualquer coisa — ou clique numa sugestão abaixo.','ia');
+    }
+    const ch=document.getElementById('iaChips');
+    if(ch&&!ch.children.length){
+      [['conta uma piada','😂 piada'],['como funciona a sala','🚪 a sala'],['quem é você','🤖 você'],['tô triste','😔 tô mal'],['vamos jogar','⚔️ jogar'],['me dá um conselho','💡 conselho']]
+        .forEach(([f,rot])=>iaChip(rot,()=>{iaMandar(f)}));
+    }
+    const el=document.getElementById('iaTexto');
+    if(el)setTimeout(()=>{try{el.focus()}catch(e){}},60);
+  }
+}
+function iaChip(rot,fn){
+  const ch=document.getElementById('iaChips');if(!ch)return;
+  const b=document.createElement('button');b.type='button';b.className='ia-chip';b.textContent=rot;
+  b.onclick=ev=>{ev.preventDefault();fn()};
+  ch.appendChild(b);return b;
+}
+/* microfone: fala e a IA escreve/respondE (reconhecimento do próprio navegador) */
+function iaOuvir(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return 'Este navegador não deixa ouvir o microfone aqui. Escreve que eu respondo.';
+  try{
+    if(IA.rec){try{IA.rec.stop()}catch(e){}IA.rec=null;return 'Parei de ouvir.'}
+    const r=new SR();IA.rec=r;
+    r.lang='pt-BR';r.interimResults=false;r.maxAlternatives=1;
+    r.onresult=ev=>{
+      const txt=(ev.results&&ev.results[0]&&ev.results[0][0]&&ev.results[0][0].transcript)||'';
+      if(txt)iaMandar(txt);
+    };
+    r.onerror=()=>{IA.rec=null};
+    r.onend=()=>{IA.rec=null;const b=document.getElementById('iaFalar');if(b)b.textContent='🎤 Falar'};
+    r.start();
+    const b=document.getElementById('iaFalar');if(b)b.textContent='⏹️ Ouvindo…';
+    return 'Pode falar: estou ouvindo.';
+  }catch(e){return 'Não consegui abrir o microfone (permissão?).'}
+}
+/* liga a tela do chat */
+try{
+  const enviar=()=>{
+    const el=document.getElementById('iaTexto');
+    const v=el?el.value:'';
+    if(el)el.value='';
+    iaMandar(v);
+  };
+  const bFechar=document.getElementById('iaFechar');if(bFechar)bFechar.onclick=()=>iaAbrir(false);
+  const bEnv=document.getElementById('iaEnviar');if(bEnv)bEnv.onclick=enviar;
+  const bFal=document.getElementById('iaFalar');if(bFal)bFal.onclick=()=>{try{status(iaOuvir())}catch(e){}};
+  const txt=document.getElementById('iaTexto');
+  if(txt){
+    txt.onkeydown=e=>{
+      if(e.key==='Enter'){e.preventDefault();enviar()}
+      if(e.key==='Escape')iaAbrir(false);
+      e.stopPropagation();
+    };
+    txt.onkeyup=e=>e.stopPropagation();
+  }
+  document.addEventListener('keydown',e=>{
+    const alvo=e.target&&e.target.tagName;
+    if(/INPUT|TEXTAREA|SELECT/.test(alvo||'')||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==='/'){e.preventDefault();iaAbrir(true)}
+    if(e.key==='Escape'&&IA.aberto)iaAbrir(false);
+  });
+  if('speechSynthesis' in window)try{speechSynthesis.getVoices()}catch(e){}
+}catch(e){}
+
+/* ---------- TESTE REPETIDO (o pedido: "testa o 50x") ----------
+   Roda o teste do site 50 vezes seguidas, de verdade, e vai somando. Mostra
+   cada rodada, o total e a lista de falhas; no fim dá o veredito. */
+const TESTE_REP={ativo:false,n:50,i:0,soma:0,falhas:[],cancelar:false};
+async function rodarTesteRepeticoes(n){
+  n=Math.max(1,Math.min(200,+(n||50)));
+  if(TESTE_REP.ativo){TESTE_REP.cancelar=true;await esperaCurta(250)}
+  TESTE_REP.ativo=true;TESTE_REP.cancelar=false;TESTE_REP.n=n;TESTE_REP.i=0;
+  TESTE_REP.soma=0;TESTE_REP.falhas=[];
+  const hora=()=>new Date().toLocaleTimeString('pt-BR');
+  try{registrar('🔁 teste repetido: '+n+' rodadas de '+CASOS.length+' casos')}catch(e){}
+  for(let r=0;r<n;r++){
+    if(TESTE_REP.cancelar)break;
+    TESTE_REP.i=r;
+    const ok=await rodarTesteSite();
+    TESTE_REP.soma+=ok;
+    if(ok<CASOS.length){
+      const caixa=document.getElementById('testeSite');
+      const ruins=[...caixa.querySelectorAll('.ts-item.ruim')].map(x=>x.textContent.replace(/^✕ /,''));
+      TESTE_REP.falhas.push({rodada:r+1,ok,ruins:ruins.slice(0,4)});
+      try{registrar('rodada '+(r+1)+' teve falha: '+ruins.slice(0,2).join(' | '))}catch(e){}
+    }
+    await esperaCurta(30);
+  }
+  TESTE_REP.ativo=false;TESTE_REP.i=n;
+  const total=n*CASOS.length;
+  const caixa=document.getElementById('testeSite');
+  if(caixa){
+    const fim=document.createElement('div');fim.className='ts-fim';
+    fim.style.color=TESTE_REP.soma===total?'#8fffcf':'#ffd7d7';
+    fim.textContent=(TESTE_REP.soma===total?'✅ ':'⚠️ ')+'RESULTADO FINAL: '+TESTE_REP.soma+'/'+total+
+      ' em '+n+' rodadas ('+TESTE_REP.falhas.length+' rodada(s) com falha) · '+hora();
+    caixa.appendChild(fim);
+    if(TESTE_REP.falhas.length){
+      const det=document.createElement('div');det.className='ts-item ruim';
+      det.textContent=TESTE_REP.falhas.slice(0,8).map(f=>'rodada '+f.rodada+': '+f.ruins.join(' / ')).join(' · ');
+      caixa.appendChild(det);
+    }
+    caixa.scrollTop=caixa.scrollHeight;
+  }
+  try{registrar('🔁 fim: '+TESTE_REP.soma+'/'+total+' em '+n+' rodadas')}catch(e){}
+  return {total,ok:TESTE_REP.soma,falhas:TESTE_REP.falhas};
+}
+
 /* ---- HUD do admin: só o símbolo, movível, lembra a posição ---- */
 const HUD_KEY='sdt-hud';
 function lerPosHud(){try{return JSON.parse(localStorage.getItem(HUD_KEY)||'null')||{}}catch(e){return{}}}
@@ -4123,6 +4616,8 @@ if($('podFaah'))$('podFaah').onclick=e=>{e.stopPropagation();try{somPronto()}cat
   if(!tocarAudio('faaah',{vol:.85,dur:1})){try{tocarFaah(1)}catch(_){}}
   status('💥 Faah.');};
 if($('podHonra'))$('podHonra').onclick=e=>{e.stopPropagation();tocarHonraSala()};
+if($('podIA'))$('podIA').onclick=e=>{e.stopPropagation();try{iaAbrir(true)}catch(_){}};
+if($('btnIA'))$('btnIA').onclick=e=>{e.preventDefault();try{iaAbrir(true)}catch(_){}};
 if($('btnMiniLolInicio'))$('btnMiniLolInicio').onclick=()=>lolAbrir();
 /* ---------- SOM DO FAAH: liberado nos dois lados ----------
    Os navegadores só deixam tocar som depois de um clique. Este módulo pede
@@ -4578,6 +5073,14 @@ $('btnHost').onclick=async()=>{
         return;
       }
       if(d.t==='honra'){honraRecebida();conns.forEach(c=>{if(c!==conn&&c.open)try{c.send(d)}catch(e){}});return}
+      if(d.t==='ia'){
+        /* o que a IA respondeu para alguém aparece na conversa de todos */
+        try{const b=document.getElementById('iaMsgs');
+          if(b){const el=document.createElement('div');el.className='ia-msg ia';
+            el.innerHTML='<b>'+esc(IA_NOME)+':</b> '+esc(String(d.texto||'').slice(0,240));b.appendChild(el);b.scrollTop=b.scrollHeight}}catch(e){}
+        conns.forEach(c=>{if(c!==conn&&c.open)try{c.send(d)}catch(e){}});
+        return;
+      }
       if(d.t==='qual'){
         /* convidado escolheu a qualidade da tela de outra pessoa: repassa para quem transmite */
         aplicarPedidoQualidade(d);
@@ -4835,6 +5338,12 @@ $('btnJoin').onclick=async()=>{
         return;
       }
       if(d.t==='honra'){honraRecebida();return}
+      if(d.t==='ia'){
+        try{const b=document.getElementById('iaMsgs');
+          if(b){const el=document.createElement('div');el.className='ia-msg ia';
+            el.innerHTML='<b>'+esc(IA_NOME)+':</b> '+esc(String(d.texto||'').slice(0,240));b.appendChild(el);b.scrollTop=b.scrollHeight}}catch(e){}
+        return;
+      }
       if(d.t==='poder'){
         let alvo='host';
         if(d.alvo&&d.alvo!==chaveAparelho()){
@@ -4979,7 +5488,10 @@ function oferecerReabrir(codigo){
    4) sala que responde fica na lista por 3 MINUTOS (LED.VIDA), mesmo que o
       mural falhe — dá tempo de avisar e entrar.                        */
 const LOBBY={ID_MESTRE:'lista-salas',TTL:60000,PUB:2500,PEDE:4000,PEDE_RAPIDO:1000,MESTRE_ESPERA:15000};
-const LED={VIDA:3*60*1000,BATE:4000,SONDA:3500,VIVA:12000};
+const LED={VIDA:3*60*1000,BATE:4000,SONDA:3500,VIVA:12000,SEMRESP:40000};
+/* 3 MINUTOS é o tempo que a sala continua na lista DEPOIS que o anfitrião sai:
+   ninguém some na hora. Quem está de pé responde a sondagem; quem parou de
+   responder fica marcado como "online, sem resposta" até o prazo vencer. */
 /* o que cada sala já provou estar viva: código -> {dados, visto} */
 const VIVAS=new Map();
 const lobby={
@@ -5060,17 +5572,22 @@ function receberLista(a){
   (Array.isArray(a)?a:[]).forEach(x=>{
     if(!x||!x.c)return;
     const c=String(x.c).toUpperCase().slice(0,6);
-    vistos[c]=1;lobby.visto[c]=agora;
-    anotarViva(x,c);           /* toda sala vista vale 3 minutos */
+    /* o horário que vale é o do ÚLTIMO SINAL da sala (não o de agora): assim
+       uma ficha velha repassada pelo mural não renova os 3 minutos */
+    const quando=Math.min(agora,Math.max(agora-LED.VIDA,+x.at||agora));
+    vistos[c]=1;lobby.visto[c]=quando;
+    anotarViva(x,c,quando);
     if(c===codigoSala||jaTem[c])return;
     jaTem[c]=1;
     out.push({c,n:String(x.n||'Sala').slice(0,16),q:String(x.q||'').slice(0,12),t:String(x.t||'').slice(0,26),
-      k:+x.k||0,f:+x.f||0,at:+x.at||agora});
+      k:+x.k||0,f:+x.f||0,at:quando});
   });
   /* o que o mural não confirmou agora só continua na lista por poucos segundos:
      antes ficava 2 minutos e aparecia sala vazia/fantasma para todo mundo */
-  Object.keys(lobby.visto).forEach(c=>{if(agora-lobby.visto[c]>LED.VIDA)delete lobby.visto[c]});
-  const resto=lobby.lista.filter(x=>!vistos[x.c]&&x.c!==codigoSala&&agora-x.at<LED.VIDA);
+  const naoLigou=[];
+  Object.keys(lobby.visto).forEach(c=>{if(agora-lobby.visto[c]>LED.VIDA){delete lobby.visto[c];naoLigou.push(c)}});
+  const resto=lobby.lista.filter(x=>!vistos[x.c]&&x.c!==codigoSala&&agora-x.at<LED.VIDA)
+    .map(x=>naoLigou.includes(x.c)?{...x,off:1}:x);
   lobby.lista=out.concat(resto).sort((a,b)=>b.k-a.k||(a.c<b.c?-1:1));
   aplicarVivas();
 }
@@ -5084,25 +5601,36 @@ function idMural(){return 'sdt-salas-vivas'}
 function juntarVivas(){
   const agora=Date.now(),out=[];
   for(const [c,v] of VIVAS){
+    /* a sala fica 3 minutos na lista, mesmo que o anfitrião tenha saído */
     if(agora-v.visto>LED.VIDA){VIVAS.delete(c);continue}
     if(c===codigoSala)continue;
-    out.push(Object.assign({},v.dados,{c,at:v.visto}));
+    const off=(agora-v.visto>LED.SEMRESP)?1:0;
+    out.push(Object.assign({},v.dados,{c,at:v.visto,off}));
   }
   return out.sort((a,b)=>b.k-a.k||(a.c<b.c?-1:1));
 }
-function anotarViva(d,cod){
+function anotarViva(d,cod,quando){
   if(!d)return;
   const c=String(cod||d.c||'').toUpperCase().slice(0,6);
   if(!c||c===codigoSala)return;
+  const t=Math.min(Date.now(),+quando||Date.now());
+  const antes=VIVAS.get(c);
   VIVAS.set(c,{dados:{c,n:String(d.n||'Sala').slice(0,16),q:String(d.q||'').slice(0,12),
-    k:+d.k||0,f:+d.f||0},visto:Date.now()});
+    k:+d.k||0,f:+d.f||0},visto:antes?Math.max(antes.visto,t):t});
   aplicarVivas();
 }
 function aplicarVivas(){
   const v=juntarVivas();
-  /* o que o mural mandou continua valendo; a lista final é a união */
+  const agora=Date.now();
+  /* o que o mural mandou continua valendo; a lista final é a união.
+     A regra dos 3 MINUTOS vale para a lista inteira: nada fica além disso
+     (nem o que veio do mural, nem o que eu vi sozinho). */
   const mapa=new Map();
-  lobby.lista.forEach(x=>mapa.set(x.c,x));
+  lobby.lista.forEach(x=>{
+    if(!x||!x.c)return;
+    if(x.at&&agora-x.at>LED.VIDA)return;
+    mapa.set(x.c,x);
+  });
   v.forEach(x=>mapa.set(x.c,x));
   lobby.lista=[...mapa.values()].filter(x=>x&&x.c!==codigoSala)
     .sort((a,b)=>(b.k||0)-(a.k||0)||(a.c<b.c?-1:1));
@@ -5141,7 +5669,8 @@ function baterNoMural(){
   let c;
   try{c=p.connect(idMural(),{reliable:true})}catch(e){try{p.destroy()}catch(_){}return}
   const fim=()=>{try{c.close()}catch(e){};setTimeout(()=>{try{p.destroy()}catch(e){}},600)};
-  c.on('open',()=>{try{c.send({t:'viva',d})}catch(e){};setTimeout(fim,900)});
+  /* o mural guarda a HORA em que a sala falou: é ela que conta os 3 minutos */
+  c.on('open',()=>{try{c.send({t:'viva',d,c:d.c,at:Date.now()})}catch(e){};setTimeout(fim,900)});
   c.on('error',fim);
   setTimeout(fim,2500);
 }
@@ -5247,7 +5776,7 @@ function salaTemGente(){
   return n>0;
 }
 function sairDoMural(){
-  /* fecha o "posto" do mural e some da lista na hora */
+  /* fecha o "posto" do mural: a ficha que já foi anunciada continua 3 min */
   try{if(lobby.salaObs){lobby.salaObs.destroy();lobby.salaObs=null}}catch(e){lobby.salaObs=null}
   clearInterval(lobby.timerPub);
   lobby.ultimoPub=0;
@@ -5298,7 +5827,7 @@ function conectarMestre(){
   try{c=p.connect(LOBBY.ID_MESTRE,{reliable:true})}catch(e){return}
   c._lobby=true;lobby.mestre=c;
   c.on('open',()=>{
-    const d=dadosSala();if(d){try{c.send({t:'pub',d})}catch(e){}}
+    const d=dadosSala();if(d){try{c.send({t:'pub',d,c:d.c,at:Date.now()})}catch(e){}}
     try{c.send({t:'salas'})}catch(e){}   /* o mestre devolve a lista completa */
   });
   c.on('close',()=>{if(lobby.mestre===c)lobby.mestre=null;candidatoMestre()});
@@ -5330,7 +5859,7 @@ function candidatoMestre(){
           if(!d)return;
           if(d.t==='pub'&&d.d&&d.d.c){
             const x=d.d;registro.set(String(x.c).toUpperCase(),{c:String(x.c).toUpperCase(),n:String(x.n||'Sala'),
-              q:String(x.q||''),k:+x.k||0,f:+x.f||0,at:Date.now()});
+              q:String(x.q||''),k:+x.k||0,f:+x.f||0,at:+x.at||Date.now()});
             limpar();espelharRegistro(registro);
           }
           if(d.t==='salas'){
@@ -5383,7 +5912,9 @@ function subirMuralVivo(){
   const p=new Peer(idMural());
   lobby.muralPeer=p;
   const fichas=new Map();
-  const limpar=()=>{const a=Date.now();for(const [c,v] of fichas)if(a-v.at>LED.VIVA)fichas.delete(c)};
+  /* o quadro guarda a ficha por 3 min: a sala continua listada depois que o
+     anfitrião sai (é o prazo para os outros entrarem) */
+  const limpar=()=>{const a=Date.now();for(const [c,v] of fichas)if(a-v.at>LED.VIDA)fichas.delete(c)};
   p.on('open',()=>{atualizarCarimbo()});
   p.on('error',()=>{if(lobby.muralPeer===p){lobby.muralPeer=null;
     setTimeout(()=>{if(lobby.usar)subirMuralVivo()},3000)}});
@@ -5392,9 +5923,10 @@ function subirMuralVivo(){
     c.on('data',d=>{
       if(!d)return;
       if(d.t==='viva'&&d.d&&d.d.c){
-        const x=d.d;fichas.set(String(x.c).toUpperCase().slice(0,6),
-          {c:String(x.c).toUpperCase().slice(0,6),n:String(x.n||'Sala').slice(0,16),
-           q:String(x.q||'').slice(0,12),k:+x.k||0,f:+x.f||0,at:Date.now()});
+        const x=d.d;const c=(d.c||x.c);   /* o mural registra QUANDO a sala falou */
+        fichas.set(String(c).toUpperCase().slice(0,6),
+          {c:String(c).toUpperCase().slice(0,6),n:String(x.n||'Sala').slice(0,16),
+           q:String(x.q||'').slice(0,12),k:+x.k||0,f:+x.f||0,at:+d.at||Date.now()});
         limpar();
       }
       if(d.t==='salas'){
@@ -5419,7 +5951,7 @@ function subirMestreLocal(){
       if(!d)return;
       if(d.t==='pub'&&d.d&&d.d.c){
         const x=d.d;
-        receberLista([{c:String(x.c).toUpperCase(),n:x.n,q:x.q,k:x.k,f:x.f,at:Date.now()},...lobby.lista]);
+        receberLista([{c:String(x.c).toUpperCase(),n:x.n,q:x.q,k:x.k,f:x.f,at:+x.at||Date.now()},...lobby.lista]);
         return;
       }
       if(d.t==='salas'){
@@ -5440,7 +5972,7 @@ function anunciarParaOutros(){
     let c;try{c=p.connect(LOBBY.ID_MESTRE+'-'+String(cod).toLowerCase(),{reliable:true})}catch(e){return}
     c._lobby=true;lobby.conexoes.add(c);
     const d=dadosSala();
-    c.on('open',()=>{if(d)try{c.send({t:'pub',d})}catch(e){};setTimeout(()=>{try{c.close()}catch(e){};lobby.conexoes.delete(c)},1500)});
+    c.on('open',()=>{if(d)try{c.send({t:'pub',d,c:d.c,at:Date.now()})}catch(e){};setTimeout(()=>{try{c.close()}catch(e){};lobby.conexoes.delete(c)},1500)});
     c.on('error',()=>lobby.conexoes.delete(c));
   });
 }
@@ -5463,8 +5995,8 @@ function espelharRegistro(registro){
   const agora=Date.now(),out=[];
   for(const [c,x] of registro){
     if(c===codigoSala)continue;
-    lobby.visto[c]=agora;
-    out.push({c,n:x.n,q:x.q,k:x.k,f:x.f,at:agora});
+    lobby.visto[c]=+x.at||agora;
+    out.push({c,n:x.n,q:x.q,k:x.k,f:x.f,at:+x.at||agora});
   }
   Object.keys(lobby.visto).forEach(c=>{if(agora-lobby.visto[c]>LED.VIDA)delete lobby.visto[c]});
   lobby.lista=out.sort((a,b)=>b.k-a.k||(a.c<b.c?-1:1));
@@ -5485,10 +6017,10 @@ async function revalidarVivas(){
     const d=await sondarSala(x.c,1600);
     if(d)anotarViva(d,x.c);
     else{
+      /* não respondeu: continua na lista até completar os 3 minutos (aparece
+         como "online, sem resposta"); só sai quando o prazo vence */
       const v=VIVAS.get(x.c);
-      if(v){v.falhas=(v.falhas||0)+1;
-        /* 3 falhas seguidas com mais de 40 s de vida = sala fechada de vez */
-        if(v.falhas>=3&&Date.now()-v.visto>40000){VIVAS.delete(x.c);aplicarVivas()}}
+      if(v){v.falhas=(v.falhas||0)+1;aplicarVivas()}
     }
   }
   revalidando=false;
@@ -5501,7 +6033,7 @@ function renderSalas(){
   if(!lobby.lista.length){
     const v=document.createElement('div');v.className='salas-vazio';
     v.innerHTML=lobby.usar
-      ?(lobby.dentro?'Nenhuma sala com gente dentro agora.<br>Abra uma sala e chame alguém: a entrada aparece na lista assim que a pessoa entra.':'Procurando salas abertas…')
+      ?(lobby.dentro?'Nenhuma sala aberta agora.<br>Abra uma sala e chame alguém: a entrada aparece na lista assim que a pessoa cria a sala.':'Procurando salas abertas…')
       :'A lista de salas está desativada neste aparelho.';
     box.appendChild(v);
   }else{
@@ -5513,9 +6045,14 @@ function renderSalas(){
       sp.textContent=x.n+(x.q?' · '+x.q:'');
       info.append(b,sp);
       const meta=document.createElement('div');meta.className='si-meta';
-      const mins=x.at?Math.max(0,Math.round((Date.now()-x.at)/1000)):0;
-      const quando=mins<5?'agora':mins<60?mins+'s':Math.round(mins/60)+' min';
-      meta.textContent=(x.k&&x.k>1?x.k+' na sala':'aberta, à espera')+' · vista '+quando+(x.f?' · 🔇':'');
+      const sec=x.at?Math.max(0,Math.round((Date.now()-x.at)/1000)):0;
+      const quando=sec<5?'agora':sec<60?sec+'s':Math.round(sec/60)+' min';
+      if(x.off){
+        const resta=Math.max(0,Math.ceil((LED.VIDA-(x.at?Date.now()-x.at:0))/1000));
+        const falta=resta<60?resta+'s':Math.ceil(resta/60)+' min';
+        it.classList.add('off');
+        meta.textContent='online · sem resposta (fica na lista mais '+falta+')';
+      }else meta.textContent=(x.k&&x.k>1?x.k+' na sala':'aberta, à espera')+' · vista '+quando+(x.f?' · 🔇':'');
       const bt=document.createElement('button');bt.className='mini';bt.textContent='Entrar';
       bt.onclick=()=>entrarNaSala(x.c);
       it.append(info,meta,bt);box.appendChild(it);
@@ -5534,7 +6071,7 @@ function atualizarCarimbo(){
   el.textContent=(lobby.ultimo
     ?'Lista atualizada '+(s<2?'agora mesmo':s+'s atrás')
     :'Mural ligado')
-    +(qt?(' · '+qt+(qt>1?' salas':' sala')+' (a sala fica 3 min na lista)'):' · procurando salas vizinhas…');
+    +(qt?(' · '+qt+(qt>1?' salas':' sala')+' (cada sala fica 3 min na lista depois que o anfitrião sai)'):' · procurando salas vizinhas…');
 }
 function entrarNaSala(codigo){
   codigo=String(codigo||'').toUpperCase().slice(0,6);
