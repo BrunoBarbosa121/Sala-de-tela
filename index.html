@@ -212,9 +212,11 @@ details.avancado h3{margin-top:12px}
   border:1px solid rgba(255,209,102,.4);border-radius:999px;font-weight:700}
 #adminZona .nota{display:none}
 .hud-poderes[hidden]{display:none}
-.hud-prazo{position:absolute;right:-6px;top:-9px;font:800 .62rem/1 system-ui,sans-serif;color:#1a1300;
-  background:linear-gradient(90deg,#ffe29a,#ffb347);border-radius:999px;padding:3px 6px;
+.hud-prazo{position:absolute;right:-4px;top:-10px;font:800 .62rem/1 system-ui,sans-serif;color:#1a1300;
+  background:linear-gradient(90deg,#ffe29a,#ffb347);border-radius:999px;padding:3px 7px;white-space:nowrap;
   box-shadow:0 3px 10px rgba(0,0,0,.5);pointer-events:none}
+.hud-prazo.acabando{background:linear-gradient(90deg,#ff9a9a,#ff5c5c);color:#2b0000;animation:piscaPrazo 1s steps(2) infinite}
+@keyframes piscaPrazo{50%{opacity:.55}}
 .hud-poderes .as-puxa{color:#ffd166;align-self:center;padding:0 2px;font-size:.85rem}
 #adminPoderes .chip-mini{position:relative}
 #adminPoderes .chip-mini::after{content:attr(title);position:absolute;left:50%;top:100%;transform:translateX(-50%);
@@ -437,6 +439,8 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
 /* ---- personagens fixos na tela: painel de "chamada" (estilo RE4) ---- */
 #chamada{position:fixed;left:16px;bottom:16px;z-index:60;display:none;pointer-events:none;
   max-width:min(94vw,620px);transition:opacity .25s ease,transform .25s ease}
+/* os botões da barra Brincar precisam receber o clique (o cartão é só "atravessável") */
+#chamada .ch-frame{pointer-events:auto}
 #chamada.on{display:block}
 #chamada.dir{left:auto;right:16px}
 #chamada.top{top:16px;bottom:auto}
@@ -2043,7 +2047,8 @@ function cutucar(id){
 /* a barra de poderes aparece quando alguém está na sala */
 function aplicarPoderes(){
   const b=$('poderes');if(!b)return;
-  b.classList.toggle('on',!!(naSala&&CFG.on));
+  b.classList.toggle('on',!!naSala);
+  ligarBotoesBrincar();
   const el=$('podPontos');if(el)el.textContent=PT.n+' pts';
   let adm=false;try{adm=!!ADMIN.on}catch(e){}
   b.querySelectorAll('.so-admin').forEach(x=>{x.classList.toggle('travado',!adm)});
@@ -2091,8 +2096,14 @@ document.addEventListener('click',ev=>{
   status('Raio caiu no ponto! Pontos: '+PT.n);
 },true);
 document.addEventListener('pointerdown',ev=>{lastX=ev.clientX;lastY=ev.clientY},true);
-document.querySelectorAll('#poderes .pod-btn').forEach(b=>{
-  b.onclick=ev=>{
+function ligarBotoesBrincar(){
+  const barra=$('poderes');if(!barra)return;
+  if(barra.dataset.ligado==='1')return;
+  barra.dataset.ligado='1';
+  barra.addEventListener('pointerdown',ev=>{ev.stopPropagation()},true);
+  barra.addEventListener('click',ev=>{
+    const b=ev.target.closest&&ev.target.closest('.pod-btn');
+    if(!b||!barra.contains(b))return;
     ev.preventDefault();ev.stopPropagation();
     const tipo=b.getAttribute('data-pod');
     if(b.classList.contains('so-admin')&&!(ADMIN.on&&ADMIN.expira>Date.now())){
@@ -2113,8 +2124,9 @@ document.querySelectorAll('#poderes .pod-btn').forEach(b=>{
     somarPonto(1);
     subirPonto('+1',null,null);
     status('Brincadeira enviada para a sala. Pontos: '+PT.n);
-  };
-});
+  });
+}
+ligarBotoesBrincar();
 
 /* clique num personagem: no modo bonk, bonca; fora dele, nada */
 function cliquePalco(ev){
@@ -2185,13 +2197,13 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-7';
+const VERSAO='2026.11.30-8';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
-  ['2026.11.30-7','😵 Zoiudo de verdade (olhos rolando e fala de chapado), grito no bonk, tema de entrada acelerado'],
-  ['2026.11.30-7','👑 Admin só com xdxd e por 10 minutos · HUD movível · sala morre com o anfitrião'],
+  ['2026.11.30-8','😵 Zoiudo de verdade (olhos rolando e fala de chapado), grito no bonk, tema de entrada acelerado'],
+  ['2026.11.30-8','👑 Admin só com xdxd e por 10 minutos · HUD movível · sala morre com o anfitrião'],
   ['2026.11.30-5','⚔️ Duelo 1v1 online com nível, ouro e itens'],
   ['2026.11.30-4','🔊 Volume por convidado · qualidade escolhida por quem assiste · modo economia']
 ];
@@ -2309,8 +2321,9 @@ function armarPrazoAdmin(){
     if(!rel){rel=document.createElement('span');rel.id='hudPrazo';rel.className='hud-prazo';hud.appendChild(rel)}
     const falta=Math.max(0,ADMIN.expira-Date.now());
     const m=Math.floor(falta/60000),seg=Math.floor((falta%60000)/1000);
-    rel.textContent='⏳ '+m+':'+String(seg).padStart(2,'0');
-    rel.title='O modo admin desliga sozinho quando esse tempo acabar';
+    rel.textContent='⏳ admin '+m+':'+String(seg).padStart(2,'0');
+    rel.title='O modo admin vale 10 minutos e desliga sozinho';
+    rel.classList.toggle('acabando',falta<=60000);
   };
   mostra();
   ADMIN.timer=setInterval(mostra,1000);
@@ -2331,7 +2344,8 @@ function marcarAdmin(semPrazo){
   posicionarHud();
   montarAdminZona();
   aplicarPoderes();
-  status('Modo administrador 👑 ligado. Arraste o 👑 para mover o acesso.');
+  status('Modo administrador 👑 ligado (10 minutos). Arraste o 👑 para mover o acesso.');
+  dicaAdmin('👑 Admin ligado — vale por 10 minutos. O contador fica no 👑.',4200);
 }
 function desligarAdmin(aviso){
   const era=ADMIN.on;
@@ -2345,7 +2359,7 @@ function desligarAdmin(aviso){
   const rel=$('hudPrazo');if(rel)rel.remove();
   document.body.classList.remove('adminNaSala');
   aplicarPoderes();
-  if(era&&aviso!==false)dicaAdmin('⏳ O modo admin durou 10 minutos e desligou. Digite xdxd de novo para voltar.');
+  if(era&&aviso!==false)dicaAdmin('⏳ Os 10 minutos do admin acabaram — poderes desligados. Digite xdxd de novo para voltar.',6000);
   else status('Modo administrador desligado. Digite a sequência de novo para voltar.');
 }
 function montarAdminZona(){
@@ -2474,6 +2488,7 @@ const ADMIN_EFEITOS={festinha:1,chuva:1,relampago:1,embaralha:1,zoiudo:1,hemorra
 /* dispara um poder de admin e manda para a sala inteira */
 function poderAdmin(tipo,extra){
   if(!ADMIN.on){status('Esse poder é do administrador.',true);return}
+
   if(tipo==='rei'){
     const alvo=(extra&&extra.alvo)||alvoDaVez();
     brincarLocal('rei',alvo,{de:'admin'});
