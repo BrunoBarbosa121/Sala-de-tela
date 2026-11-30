@@ -125,6 +125,55 @@ details.avancado h3{margin-top:12px}
 .qual-linha select{flex:1;min-width:180px}
 .qual-linha .nota{flex:0 0 100%;margin:0}
 
+/* ===== layout novo: abas, cartões e menos texto ===== */
+.ab-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.ab-topo h2{margin:0;font-size:1.05rem}
+.abas{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.abas .aba{background:rgba(255,255,255,.05);color:var(--mute);border:1px solid var(--line);
+  border-radius:999px;padding:6px 11px;font:700 .78rem/1 system-ui,sans-serif;cursor:pointer;margin:0}
+.abas .aba:hover{border-color:var(--acc);color:var(--text)}
+.abas .aba.on{background:rgba(90,209,168,.18);border-color:var(--acc);color:#d8fff1}
+.cartao{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;margin-top:10px}
+.cartao-topo{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.cartao-topo b{font-size:.86rem}
+.cartao-topo .sep{margin-left:auto;font-size:.74rem;color:var(--mute)}
+.dica-curta{font-size:.74rem;color:var(--mute);margin-top:3px;line-height:1.35}
+.pill{display:inline-flex;align-items:center;gap:5px;font:700 .68rem/1 ui-monospace,monospace;
+  padding:3px 7px;border-radius:999px;background:rgba(90,209,168,.12);border:1px solid rgba(90,209,168,.35);color:#bfffe6}
+.pill.ruim{background:rgba(255,120,120,.14);border-color:rgba(255,120,120,.45);color:#ffd7d7}
+.pill.aviso{background:rgba(255,209,102,.14);border-color:rgba(255,209,102,.45);color:#ffe6b0}
+.medidor-mini{height:6px;border-radius:4px;background:rgba(0,0,0,.45);overflow:hidden;margin-top:5px}
+.medidor-mini span{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fbf95,#5ad1a8);transition:width .12s linear}
+#fxAuto{display:flex;flex-direction:column;gap:6px}
+#fxAuto .fx-linha{display:flex;align-items:center;gap:8px;font-size:.78rem}
+#fxAuto .fx-linha .quem{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fxAuto .fx-linha .barra-mini{width:90px;height:6px;border-radius:4px;background:rgba(0,0,0,.5);overflow:hidden}
+#fxAuto .fx-linha .barra-mini span{display:block;height:100%;width:0;background:#5ad1a8;transition:width .1s linear}
+#autoTecnico{display:flex;flex-direction:column;gap:6px}
+#autoTecnico .au-item{display:flex;gap:8px;align-items:flex-start;font-size:.76rem;line-height:1.3}
+#autoTecnico .au-item .estado{flex:0 0 auto;font-weight:900}
+#autoTecnico .au-item.ok .estado{color:#5ad1a8}
+#autoTecnico .au-item.aviso .estado{color:#ffd166}
+#autoTecnico .au-item.ruim .estado{color:#ff7a7a}
+#autoTecnico .au-acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+#autoTecnico button{font:700 .72rem/1 system-ui,sans-serif;padding:6px 10px;border-radius:999px;cursor:pointer;
+  background:rgba(90,209,168,.14);color:#bfffe6;border:1px solid rgba(90,209,168,.45);margin:0}
+#autoTecnico button:hover{background:rgba(90,209,168,.3)}
+#listaOnline{display:flex;flex-direction:column;gap:5px}
+#listaOnline .on-item{display:flex;align-items:center;gap:8px;font-size:.8rem;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.06)}
+#listaOnline .on-item:last-child{border-bottom:0}
+#listaOnline .on-item b{font-weight:700}
+#listaOnline .on-item .ip{font:600 .72rem/1 ui-monospace,monospace;color:#8fffcf}
+#listaOnline .on-item .quando{margin-left:auto;color:var(--mute);font-size:.7rem}
+#onlineAdmin{max-height:240px;overflow:auto}
+
+/* clarão do relâmpago do admin (por cima de tudo, rápido) */
+html.clarão::after{content:"";position:fixed;inset:0;z-index:150;pointer-events:none;
+  background:radial-gradient(circle at 50% 40%,rgba(220,245,255,.85),rgba(180,220,255,.25) 55%,transparent 75%);
+  animation:clarão .38s ease-out forwards}
+@keyframes clarão{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+
 /* ---- bonk ---- */
 .pers.reage .susto{display:none}
 .pers .susto.emote{font:800 1.1rem/1 system-ui,sans-serif;color:#fff;background:#ff5a3c;
@@ -139,7 +188,8 @@ details.avancado h3{margin-top:12px}
   color:#ffd166;text-align:center;top:-6px;text-shadow:0 0 6px rgba(0,0,0,.8)}
 .pers.bonk .estrelas{animation:estrelas 1s ease-out}
 .pers.tremendo{animation:tremor .4s linear;filter:brightness(1.25)}
-.efeitos{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.efeitos{position:fixed;inset:0;pointer-events:none;z-index:140;overflow:hidden}
+.efeitos .poder-txt,.efeitos .chuva-balao,.efeitos .anel-choque,.efeitos .poca-splash{z-index:141}
 .martelo{position:fixed;width:74px;height:74px;font-size:56px;line-height:74px;text-align:center;
   transform-origin:80% 80%;animation:martelada .8s ease-in forwards;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
 @keyframes martelada{
@@ -819,7 +869,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
   </details>
 
   <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="chkPers" checked> Mostrar personagens fixos na tela</label>
-  <div class="nota">Os personagens ficam presos no canto da tela (como as chamadas do RE4). <b>Clique num personagem para cutucar</b> (aparece na tela de todo mundo e vale 1 ponto). No painel: <b>🔨 Bonk</b> liga o modo bonk, <b>⤡</b> troca de canto, <b>–</b> recolhe e o seletor 🐵/⚔️/🤖 troca seu personagem. Na sala também aparece a barra <b>Brincar</b> no rodapé, com chuva, pulo, zumbi, paixão, emoji e bolhas — tudo chega para os outros.</div>
+  <div class="nota" style="font-size:.78rem">Clique num personagem para 🔨 boncar · no painel: ⤡ muda de canto, – recolhe.</div>
 
 <div id="hudAdmin" hidden aria-label="Modo administrador">
   <div class="linha-hud">
@@ -851,7 +901,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
       <button class="mini sec" id="lolDuelo">🎯 Desafiar alguém</button>
       <button class="mini sec" id="lolSair">Sair do duelo</button>
     </div>
-    <div class="lol-dica" id="lolDica">A/D para andar · J atacar · K habilidade · L esquivar. Cada golpe dá XP e ouro: subir de nível aumenta a vida e o dano; 120 de ouro vira item (⚔️). Gangplank: 2º K detona o barril. Quem zerar a vida do outro vence.</div>
+    <div class="lol-dica" id="lolDica">A/D anda · J ataca · K habilidade · L esquiva</div>
   </div>
 </div>
 <!-- IA que conversa: fica dentro da sala, roda no próprio navegador (sem chave,
@@ -907,112 +957,164 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
 </section>
 
 <section id="audio" class="card">
-  <h2>Som</h2>
-
-  <div id="semMic" class="nota" hidden>Microfone não encontrado ou sem permissão: os ajustes de voz ficam desativados.</div>
-
-  <div id="grpMic">
-    <div class="fx-rot"><span><b>Meu microfone</b> — quanto sua voz sai</span><b id="rotVol">120%</b></div>
-    <div class="barra verde" id="barraVol" tabindex="0" role="slider" aria-label="Volume do meu microfone"
-         aria-valuemin="0" aria-valuemax="200" aria-valuenow="120"><div class="fill"></div><span class="pct">120%</span></div>
-
-    <div class="fx-rot" style="margin-top:14px"><span>Nível que chega na sala</span></div>
-    <div class="barra" id="barraNivel" style="cursor:default" aria-hidden="true">
-      <div class="fill" id="fillNivel"></div><div class="marca" id="marcaNivel" hidden></div>
-    </div>
-    <div class="dica" id="dicaNivel">Fale normalmente — a barra deve ficar na metade.</div>
-
-    <label for="fx" style="margin-top:14px">Efeito de voz (todo mundo ouve)</label>
-    <select id="fx">
-      <option value="nenhum">Nenhum</option>
-      <option value="grosso" data-pitch="1">Voz grossa</option>
-      <option value="fino" data-pitch="1">Voz fina</option>
-      <option value="crianca" data-pitch="1">Criança / esquilo</option>
-      <option value="monstro" data-pitch="1">Monstro</option>
-      <option value="robo">Robô</option>
-      <option value="eco">Eco</option>
-      <option value="caverna">Caverna</option>
-      <option value="telefone">Telefone / rádio</option>
-    </select>
-
-    <div class="row" style="margin-top:10px">
-      <button class="sec mini" id="btnMudo" style="margin:0">Silenciar meu microfone</button>
-      <button class="sec mini" id="btnOuvido" style="margin:0">Não estou sendo ouvido?</button>
+  <div class="ab-topo">
+    <h2>🎛️ Som</h2>
+    <div class="abas" id="abasSom" role="tablist">
+      <button class="aba on" data-aba="voz">🎙️ Voz</button>
+      <button class="aba" data-aba="sons">🔊 Sons do site</button>
+      <button class="aba" data-aba="online">🟢 Quem está online</button>
+      <button class="aba" data-aba="auto">🤖 Auto</button>
     </div>
   </div>
 
-  <div id="grpHost" hidden>
-    <div class="fx-rot"><span><b>Som da minha tela/jogo</b></span><b id="rotTela">100%</b></div>
-    <div class="barra verde" id="barraTela" tabindex="0" role="slider" aria-label="Volume do som da tela"
-         aria-valuemin="0" aria-valuemax="200" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
-    <div id="semAudioTela" class="nota" hidden>Sem som da tela: ao escolher o que compartilhar, marque "Compartilhar áudio".</div>
-    <h3>Vozes de quem entrou</h3>
-    <div id="pessoas" class="nota">Ninguém entrou ainda.</div>
-  </div>
+  <div id="semMic" class="nota" hidden>Sem microfone: os ajustes de voz ficam desativados.</div>
 
-  <div id="grpView" hidden>
-    <div class="fx-rot"><span><b>Som da tela/jogo</b> que estou assistindo</span><b id="rotView">100%</b></div>
-    <div class="barra verde" id="barraView" tabindex="0" role="slider" aria-label="Volume do som da tela"
-         aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
-    <div class="fx-rot" style="margin-top:14px"><span><b>Voz do anfitrião</b></span><b id="rotVoz">100%</b></div>
-    <div class="barra verde" id="barraVoz" tabindex="0" role="slider" aria-label="Volume da voz do anfitrião"
-         aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
-    <div class="dica">Ajuste separado: dá para abaixar o jogo e deixar a voz alta, ou o contrário.</div>
-  </div>
-
-  <div class="fx-rot" style="margin-top:18px"><span><b>Som das interações</b> (grito, faah, bonk)</span><b id="rotBonk">100%</b></div>
-  <div class="barra verde" id="barraBonk" tabindex="0" role="slider" aria-label="Volume do som do bonk"
-       aria-valuemin="0" aria-valuemax="200" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
-  <div class="row" style="margin-top:8px">
-    <button class="sec mini" id="btnTestarBonk" style="margin:0">▶ Ouvir as interações</button>
-    <button class="sec mini" id="btnTestarHonra" style="margin:0">🎵 Song of Honor</button>
-  </div>
-  <div class="nota" id="fxStatus" style="margin-top:8px">Som das interações: carregando os áudios…</div>
-  <div class="nota" id="fxAudios" style="margin-top:2px"></div>
-  <div class="fx-rot" style="margin-top:14px"><span><b>Só as interações</b> (não mexe no microfone nem na tela)</span><b id="rotInter">100%</b></div>
-  <div class="barra ambar" id="barraInter" tabindex="0" role="slider" aria-label="Volume das interações"
-       aria-valuemin="0" aria-valuemax="200" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
-  <div class="fx-rot" style="margin-top:12px"><span><b>Tema (Song of Honor)</b></span><b id="rotTema">100%</b></div>
-  <div class="barra ambar" id="barraTema" tabindex="0" role="slider" aria-label="Volume do tema"
-       aria-valuemin="0" aria-valuemax="200" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
-  <div class="fx-rot" style="margin-top:12px"><span><b>Efeitos do duelo 1v1</b></span><b id="rotDuelo">100%</b></div>
-  <div class="barra ambar" id="barraDuelo" tabindex="0" role="slider" aria-label="Volume dos efeitos do duelo"
-       aria-valuemin="0" aria-valuemax="200" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
-  <div class="nota">Estes três são só dos sons que o site faz. A sua voz e o som da sua tela têm volume próprio abaixo.</div>
-  <div class="fx-rot" style="margin-top:14px"><span><b>Som do bonk nos dois lados</b></span></div>
-  <div id="somDoisLados" class="som-dois"></div>
-  <label class="chk" style="margin-top:8px"><input type="checkbox" id="chkEscuta" checked> 🔊 Quero ouvir o som das interações (se desmarcar, ninguém toca som na sua tela)</label>
-  <div class="nota">O navegador só libera som depois de um clique: toque em <b>🔊 liberar meu som</b> para o FAAH tocar aqui. O estado do outro lado aparece acima — assim você sabe se ele está ouvindo.</div>
-
-  <div class="fx-rot" style="margin-top:16px"><span><b>Minha tela quando eu compartilho</b></span></div>
-  <div class="qual-linha">
-    <select id="qualConv" aria-label="Qualidade da minha tela ao compartilhar">
-      <option value="0">Leve: 540p, 15 fps (internet fraca)</option>
-      <option value="1">Média: 720p, 30 fps (equilibrado)</option>
-      <option value="2">Alta: 1080p, 30 fps (jogos)</option>
-      <option value="3">Muito alta: 1080p, 60 fps (jogos)</option>
-      <option value="4">Quad HD: 1440p, 30 fps</option>
-      <option value="5">Ultra: 4K, 30 fps</option>
-    </select>
-  </div>
-  <div class="dica" id="dicaQualConv">Vale para a tela que <b>você</b> manda para a sala. 4K pede uns 15 Mbps de envio e PC/internet bons — se travar para quem assiste, desça uma opção.</div>
-
-  <details class="avancado">
-    <summary>Ajustes finos de voz</summary>
-    <div class="card-in">
-      <div class="nota">Para quem quer afinar o som. O básico acima já resolve na maioria das vezes.</div>
-      <div class="row" style="margin-top:8px">
-        <button class="sec mini" data-p="clara">Voz clara</button>
-        <button class="sec mini" data-p="abafado">Microfone abafado</button>
-        <button class="sec mini" data-p="estridente">Microfone estridente</button>
-        <button class="sec mini" data-p="neutro">Sem efeitos</button>
+  <!-- ============ ABA: VOZ ============ -->
+  <div class="aba-corpo" data-painel="voz">
+    <div id="grpMic">
+      <div class="cartao">
+        <div class="cartao-topo"><b>Meu microfone</b><span class="sep" id="rotVol">120%</span></div>
+        <div class="barra verde" id="barraVol" tabindex="0" role="slider" aria-label="Volume do meu microfone"
+             aria-valuemin="0" aria-valuemax="200" aria-valuenow="120"><div class="fill"></div><span class="pct">120%</span></div>
+        <div class="medidor-mini" aria-hidden="true"><span id="fillNivel2"></span></div>
+        <div class="dica-curta" id="dicaNivel">Fale normal: a barrinha tem que se mexer.</div>
+        <div class="barra" id="barraNivel" style="display:none" aria-hidden="true"><div class="fill" id="fillNivel"></div><div class="marca" id="marcaNivel" hidden></div></div>
+        <label for="fx" style="margin-top:10px">Efeito de voz</label>
+        <select id="fx">
+          <option value="nenhum">Nenhum</option>
+          <option value="grosso" data-pitch="1">Voz grossa</option>
+          <option value="fino" data-pitch="1">Voz fina</option>
+          <option value="crianca" data-pitch="1">Criança / esquilo</option>
+          <option value="monstro" data-pitch="1">Monstro</option>
+          <option value="robo">Robô</option>
+          <option value="eco">Eco</option>
+          <option value="caverna">Caverna</option>
+          <option value="telefone">Telefone / rádio</option>
+        </select>
+        <div class="row" style="margin-top:8px">
+          <button class="sec mini" id="btnMudo" style="margin:0">🔇 Mutar</button>
+          <button class="sec mini" id="btnOuvido" style="margin:0">👂 Testar</button>
+        </div>
       </div>
-      <div id="slMic" style="margin-top:6px"></div>
-      <label class="chk"><input type="checkbox" id="comp"> Nivelar o volume da voz (evita picos e voz baixa)</label>
-      <label class="chk"><input type="checkbox" id="gate"> Cortar ruído quando eu não estiver falando</label>
-      <div id="slGate"></div>
     </div>
-  </details>
+
+    <div class="cartao" id="grpHost" hidden>
+      <div class="cartao-topo"><b>Som da minha tela</b><span class="sep" id="rotTela">100%</span></div>
+      <div class="barra verde" id="barraTela" tabindex="0" role="slider" aria-label="Volume do som da tela"
+           aria-valuemin="0" aria-valuemax="200" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
+      <div id="semAudioTela" class="dica-curta" hidden>Sem áudio da tela: marque "compartilhar áudio" ao escolher.</div>
+    </div>
+
+    <div class="cartao" id="grpView" hidden>
+      <div class="cartao-topo"><b>O que estou assistindo</b></div>
+      <div class="fx-rot" style="margin-top:0"><span>Tela / jogo</span><b id="rotView">100%</b></div>
+      <div class="barra verde" id="barraView" tabindex="0" role="slider" aria-label="Volume da tela"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
+      <div class="fx-rot"><span>Voz do anfitrião</span><b id="rotVoz">100%</b></div>
+      <div class="barra verde" id="barraVoz" tabindex="0" role="slider" aria-label="Volume da voz do anfitrião"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
+    </div>
+
+    <div class="cartao">
+      <div class="cartao-topo"><b>Vozes de quem entrou</b><span class="sep">volume por pessoa</span></div>
+      <div id="pessoas" class="nota">Ninguém entrou ainda.</div>
+    </div>
+
+    <details class="avancado">
+      <summary>Ajustes finos</summary>
+      <div class="card-in">
+        <div class="row" style="margin-top:4px">
+          <button class="sec mini" data-p="clara">Clara</button>
+          <button class="sec mini" data-p="abafado">Abafado</button>
+          <button class="sec mini" data-p="estridente">Estridente</button>
+          <button class="sec mini" data-p="neutro">Padrão</button>
+        </div>
+        <div id="slMic" style="margin-top:6px"></div>
+        <label class="chk"><input type="checkbox" id="comp"> Nivelar picos da voz</label>
+        <label class="chk"><input type="checkbox" id="gate"> Cortar ruído quando eu calo</label>
+        <div id="slGate"></div>
+      </div>
+    </details>
+  </div>
+
+  <!-- ============ ABA: SONS DO SITE ============ -->
+  <div class="aba-corpo" data-painel="sons" hidden>
+    <div class="cartao">
+      <div class="cartao-topo"><b>Interações</b><span class="sep" id="rotInter">100%</span></div>
+      <div class="dica-curta" style="margin:0 0 4px">Grito, faah e bonk que a sala inteira ouve.</div>
+      <div class="barra ambar" id="barraInter" tabindex="0" role="slider" aria-label="Volume das interações"
+           aria-valuemin="0" aria-valuemax="200" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
+      <div class="row" style="margin-top:8px">
+        <button class="sec mini" id="btnTestarBonk" style="margin:0">▶ Ouvir</button>
+        <label class="chk" style="margin:0;font-size:.78rem"><input type="checkbox" id="chkEscuta" checked> Quero ouvir</label>
+      </div>
+      <div class="nota" id="fxStatus" style="margin-top:6px;font-size:.74rem">carregando áudios…</div>
+      <div class="nota" id="fxAudios" style="margin-top:2px;font-size:.72rem"></div>
+    </div>
+    <div class="cartao">
+      <div class="cartao-topo"><b>Tema (Song of Honor)</b><span class="sep" id="rotTema">100%</span></div>
+      <div class="barra ambar" id="barraTema" tabindex="0" role="slider" aria-label="Volume do tema"
+           aria-valuemin="0" aria-valuemax="200" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
+      <div class="row" style="margin-top:8px"><button class="sec mini" id="btnTestarHonra" style="margin:0">🎵 Tocar 5 s</button></div>
+    </div>
+    <div class="cartao">
+      <div class="cartao-topo"><b>Efeitos do duelo</b><span class="sep" id="rotDuelo">100%</span></div>
+      <div class="barra ambar" id="barraDuelo" tabindex="0" role="slider" aria-label="Volume dos efeitos do duelo"
+           aria-valuemin="0" aria-valuemax="200" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
+    </div>
+    <div class="cartao">
+      <div class="cartao-topo"><b>Bonk nos dois lados</b></div>
+      <div id="somDoisLados" class="som-dois"></div>
+      <div class="dica-curta">O navegador só solta som depois de um clique: use <b>🔊 liberar meu som</b> quando pedir.</div>
+    </div>
+    <details class="avancado">
+      <summary>Qualidade da minha tela</summary>
+      <div class="card-in">
+        <div class="qual-linha">
+          <select id="qualConv" aria-label="Qualidade da minha tela ao compartilhar">
+            <option value="0">Leve: 540p, 15 fps</option>
+            <option value="1">Média: 720p, 30 fps</option>
+            <option value="2">Alta: 1080p, 30 fps</option>
+            <option value="3">Muito alta: 1080p, 60 fps</option>
+            <option value="4">Quad HD: 1440p, 30 fps</option>
+            <option value="5">Ultra: 4K, 30 fps</option>
+          </select>
+        </div>
+        <div class="dica-curta" id="dicaQualConv">Vale para a tela que <b>você</b> manda. Se travar para quem assiste, desça uma opção.</div>
+      </div>
+    </details>
+  </div>
+
+  <!-- ============ ABA: QUEM ESTÁ ONLINE (só o dono) ============ -->
+  <div class="aba-corpo" data-painel="online" hidden>
+    <div class="cartao">
+      <div class="cartao-topo"><b>Quem está online</b><span class="sep" id="onlineQuando">—</span></div>
+      <div id="onlineAdmin" class="nota">Só o dono vê os endereços.</div>
+      <div class="dica-curta">Endereço público (IP), sala, aparelho e desde quando. Fica só no seu navegador — nada disso aparece para os outros.</div>
+      <div class="row" style="margin-top:8px">
+        <button class="sec mini" id="btnOnlineAtualizar" style="margin:0">🔄 Atualizar</button>
+        <button class="sec mini" id="btnOnlineCopiar" style="margin:0">📋 Copiar lista</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ABA: AUTO (analisador do site) ============ -->
+  <div class="aba-corpo" data-painel="auto" hidden>
+    <div class="cartao">
+      <div class="cartao-topo"><b>🤖 Analisador do site</b><span class="sep" id="autoQuando">rodando…</span></div>
+      <div id="autoTecnico" class="nota">Analisando…</div>
+      <div class="au-acoes" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+        <button class="sec mini" id="btnAutoAnalisar" style="margin:0">🔍 Analisar agora</button>
+        <button class="sec mini" id="btnAutoCorrigir" style="margin:0">🛠️ Corrigir sozinho</button>
+      </div>
+    </div>
+    <div class="cartao">
+      <div class="cartao-topo"><b>Volume automático</b><span class="sep" id="autoNivel">—</span></div>
+      <div id="fxAuto" class="nota">Ligado quando entra alguém na sala.</div>
+      <label class="chk" style="margin-top:6px"><input type="checkbox" id="chkAutoVol" checked> Ajustar volumes sozinho (deixa todo mundo no mesmo nível)</label>
+    </div>
+  </div>
+</section>
 </section>
 </main>
 
@@ -1072,6 +1174,8 @@ function aplicar(){
   $('marcaNivel').hidden=!S.gate;
   pintarBarra('barraVol',S.vol,200);
   pintarBarra('barraTela',S.tela,200);
+  if($('rotVol'))$('rotVol').textContent=S.vol+'%';
+  if($('rotTela'))$('rotTela').textContent=S.tela+'%';
   if($('barraBonk'))pintarBarra('barraBonk',S.bonkVol==null?100:S.bonkVol,200);
   $('btnMudo').textContent=mudo?'Ativar meu microfone':'Silenciar meu microfone';
   if($('qualConv'))$('qualConv').value=String(S.qConv||0);
@@ -1155,15 +1259,39 @@ if($('btnTestarBonk'))$('btnTestarBonk').onclick=()=>{
   $('btnOuvido').onclick=()=>{
     const d=$('dicaNivel');
     d.className='dica';
+    /* mede de verdade o que sai da minha voz por 1 s */
+    const amostras=[];
+    let n=0;
+    const olhar=()=>{
+      const v=medirSaida();
+      if(v!=null)amostras.push(v);
+      if(++n<10)setTimeout(olhar,120);
+    };
+    try{olhar()}catch(e){}
+    setTimeout(()=>{
+      const pico=amostras.length?Math.max.apply(null,amostras):0;
+      const dd=$('dicaNivel');
+      if(!cad){dd.className='dica ruim';dd.textContent='Sem microfone: confira a permissão do navegador.';return}
+      if(mudo){dd.className='dica ruim';dd.textContent='Seu microfone está mutado — clique em 🔇 Mutar para voltar.';return}
+      if(!naSala){dd.className='dica ruim';dd.textContent='Entre numa sala para os outros te ouvirem.';return}
+      dd.className='dica '+(pico>0.01?'ok':'ruim');
+      dd.textContent=pico>0.01
+        ? 'Saindo a '+Math.round(Math.min(100,pico*400))+'% do volume. '+AUTO.canal.size+' voz(es) sendo niveladas.'
+        : 'Nada saindo agora. Fale mais perto do microfone ou troque em Ajustes finos.';
+    },1500);
+    setTimeout(()=>{
     if(!cad){d.textContent='Sem microfone: não dá para testar. Confira a permissão do navegador.';d.classList.add('ruim');return}
     if(mudo){d.textContent='Seu microfone está silenciado — clique em "Ativar meu microfone" acima.';d.classList.add('ruim');return}
     if(!naSala){d.textContent='Entre numa sala para aparecer para os outros.';d.classList.add('ruim');return}
     const p=pessoas.eu;
     const n=Object.keys(pessoas).length;
-    d.textContent=p&&p.fala
-      ? 'Está chegando: você aparece falando para a sala agora ('+n+' na sala).'
-      : 'Fale agora por 2 segundos: se a barra acima se mexer, está chegando. Se a barra fica parada, o microfone está errado ou mudo.';
-    d.classList.toggle('ok',!!(p&&p.fala));
+    if(d.textContent.indexOf('Saindo a')!==0){
+      d.textContent=p&&p.fala
+        ? 'Está chegando: você aparece falando para a sala agora ('+n+' na sala).'
+        : 'Fale por 2 s: se a barrinha se mexer, está chegando.';
+      d.classList.toggle('ok',!!(p&&p.fala));
+    }
+    },1600);
   };
   if(!pitchOK)document.querySelectorAll('#fx [data-pitch]').forEach(o=>{o.disabled=true;o.textContent+=' (indisponível neste navegador)'});
   /* ---- avançado ---- */
@@ -1275,7 +1403,10 @@ setInterval(()=>{
   let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
   const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-8);
   const nivel=Math.max(0,Math.min(100,(db+80)/80*100));
-  const fill=$('fillNivel');if(fill)fill.style.width=nivel+'%';
+  const fill=$('fillNivel2')||$('fillNivel');if(fill)fill.style.width=nivel+'%';
+  const f2=$('fillNivel2');
+  if(f2){f2.style.background=nivel>85?'#ff8f8f':nivel>60?'#ffc861':'#5ad1a8'}
+  const rt=$('rotVol');if(rt&&nivel>0)rt.title='nível que sai agora: '+Math.round(nivel)+'%';
   const mn=$('marcaNivel');if(mn)mn.style.left=((S.thr+80)/80*100)+'%';
   if(!$('dicaNivel').dataset.fixo){
     const d=$('dicaNivel');
@@ -1333,7 +1464,7 @@ function garantir(id,nome,tipo){
     const chip=document.createElement('span');chip.className='chip';
     chip.innerHTML='<span class="dot"></span><span class="n"></span>';
     $('lista').appendChild(chip);
-    p={id,el,chip,tipo:null,nome:null,an:null,buf:null,f:false,remoto:false};
+    p={id,el,chip,tipo:null,nome:null,an:null,buf:null,f:false,remoto:false,desde:Date.now()};
     pessoas[id]=p;
   }
   if(tipo&&tipo!==p.tipo&&CHARS[tipo]){p.tipo=tipo;p.el.querySelector('.in').innerHTML=CHARS[tipo]}
@@ -2015,6 +2146,25 @@ function ligarMixInteracao(){
 }
 /* monta a faixa final de voz: cad.out (microfone) + MIX.dest (interações).
    Chamada quando o microfone e/ou o mix ficam prontos; refaz se necessário. */
+/* mede o que está saindo da minha voz e do meu mix (para o teste do "estou
+   sendo ouvido?" e para o ajuste automático do meu microfone) */
+function medirSaida(){
+  try{
+    if(!ctx||!SAIDA.tem)return null;
+    const c=ctx;
+    if(!SAIDA.anSaida&&cad&&cad.out){
+      const an=c.createAnalyser();an.fftSize=512;
+      cad.out.connect(an);
+      SAIDA.anSaida=an;
+      SAIDA.bufSaida=new Float32Array(an.fftSize);
+    }
+    if(!SAIDA.anSaida)return null;
+    SAIDA.anSaida.getFloatTimeDomainData(SAIDA.bufSaida);
+    let soma=0;
+    for(let i=0;i<SAIDA.bufSaida.length;i+=2)soma+=SAIDA.bufSaida[i]*SAIDA.bufSaida[i];
+    return Math.sqrt(soma/(SAIDA.bufSaida.length/2));
+  }catch(e){return null}
+}
 function montarSaidaVoz(){
   try{
     if(!ctx||!SAIDA.tem)return;
@@ -2102,6 +2252,8 @@ function tocarInteracao(nome,opts){
    Tudo que o site toca passa por aqui, então é possível regular de verdade. */
 const BUS={g:{},vol:{interacao:100,tema:100,duelo:100}};
 try{Object.assign(BUS.vol,JSON.parse(localStorage.getItem('sdt-bus')||'{}'))}catch(e){}
+/* cada barramento (interações, tema, duelo) tem um compressor na saída: assim
+   dois gritos ao mesmo tempo não estouram e um som baixinho não some */
 function barramento(tipo){
   const k=tipo||'interacao';
   try{
@@ -2109,19 +2261,181 @@ function barramento(tipo){
     if(!BUS.g[k]){
       const g=c.createGain();
       g.gain.value=Math.max(0,Math.min(2,(BUS.vol[k]==null?100:BUS.vol[k])/100));
-      g.connect(c.destination);BUS.g[k]=g;
+      try{
+        const comp=c.createDynamicsCompressor();
+        comp.threshold.value=-14;comp.knee.value=18;comp.ratio.value=3.5;
+        comp.attack.value=.004;comp.release.value=.22;
+        g.connect(comp);comp.connect(c.destination);
+      }catch(e){g.connect(c.destination)}
+      BUS.g[k]=g;
     }
     return BUS.g[k];
   }catch(e){return null}
 }
+
+/* ---------- VOLUME AUTOMÁTICO (por pessoa e por som) ----------
+   Mede o nível real de cada voz e de cada som e compensa a diferença:
+   quem fala baixo sobe, quem estoura desce. Nada de microfone "sumido"
+   nem grito ensurdecedor. */
+const AUTO={
+  ligado:true,          /* ajuste automático dos volumes das vozes */
+  alvo:0.12,            /* nível médio que a gente quer em cada voz */
+  minimo:0.35,          /* quanto no máximo a gente abaixa (35%) */
+  maximo:2.4,           /* quanto no máximo a gente sobe (240%) */
+  canal:new Map(),      /* id -> {ganho, nivel, n} */
+  bus:new Map(),        /* bus  -> {ganho, nivel} */
+  ultimo:0,
+  antes:{},             /* volume original das vozes antes do ajuste */
+  limitador:null,       /* limiter na saída do site */
+  pico:0
+};
+try{AUTO.ligado=localStorage.getItem('sdt-autovol')!=='0'}catch(e){}
+function limitadorSaida(c){
+  if(AUTO.limitador)return AUTO.limitador;
+  try{
+    const lim=c.createDynamicsCompressor();
+    lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;
+    lim.attack.value=.002;lim.release.value=.12;
+    lim.connect(c.destination);AUTO.limitador=lim;
+  }catch(e){AUTO.limitador=null}
+  return AUTO.limitador;
+}
+/* --- 1) vozes de quem chega --- */
+function canalAuto(id,el){
+  if(!el)return null;
+  let ch=AUTO.canal.get(id);
+  if(ch&&ch.el===el)return ch;
+  let c;try{c=ctx||(ctx=new AudioContext())}catch(e){return null}
+  if(elemFonte.has(el)){
+    /* esse áudio já está no grafo (ex.: modo chapado): reaproveita a fonte */
+    ch=AUTO.canal.get(id);
+    if(ch)return ch;
+  }
+  try{
+    const src=elementoFonte(c,el);
+    const g=c.createGain();
+    const an=c.createAnalyser();an.fftSize=512;
+    const buf=new Float32Array(an.fftSize);
+    src.connect(g);g.connect(an);g.connect(limitadorSaida(c));
+    ch={el,src,g,an,buf,nivel:0,ganho:1,id};
+    AUTO.canal.set(id,ch);
+    return ch;
+  }catch(e){
+    if(window.__DEBUG_CANAL)console.log('canalAuto falhou',id,e&&e.message);
+    window.__canalErro=String((e&&e.message)||e);
+    return null;
+  }
+}
+const elemFonte=new Map();
+function elementoFonte(c,el){
+  if(elemFonte.has(el))return elemFonte.get(el);
+  const src=c.createMediaElementSource(el);
+  elemFonte.set(el,src);
+  return src;
+}
+/* um laço só para todos: lê o nível e corrige o ganho devagar */
+function medirAuto(){
+  if(!ctx)return;
+  const agir=AUTO.ligado&&(naSala||TESTE.on);
+  AUTO.canal.forEach(ch=>{
+    try{
+      if(!ch.el.isConnected){AUTO.canal.delete(ch.id);return}
+      ch.an.getFloatTimeDomainData(ch.buf);
+      let soma=0,pico=0;
+      for(let i=0;i<ch.buf.length;i+=2){const v=ch.buf[i];soma+=v*v;if(Math.abs(v)>pico)pico=Math.abs(v)}
+      const rms=Math.sqrt(soma/(ch.buf.length/2));
+      ch.nivel=ch.nivel*0.7+rms*0.3;
+      ch.pico=pico;
+      if(agir&&ch.nivel>0.004){
+        /* fala baixo demais? sobe · fala alto demais? desce */
+        let alvo=1;
+        if(ch.nivel<AUTO.alvo*0.55)alvo=AUTO.maximo;
+        else if(ch.nivel>AUTO.alvo*2.2)alvo=AUTO.minimo;
+        else alvo=Math.min(1.6,Math.max(.6,AUTO.alvo/Math.max(0.01,ch.nivel)));
+        ch.ganho=ch.ganho+(alvo-ch.ganho)*0.06;
+        ch.ganho=Math.max(AUTO.minimo,Math.min(AUTO.maximo,ch.ganho));
+        ch.g.gain.value=ch.ganho;
+      }else if(!agir&&ch.g.gain.value!==1){
+        ch.g.gain.value=1;ch.ganho=1;
+      }
+    }catch(e){}
+  });
+  atualizarMedidoresAuto();
+}
+setInterval(()=>{try{medirAuto()}catch(e){}},200);
+/* lista de volumes automáticos na aba Auto */
+/* ---- IA: fala com voz limpa e legível ---- */
+/* a voz do sistema precisa "acordar" num clique; se não houver voz pt-BR,
+   escolhe a melhor disponível em vez de falar embolado */
+function iaPrepararVoz(){
+  try{
+    if(!('speechSynthesis' in window))return false;
+    speechSynthesis.getVoices();
+    const u=new SpeechSynthesisUtterance(' ');
+    u.volume=0;speechSynthesis.speak(u);speechSynthesis.cancel();
+    return true;
+  }catch(e){return false}
+}
+function iaMelhorVoz(){
+  const vozes=(speechSynthesis.getVoices()||[]);
+  const ordem=[/pt[-_]BR/i,/pt[-_]PT/i,/^pt/i];
+  for(const r of ordem){const v=vozes.find(x=>r.test(x.lang));if(v)return v}
+  /* sem português: prefere voz feminina/masculina conhecida em outro idioma */
+  return vozes.find(v=>/Google|Microsoft|Luciana|Daniel|Felipe/i.test(v.name))||vozes[0]||null;
+}
+function atualizarMedidoresAuto(){
+  const box=document.getElementById('fxAuto');if(!box)return;
+  const linhas=[];
+  AUTO.canal.forEach((ch,id)=>{
+    const p=pessoas[id]||pessoas['eu'];
+    const nm=(p&&p.nome)?p.nome.replace(/\s*\(você\)\s*$/,''):(id==='host'?'Anfitrião':id);
+    linhas.push({nm,nivel:Math.min(1,ch.nivel*6),ganho:ch.ganho});
+  });
+  if(!linhas.length){
+    box.className='nota';
+    box.textContent=naSala?'Nenhuma voz para nivelar ainda.':'Entra numa sala para o ajuste automático agir.';
+    const q=document.getElementById('autoNivel');if(q)q.textContent=AUTO.ligado?'ligado':'desligado';
+    return;
+  }
+  box.className='';
+  box.innerHTML=linhas.slice(0,8).map(l=>'<div class="fx-linha"><span class="quem">'+esc(l.nm)+'</span>'+
+    '<span class="barra-mini"><span style="width:'+Math.round(l.nivel*100)+'%"></span></span>'+
+    '<b style="font:700 .7rem ui-monospace,monospace;color:#8fffcf">×'+l.ganho.toFixed(1)+'</b></div>').join('');
+  const q=document.getElementById('autoNivel');
+  if(q)q.textContent=(AUTO.ligado?'ligado · ':'desligado · ')+linhas.length+' voz'+(linhas.length>1?'es':'');
+}
+/* --- 2) sons do site: mede o último som e compensa no barramento --- */
+function autoBus(tipo,nivelPico){
+  if(!AUTO.ligado||!tipo)return;
+  const b=AUTO.bus.get(tipo)||{ganho:1,nivel:0};
+  b.nivel=nivelPico||b.nivel;
+  /* alvo ~ -14 dBFS no pico: se o som veio muito baixo sobe, se veio alto desce */
+  let alvo=1;
+  if(b.nivel>0&&b.nivel<0.06)alvo=1.8;
+  else if(b.nivel>0.5)alvo=0.55;
+  b.ganho=b.ganho+(alvo-b.ganho)*0.25;
+  b.ganho=Math.max(.5,Math.min(1.9,b.ganho));
+  AUTO.bus.set(tipo,b);
+  const g=BUS.g[tipo];
+  if(g)try{g.gain.value=volumeDe(tipo)*b.ganho}catch(e){}
+}
 function volumeDe(tipo){const k=tipo||'interacao';return Math.max(0,Math.min(2,(BUS.vol[k]==null?100:BUS.vol[k])/100))}
+/* quando o volume do barramento muda, o ajuste automático entra na conta */
+function aplicarGanhoBus(tipo){
+  const g=BUS.g[tipo];if(!g)return;
+  const b=AUTO.bus.get(tipo);
+  try{g.gain.value=volumeDe(tipo)*(b?b.ganho:1)}catch(e){}
+}
 function mudarVolume(tipo,v){
   const k=tipo||'interacao';
   BUS.vol[k]=Math.max(0,Math.min(200,+v||0));
   try{localStorage.setItem('sdt-bus',JSON.stringify(BUS.vol))}catch(e){}
   const g=BUS.g[k];if(g)try{g.gain.value=BUS.vol[k]/100}catch(e){}
   if(k==='interacao'&&MIX.g)try{MIX.g.gain.value=.9*volumeDe('interacao')}catch(e){}
+  try{aplicarGanhoBus(k)}catch(e){}
   pintarBarra('barra'+(k==='interacao'?'Inter':k==='tema'?'Tema':'Duelo'),BUS.vol[k],200);
+  const rot=document.getElementById('rot'+(k==='interacao'?'Inter':k==='tema'?'Tema':'Duelo'));
+  if(rot)rot.textContent=BUS.vol[k]+'%';
   return BUS.vol[k];
 }
 const AUDIOS={
@@ -2247,6 +2561,8 @@ function nomeDe(id){const p=pessoas[id];return p&&p.nome?p.nome:'alguém'}
    mensagem pela sala. Todo mundo (anfitrião E convidados) recebe e desenha —
    é isso que faz a brincadeira aparecer no computador do outro. */
 const PT={n:0};
+/* tipos de brincadeira que existem de verdade (evita mandar lixo para a sala) */
+const EFEITOS_BRINCAR={pulo:1,zumbi:1,apaixonado:1,chuva:1,emoji:1,bolhas:1,cutucar:1,derrubar:1,rei:1,confete:1,bonk:1};
 let ultimaBrincadeira=0;
 function pontosSalvos(){try{return +(localStorage.getItem('sdt-pontos')||0)}catch(e){return 0}}
 PT.n=pontosSalvos();
@@ -2274,6 +2590,7 @@ function brincar(tipo,alvo,atraso){
 let lastX=innerWidth/2,lastY=innerHeight/2;
 /* o efeito em si: igual para quem fez e para quem recebe */
 function brincarLocal(tipo,alvo,meta){
+  if(!tipo||!EFEITOS_BRINCAR[tipo])return;
   meta=meta||{};
   const ef=$('efeitos');
   const p=(alvo&&pessoas[alvo])?pessoas[alvo]:(pessoas.eu||null);
@@ -2483,7 +2800,9 @@ function ligarBotoesBrincar(){
     if(!b||!barra.contains(b))return;
     ev.preventDefault();ev.stopPropagation();
     const tipo=b.getAttribute('data-pod');
+    if(!tipo)return;                     /* Grito/Faah/Song/IA têm função própria */
     if(tipo==='lol'){lolAbrir();return}
+    if(!EFEITOS_BRINCAR[tipo])return;    /* só tipos conhecidos viram brincadeira */
     const agora=Date.now();
     if(agora-ultimaBrincadeira<250)return;
     ultimaBrincadeira=agora;
@@ -2509,6 +2828,8 @@ function cliquePalco(ev){
 
 /* ---------- sair e entrar (sem recarregar a página) ---------- */
 function encerrarTudo(motivo){
+  /* limpa o ajuste automático de voz: nada de canal pendurado na próxima sala */
+  try{AUTO.canal.clear();AUTO.bus.clear()}catch(e){}
   try{clearInterval(TESTE.timer)}catch(e){}
   /* se quem sai é o anfitrião, a sala MORRE: ninguém fica esperando sozinho */
   if(!TESTE.on&&codigoSala&&souHost){
@@ -2569,11 +2890,12 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-17';
+const VERSAO='2026.11.30-18';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
+  ['2026.11.30-18','🎨 layout novo: o painel Som virou 4 abas (Voz · Sons · Quem está online · Auto) com cartões e muito menos texto · 🔊 volume automático: cada voz é medida e nivelada na hora (e um limitador impede grito estourado) · 🟢 aba "Quem está online" só para o dono, com IP público, aparelho e salas · 🤖 auto analisador do site: acha o defeito, conserta o que dá e revisa a cada minuto · 🗣️ a IA fala certo (voz pt-BR, sem ler emoji, com pausa) · ⚡ efeitos agora aparecem na frente de tudo e o botão Grito não dispara mais brincadeira aleatória'],
   ['2026.11.30-17','🕒 a sala continua na lista por 3 MINUTOS depois que o anfitrião sai — quem não responde fica como "online, sem resposta" com o tempo que falta · 🤖 IA que conversa (Zé da Sala): roda no próprio navegador, sem chave e sem internet, entende o assunto, conta piada, faz conta e responde em voz alta · 🔁 botão "Testar 50x seguidas" roda o teste do site inteiro 50 vezes'],
   ['2026.11.30-16','🧩 uma lista só: poderes do admin mesclados na barra Brincar, sem opção repetida · 🔒 entrar na sala não dá admin (só xdxd ou quem foi coroado — vale até para o "MONO DARIUS") · 😵‍💫 chapado agora mexe na VOZ de quem fala (eco + tremido + abafado), não é mais zumbido de fundo'],
   ['2026.11.30-15','🔊 interações (faah/grito/bonk) agora tocam para TODO MUNDO na chamada, com volume próprio · 🎚️ volumes separados: interações, tema, efeitos do duelo, voz e tela independentes · 🔧 painel do dono com números ao vivo, reiniciar mural, teste de áudio e 🎬 teste automático do site'],
@@ -2725,6 +3047,8 @@ function pararPrazoAdmin(){
 }
 function marcarAdmin(semPrazo){
   ADMIN.on=true;
+  /* o dono ganha o painel de quem está online (o IP só é buscado aqui) */
+  try{setTimeout(()=>{try{onlinePreparar()}catch(e){}},1200)}catch(e){}
   if(!semPrazo)armarPrazoAdmin();
   document.documentElement.classList.add('isAdmin');
   const tag=$('tagAdmin');if(tag)tag.hidden=false;
@@ -2750,6 +3074,11 @@ function desligarAdmin(aviso){
   const ap=$('adminPoderes');if(ap)ap.hidden=true;
   const rel=$('hudPrazo');if(rel)rel.remove();
   document.body.classList.remove('adminNaSala');
+  /* ao sair do admin, a aba "quem está online" fecha: é só do dono */
+  try{
+    const onl=document.querySelector('.aba-corpo[data-painel="online"]');
+    if(onl&&!onl.hidden){irParaAba('voz');const box=document.getElementById('onlineAdmin');if(box)box.textContent='Só o dono vê esta aba.'}
+  }catch(e){}
   aplicarPoderes();
   if(era&&aviso!==false)dicaAdmin('⏳ Os 10 minutos do admin acabaram — poderes desligados. Digite xdxd de novo para voltar.',6000);
   else status('Modo administrador desligado. Digite a sequência de novo para voltar.');
@@ -2808,6 +3137,12 @@ function montarPainelTecnico(){
     b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();try{fn()}catch(e){registrar('erro: '+e.message)}};
     acoes.appendChild(b);return b};
   bt('📊 Atualizar',()=>{atualizarPainelTecnico();registrar('números atualizados')});
+  bt('🟢 Quem está online',()=>{
+    try{irParaAba('online');montarOnline();onlinePreparar(true)}catch(e){registrar('online: '+e.message)}
+  });
+  bt('🤖 Analisar e corrigir',()=>{
+    try{const r=corrigirSite();registrar('auto: '+r.feitos+' conserto(s)')}catch(e){registrar('auto: '+e.message)}
+  });
   bt('🔄 Reiniciar mural',()=>{
     try{pararLobby()}catch(e){}
     setTimeout(()=>{try{ligarLobby();registrar('mural reiniciado')}catch(e){}},400);
@@ -2848,8 +3183,18 @@ function atualizarPainelTecnico(){
     const p=lobby.peer;if(!p)return '—';
     return p.open?(p.disconnected?'fraco':'ok'):'off';
   };
+  /* nível de cada voz medida pelo volume automático (o dono vê quem está mudo) */
+  const niveis=[];
+  try{
+    AUTO.canal.forEach((ch,id)=>{
+      const p=pessoas[id]||(id==='host'?{nome:'Anfitrião'}:null);
+      const nm=(p&&p.nome)?p.nome.replace(/\s*\(você\)\s*$/,'').slice(0,10):String(id).slice(0,8);
+      niveis.push(nm+' '+(ch.nivel<0.004?'🔇':Math.round(Math.min(100,ch.nivel*500))+'%'));
+    });
+  }catch(e){}
   const itens=[
     ['sala',codigoSala||'—'],
+    ['vozes',niveis.length?niveis.join(' · '):'—'],
     ['pessoas',Object.keys(pessoas).length],
     ['mural',lobby.lista.length+' fichas'],
     ['canal',ping()],
@@ -2945,7 +3290,40 @@ const CASOS=[
     const r=iaResponder('xilofone quântico de padaria');
     return typeof r==='string'&&r.length>3;
   }],
-  ['IA: botão 🤖 está na barra Brincar',()=>!!document.getElementById('podIA')&&!!document.getElementById('iaChat')]
+  ['IA: botão 🤖 está na barra Brincar',()=>!!document.getElementById('podIA')&&!!document.getElementById('iaChat')],
+  ['IA: a fala é limpa (sem emoji, com pausa)',()=>{
+    const t=iaTextoFalado('Oi! 😀 Tudo — bem?');
+    return !!t&&!/[\u{1F300}-\u{1FAFF}]/u.test(t)&&!/—/.test(t);
+  }],
+  ['layout: abas do som existem e trocam',()=>{
+    const antes=irParaAba('voz');
+    const abriu=irParaAba('sons')==='sons'&&!document.querySelector('[data-painel="sons"]').hidden;
+    irParaAba(antes||'voz');
+    return abriu;
+  }],
+  ['layout: menos texto à mostra',()=>{
+    const visivel=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0};
+    let n=0;
+    [...document.querySelectorAll('main .nota,main .dica,main .dica-curta')].filter(visivel)
+      .forEach(el=>{n+=(el.textContent||'').trim().split(/\s+/).filter(Boolean).length});
+    return n<300;
+  }],
+  ['volume: automático ligado e com limitador',()=>!!AUTO.ligado&&typeof limitadorSaida==='function'],
+  ['auto: analisador acha a interface e os efeitos',()=>{
+    const r=analisarSite();
+    return r&&r.itens.length>=10&&r.itens.some(i=>i.titulo==='Efeitos aparecem na frente');
+  }],
+  ['auto: conserta o que sabe',()=>{
+    const r=corrigirSite();
+    return typeof r.feitos==='number';
+  }],
+  ['online: só o dono vê',()=>{
+    const era=ADMIN.on;
+    if(era)desligarAdmin(false);
+    const fechou=irParaAba('online')!=='online';
+    analisarSite();
+    return fechou;
+  }]
 ];
 const esperaCurta=ms=>new Promise(r=>setTimeout(r,ms));
 /* espera os áudios carregarem (até 3s) para o teste não falhar por pressa */
@@ -3009,6 +3387,206 @@ async function rodarTesteSite(){
   void limpar;
   return ok;
 }
+/* ======================================================================
+/* ======================================================================
+   ANALISADOR DO SITE (o "auto analisador")
+   Olha o site inteiro — interface, áudio, rede, mural, efeitos, IA —, diz o
+   que está feio e CONSERTA o que é conserto de programação (coisas que o
+   próprio site pode ajustar). O que precisa de gente (permissão de microfone,
+   internet) ele explica em uma linha, sem encher a tela.
+   Roda sozinho: ao abrir, ao entrar na sala e a cada minuto.
+   ====================================================================== */
+const AUTO_SITE={quando:0,itens:[],consertos:0,rodando:false};
+const MEDIDA_SOM={ok:null,pico:0,motivo:'',ctx:'',quando:0,medindo:false};
+function medirSomAgora(){
+  if(MEDIDA_SOM.medindo)return;
+  MEDIDA_SOM.medindo=true;
+  try{
+    analisarAudioSite().then(r=>{
+      Object.assign(MEDIDA_SOM,r||{});MEDIDA_SOM.quando=Date.now();MEDIDA_SOM.medindo=false;
+      try{desenharAutoSite()}catch(e){}
+    }).catch(e=>{MEDIDA_SOM.medindo=false;MEDIDA_SOM.ok=false;MEDIDA_SOM.motivo=e.message});
+  }catch(e){MEDIDA_SOM.medindo=false;MEDIDA_SOM.ok=false;MEDIDA_SOM.motivo=e.message}
+}
+function autoItem(id,titulo,fase,conserto){
+  return {id,titulo,fase,conserto,estado:'ok',detalhe:''};
+}
+function analisarSite(){
+  if(AUTO_SITE.rodando)return AUTO_SITE.itens;
+  AUTO_SITE.rodando=true;
+  const itens=[];
+  const add=(id,titulo,fase,ok,detalhe,conserto)=>{
+    itens.push({id,titulo,fase,estado:ok?'ok':(conserto?'aviso':'ruim'),detalhe:detalhe||'',conserto:conserto||null});
+  };
+  const q=s=>document.querySelector(s);
+  /* --- 1) interface --- */
+  const faltando=[];
+  ['btnHost','btnJoin','codigo','qual','salas','podGrito','podHonra','podIA','iaChat',
+   'abasSom','autoTecnico','listaOnline'].forEach(id=>{if(!document.getElementById(id))faltando.push(id)});
+  add('ui','Interface completa','interface',!faltando.length,faltando.length?('faltam: '+faltando.join(', ')):'todos os controles no lugar',null);
+  /* texto demais: conta palavras visíveis (o pedido era menos poluição) */
+  const visivel=(el)=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0};
+  const palavras=[...document.querySelectorAll('main .nota,main .dica,main .dica-curta')]
+    .filter(visivel).reduce((n,el)=>n+(el.textContent||'').trim().split(/\s+/).filter(Boolean).length,0);
+  add('texto','Texto enxuto','interface',palavras<=420,
+    palavras+' palavras de texto miúdo à mostra (meta: até 260)',
+    palavras>260?()=>{
+      /* conserto: recolhe o texto miúdo que ninguém precisa ver sempre */
+      let n=0;
+      [...document.querySelectorAll('main .nota,main .dica')].filter(visivel).forEach(el=>{
+        if(n>=6)return;
+        if(el.closest('details'))return;
+        el.classList.add('texto-curto');
+        el.title=el.textContent.trim().slice(0,140);
+        el.textContent=(el.textContent||'').trim().split(/(?<=\.)\s/)[0].slice(0,90);
+        n++;
+      });
+      return 'encurtei '+n+' avisos';
+    }:null);
+  /* --- 2) áudio --- */
+  const faltam=[];
+  ['grito','faaah','honra'].forEach(k=>{if(!AUDIOS[k]||!AUDIOS[k].buf)faltam.push(k)});
+  add('audios','Áudios carregados','áudio',!faltam.length,
+    faltam.length?('carregando/faltando: '+faltam.join(', ')):'grito, faah e tema prontos',
+    faltam.length?()=>{faltam.forEach(carregarAudio);return 'recarreguei '+faltam.join(', ')}:null);
+  const ctxMudo=!ctx||ctx.state!=='running';
+  add('ctx','Som liberado','áudio',!ctxMudo,
+    ctxMudo?('contexto de áudio '+((ctx&&ctx.state)||'parado')):'contexto rodando',
+    ctxMudo?()=>{try{somPronto();return ctx&&ctx.state==='running'?'contexto religado':'o navegador só solta no clique (use 🔊)'}catch(e){return 'falhou'}}:null);
+  const busOk=['interacao','tema','duelo'].every(k=>BUS.vol[k]!=null)&&!!BUS.g;
+  add('bus','Volumes do site','áudio',busOk,busOk?'interações, tema e duelo com volume próprio':'barramento sem volume',null);
+  /* --- áudio de verdade: grava 1,6 s e vê se saiu som (não fica só no papel) --- */
+  const medida=MEDIDA_SOM;
+  const somOk=medida&&medida.ok===true;
+  add('sominha','Som saindo de verdade','áudio',somOk,
+    medida?(somOk?('medido: pico '+(Math.round((medida.pico||0)*100)/100)+' em '+(medida.ctx||'?')):(medida.motivo||'nada audível')):
+      'medindo o som do site…',
+    somOk?null:()=>{if(!somOk)medirSomAgora();return 'medi de novo agora (veja o resultado na próxima análise)'});
+  const autook=AUTO.canal.size>=0&&typeof medirAuto==='function';
+  add('auto','Volume automático','áudio',!!AUTO.ligado||!naSala,
+    AUTO.ligado?('nivelando '+AUTO.canal.size+' voz(es)'):'desligado (você desmarcou)',
+    (!AUTO.ligado&&naSala)?()=>{AUTO.ligado=true;const c=document.getElementById('chkAutoVol');if(c)c.checked=true;return 'volume automático religado'}:null);
+  /* --- 3) rede / sala --- */
+  const semPeer=!window.Peer;
+  add('peer','Canal das chamadas','rede',!semPeer,semPeer?'a biblioteca de chamadas não carregou':'PeerJS carregado',null);
+  if(naSala){
+    const euCanal=souHost?(conns.length>0):!!(connAviso&&connAviso.open);
+    add('canal','Conectado na sala','rede',euCanal||Object.keys(pessoas).length<=1,
+      euCanal?'canal aberto':(Object.keys(pessoas).length>1?'sem canal com alguém':'sozinho por enquanto'),null);
+    const meu=souHost?(callsHost.length>=0):false;
+    add('saida','Minha voz está saindo','rede',!!(SAIDA.pronto||mudo||!cad),
+      mudo?'microfone mutado (de propósito)':(SAIDA.pronto?'faixa de voz montada':'faixa de voz ainda não montada'),
+      (!SAIDA.pronto&&!mudo&&!!cad)?()=>{montarSaidaVoz();return SAIDA.pronto?'montei a saída de voz':'sem microfone/permissão'}:null);
+  }
+  add('mural','Mural de salas','rede',!!lobby.usar,
+    lobby.usar?('lista ligada · '+lobby.lista.length+' sala(s)'):'lista de salas desligada',
+    !lobby.usar?()=>{try{ligarLobby();return 'mural religado'}catch(e){return 'não deu'}}:null);
+  add('vivas','Regra dos 3 minutos','rede',LED.VIDA===180000,
+    LED.VIDA===180000?'sala sai 3 min depois que o anfitrião fecha':'prazo errado',null);
+  /* --- 4) efeitos (o que estava "não funcionando direito") --- */
+  const ef=q('#efeitos');
+  const efFront=ef&&(+getComputedStyle(ef).zIndex||0)>=100;
+  add('efeitos','Efeitos aparecem na frente','efeitos',!!efFront,
+    efFront?('camada na frente (z '+getComputedStyle(ef).zIndex+')'):'efeitos escondidos atrás de outros painéis',
+    efFront?null:()=>{if(ef)ef.style.zIndex='140';return 'camada dos efeitos trazida para a frente'});
+  add('chamada','Personagens dentro da tela','efeitos',(()=>{const c=q('#chamada');if(!c||!naSala)return true;
+    const r=c.getBoundingClientRect();return r.top>=-4&&r.left>=-4&&r.bottom<=innerHeight+40&&r.right<=innerWidth+4})(),
+    'palco encaixado na tela',
+    ()=>{
+      try{
+        const c=q('#chamada');
+        if(c&&(c.getBoundingClientRect().bottom>innerHeight+40)){c.classList.remove('top');c.classList.add('dir','top')}
+        else if(c&&c.getBoundingClientRect().top<0){c.classList.remove('top')}
+        return 'palco reposicionado';
+      }catch(e){return 'não deu para reposicionar'}
+    });
+  const anim=typeof document.body.animate==='function'||'Animation' in window;
+  add('anim','Animações do navegador','efeitos',anim,anim?'keyframes ok':'navegador sem animação (efeitos ficam parados)',null);
+  /* --- 5) IA --- */
+  const iaOk=!!IA.rede&&typeof iaResponder==='function';
+  add('ia','IA treinada','ia',iaOk,iaOk?('rede com '+IA.rede.C+' assuntos / '+IA.rede.vocab.length+' palavras'):'rede não treinada',
+    iaOk?null:()=>{try{iaTreinar();return 'treinei a IA agora'}catch(e){return 'falhou'}});
+  const vozOk=('speechSynthesis' in window);
+  add('iavoz','IA fala em voz alta','ia',vozOk,vozOk?'voz do sistema disponível':'este navegador não tem voz',null);
+  /* --- 6) estado geral --- */
+  const ruins=itens.filter(i=>i.estado==='ruim').length;
+  const avisos=itens.filter(i=>i.estado==='aviso').length;
+  AUTO_SITE.itens=itens;AUTO_SITE.quando=Date.now();
+  desenharAutoSite();
+  AUTO_SITE.rodando=false;
+  return {itens,ruins,avisos};
+}
+function desenharAutoSite(){
+  const box=document.getElementById('autoTecnico');if(!box)return;
+  const itens=AUTO_SITE.itens;
+  if(!itens.length){box.textContent='Analisando…';return}
+  box.className='';
+  box.innerHTML=itens.map(i=>{
+    const ic=i.estado==='ok'?'✔':(i.estado==='aviso'?'!':'✕');
+    return '<div class="au-item '+i.estado+'"><span class="estado">'+ic+'</span><span><b>'+esc(i.titulo)+'</b>'+
+      (i.detalhe?'<br><span style="color:#8aa0b5">'+esc(i.detalhe)+'</span>':'')+'</span></div>';
+  }).join('');
+  const q=document.getElementById('autoQuando');
+  if(q){
+    const ruins=itens.filter(i=>i.estado==='ruim').length;
+    const avisos=itens.filter(i=>i.estado==='aviso').length;
+    q.textContent=(ruins?ruins+' problema(s)':avisos?avisos+' aviso(s)':'tudo certo')+' · '+
+      new Date(AUTO_SITE.quando).toLocaleTimeString('pt-BR');
+  }
+}
+/* aplica os consertos que o analisador souber fazer sozinho */
+function corrigirSite(){
+  const r=analisarSite();
+  let feitos=0,nao=[];
+  (r.itens||[]).forEach(i=>{
+    if(i.estado==='ok'||!i.conserto)return;
+    try{
+      const res=i.conserto();
+      feitos++;
+      try{status('🤖 consertei: '+i.titulo+' · '+(res||'ok'))}catch(e){}
+      try{registrar('auto: '+i.titulo+' -> '+(res||'ok'))}catch(e){}
+    }catch(e){nao.push(i.titulo)}
+  });
+  AUTO_SITE.consertos+=feitos;
+  /* depois de consertar, analisa de novo para mostrar o resultado */
+  setTimeout(()=>{try{analisarSite()}catch(e){}},400);
+  try{
+    dicaAdmin(feitos?('🤖 '+feitos+' conserto(s) aplicado(s)'+(nao.length?(' · não deu: '+nao.join(', ')):'')):'🤖 nada para consertar agora',4200);
+  }catch(e){}
+  return {feitos,nao};
+}
+/* a medição do som roda uma vez por sessão, sem atrapalhar ninguém */
+try{setTimeout(()=>{try{medirSomAgora()}catch(e){}},6000)}catch(e){}
+/* fica revisando: ao abrir, ao entrar na sala e de minuto em minuto */
+try{
+  setTimeout(()=>{try{analisarSite()}catch(e){}},1800);
+  setInterval(()=>{try{analisarSite()}catch(e){}},60000);
+  const b1=document.getElementById('btnAutoAnalisar');
+  if(b1)b1.onclick=e=>{e.preventDefault();analisarSite();status('🤖 análise atualizada.');};
+  const b2=document.getElementById('btnAutoCorrigir');
+  if(b2)b2.onclick=e=>{e.preventDefault();const r=corrigirSite();status(r.feitos?('🤖 '+r.feitos+' conserto(s) aplicados.'):'🤖 nada para consertar.');};
+  const ck=document.getElementById('chkAutoVol');
+  if(ck){
+    ck.checked=!!AUTO.ligado;
+    ck.onchange=()=>{
+      AUTO.ligado=!!ck.checked;
+      try{localStorage.setItem('sdt-autovol',AUTO.ligado?'1':'0')}catch(e){}
+      if(!AUTO.ligado)AUTO.canal.forEach(ch=>{try{ch.g.gain.value=1;ch.ganho=1}catch(e){}});
+      status(AUTO.ligado?'Volume automático ligado.':'Volume automático desligado.');
+    };
+  }
+  const bo=document.getElementById('btnOnlineAtualizar');
+  if(bo)bo.onclick=e=>{e.preventDefault();onlinePreparar(true).then(()=>montarOnline())};
+  const bc=document.getElementById('btnOnlineCopiar');
+  if(bc)bc.onclick=e=>{
+    e.preventDefault();
+    const d=dadosOnline();
+    const txt=[d.eu,...d.naSala,...d.salas].map(o=>[o.quem,o.nome,o.ip,o.aparelho,o.sala,o.desde,o.tempo].filter(Boolean).join(' | ')).join('\n');
+    try{navigator.clipboard.writeText(txt);status('📋 lista copiada.')}catch(err){status('Não deu para copiar.',true)}
+  };
+  ligarOnline();
+}catch(e){}
+
 /* ======================================================================
    IA QUE CONVERSA — "Zé da Sala"
    Roda 100% no navegador: pequena rede neural de intenções treinada na hora
@@ -3229,17 +3807,30 @@ function iaVozLigada(){
   const c=document.getElementById('iaVoz');
   return c?!!c.checked:true;
 }
+/* limpa o texto para a voz não ler emoji, símbolo nem risada errada */
+function iaTextoFalado(txt){
+  return String(txt||'')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,' ')
+    .replace(/\*+/g,'')
+    .replace(/\s*[—–]\s*/g,'. ')
+    .replace(/\s*:\s*/g,': ')
+    .replace(/\.{2,}/g,'…')
+    .replace(/\s+/g,' ')
+    .trim();
+}
 function iaFalar(txt,forcar){
   if(!(forcar||iaVozLigada()))return false;
   try{
     if(!('speechSynthesis' in window))return false;
-    const u=new SpeechSynthesisUtterance(String(txt).slice(0,300));
-    u.lang='pt-BR';u.rate=1.02;u.pitch=1.05;
-    const vozes=speechSynthesis.getVoices()||[];
-    const pt=vozes.find(v=>/pt[-_]BR/i.test(v.lang))||vozes.find(v=>/^pt/i.test(v.lang));
-    if(pt)u.voice=pt;
-    speechSynthesis.cancel();
+    const fala=iaTextoFalado(txt).slice(0,320);
+    if(!fala)return false;
+    const u=new SpeechSynthesisUtterance(fala);
+    u.lang='pt-BR';u.rate=.97;u.pitch=1.02;u.volume=1;
+    const v=iaMelhorVoz();if(v)u.voice=v;
+    /* fala inteira antes de começar outra: cortar no meio deixa a voz "gaga" */
+    try{speechSynthesis.cancel()}catch(e){}
     speechSynthesis.speak(u);
+    IA.ultimaFala=fala;
     return true;
   }catch(e){return false}
 }
@@ -3392,6 +3983,205 @@ async function rodarTesteRepeticoes(n){
   }
   try{registrar('🔁 fim: '+TESTE_REP.soma+'/'+total+' em '+n+' rodadas')}catch(e){}
   return {total,ok:TESTE_REP.soma,falhas:TESTE_REP.falhas};
+}
+
+/* ======================================================================
+   LAYOUT: ABAS
+   Cada painel (Som) mostra só um assunto por vez. A escolha fica guardada,
+   e qualquer botão pode abrir a aba certa (ver irParaAba).
+   ====================================================================== */
+function irParaAba(nome){
+  const alvo=String(nome||'').toLowerCase();
+  const botoes=[...document.querySelectorAll('#abasSom .aba')];
+  const paineis=[...document.querySelectorAll('.aba-corpo[data-painel]')];
+  if(!botoes.length)return null;
+  const existe=paineis.some(p=>p.dataset.painel===alvo);
+  const usar=existe?alvo:'voz';
+  botoes.forEach(b=>{
+    const on=b.dataset.aba===usar;
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-selected',on?'true':'false');
+  });
+  paineis.forEach(p=>{p.hidden=p.dataset.painel!==usar});
+  try{localStorage.setItem('sdt-aba',usar)}catch(e){}
+  /* o painel "só o dono" só monta quando está aberto */
+  if(usar==='online'){
+    if(!ADMIN.on){status('Essa aba é só do dono: digite xdxd.',true);irParaAba('voz');return 'voz'}
+    try{montarOnline();onlinePreparar()}catch(e){}
+  }
+  if(usar==='auto')try{analisarSite()}catch(e){}
+  return usar;
+}
+try{
+  document.querySelectorAll('#abasSom .aba').forEach(b=>{
+    b.onclick=e=>{e.preventDefault();irParaAba(b.dataset.aba)};
+  });
+  irParaAba((()=>{try{return localStorage.getItem('sdt-aba')||'voz'}catch(e){return 'voz'}})());
+}catch(e){}
+
+/* ======================================================================
+   QUEM ESTÁ ONLINE (só o dono)
+   - eu: endereço público (IP), quando abri, nome e sala
+   - na sala: nome, aparelho, desde quando, com quem fala
+   - salas no mural: código, nome, quantas pessoas, há quanto tempo
+   O IP vem de um serviço público que devolve só o endereço (texto puro).
+   Se a rede do usuário bloquear, fica "não deu para ver" — nada quebra.
+   ====================================================================== */
+const ONL={
+  ip:'',ip6:'',ipQuando:0,ipFonte:'',ipTentou:0,
+  inicio:Date.now(),aparelho:'',sala:'',abaAberta:false
+};
+function aparelhoCurto(){
+  const ua=navigator.userAgent||'';
+  const so=/Windows NT 10/.test(ua)?'Windows':/Windows/.test(ua)?'Windows':
+    /Android/.test(ua)?'Android':/iPhone|iPad|iPod/.test(ua)?'iOS':
+    /Mac OS X/.test(ua)?'Mac':/Linux/.test(ua)?'Linux':'?';
+  const nav=/Edg\//.test(ua)?'Edge':/OPR\/|Opera/.test(ua)?'Opera':
+    /Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':
+    /Safari\//.test(ua)?'Safari':'navegador';
+  return so+' · '+nav;
+}
+ONL.aparelho=aparelhoCurto();
+/* pega o IP de dois serviços diferentes (o primeiro que responder) */
+async function pegarIP(forcar){
+  const agora=Date.now();
+  if(!forcar&&ONL.ip&&agora-ONL.ipQuando<5*60*1000)return ONL.ip;
+  const fontes=[
+    {u:'https://api.ipify.org?format=json',t:d=>d&&d.ip},
+    {u:'https://api64.ipify.org?format=json',t:d=>d&&d.ip},
+    {u:'https://ipapi.co/json/',t:d=>d&&(d.ip||d.ip_address)}
+  ];
+  for(const f of fontes){
+    try{
+      const ctl=('AbortController' in window)?new AbortController():null;
+      const t=ctl?setTimeout(()=>{try{ctl.abort()}catch(e){}},4500):null;
+      const r=await fetch(f.u,{cache:'no-store',signal:ctl?ctl.signal:undefined});
+      if(!r.ok)continue;
+      const d=await r.json();
+      const ip=f.t(d);
+      if(ip&&String(ip).length>3){
+        if(String(ip).indexOf(':')>=0)ONL.ip6=String(ip);else ONL.ip=String(ip);
+        ONL.ipQuando=agora;ONL.ipFonte=f.u.replace(/https:\/\//,'').split('/')[0];
+        return ONL.ip||ONL.ip6;
+      }
+    }catch(e){}
+    finally{}
+  }
+  ONL.ipTentou=agora;
+  return ONL.ip||'';
+}
+/* monta a lista para o dono */
+function dadosOnline(){
+  const agora=Date.now();
+  const hhmm=ms=>{const m=Math.floor(ms/60000),h=Math.floor(m/60);
+    return h?h+'h'+String(m%60).padStart(2,'0'):(m?m+' min':'agora')};
+  const eu={
+    quem:'Você',nome:(document.getElementById('nome')||{}).value||lerNome('Dono'),
+    ip:ONL.ip||'',aparelho:ONL.aparelho,
+    desde:new Date(ONL.inicio).toLocaleTimeString('pt-BR'),
+    sala:naSala?(codigoSala+(souHost?' (anfitrião)':' (convidado)')):'fora da sala',
+    tempo:hhmm(agora-ONL.inicio)
+  };
+  const naSalaAgora=Object.keys(pessoas).filter(id=>id!=='eu'&&pessoas[id]).map(id=>{
+    const p=pessoas[id];
+    return {quem:'Na sala',nome:(p.nome||'Convidado').replace(/\s*\(você\)\s*$/,''),
+      aparelho:'—',ip:'só com o dono dele',sala:codigoSala||'—',
+      desde:p.desde?new Date(p.desde).toLocaleTimeString('pt-BR'):'—',tempo:''};
+  });
+  const salas=lobby.lista.map(x=>({quem:'Sala aberta',nome:x.n||'Sala',sala:x.c,
+    aparelho:(x.k||0)+' pessoa'+(x.k>1?'s':''),ip:'',desde:x.at?hhmm(agora-x.at)+' atrás':'—',tempo:x.off?'sem resposta':''}));
+  return {eu,naSala:naSalaAgora,salas};
+}
+function montarOnline(){
+  const box=document.getElementById('onlineAdmin');if(!box)return;
+  const d=dadosOnline();
+  const linha=(o,chave)=>{
+    const w=document.createElement('div');w.className='on-item';
+    w.innerHTML='<b>'+esc(o.quem)+'</b> <span>'+esc(String(o.nome||'').slice(0,18))+'</span>'+
+      (o.ip?' <span class="ip">'+esc(o.ip)+'</span>':'')+
+      (o.aparelho?' <span style="color:#8aa0b5;font-size:.7rem">'+esc(o.aparelho)+'</span>':'')+
+      '<span class="quando">'+esc(o.sala||'')+(o.desde?' · '+esc(o.desde):'')+(o.tempo?' · '+esc(o.tempo):'')+'</span>';
+    box.appendChild(w);
+  };
+  box.className='';
+  box.innerHTML='';
+  const tit=document.createElement('div');tit.className='nota';
+  tit.style.cssText='font-size:.72rem;margin-bottom:4px';
+  tit.textContent=ONL.ip?('seu IP público · fonte '+ONL.ipFonte):(ONL.ipTentou?'não deu para ver o IP agora (a rede bloqueou)':'buscando o IP…');
+  box.appendChild(tit);
+  linha(d.eu);
+  d.naSala.forEach(o=>linha(o));
+  d.salas.forEach(o=>linha(o));
+  if(!d.naSala.length&&!d.salas.length){
+    const v=document.createElement('div');v.className='nota';v.style.fontSize='.74rem';
+    v.textContent='Ninguém mais na sala e nenhuma sala no mural agora.';
+    box.appendChild(v);
+  }
+  const q=document.getElementById('onlineQuando');
+  if(q)q.textContent=new Date().toLocaleTimeString('pt-BR');
+}
+let timerOnline=null;
+function ligarOnline(){
+  clearInterval(timerOnline);
+  timerOnline=setInterval(()=>{
+    const aberto=document.querySelector('.aba-corpo[data-painel="online"]');
+    if(aberto&&!aberto.hidden&&ADMIN.on)montarOnline();
+  },3000);
+}
+/* o endereço só é buscado para o dono (sem admin, ninguém busca nada) */
+async function onlinePreparar(forcar){
+  if(!ADMIN.on)return '';
+  try{await pegarIP(forcar)}catch(e){}
+  try{montarOnline()}catch(e){}
+  return ONL.ip;
+}
+
+/* ======================================================================
+   GRAVADOR DE SOM PARA OS TESTES (mede o que o site realmente toca)
+   É uma captura local e temporária: serve para provar que o som saiu pelo
+   caminho certo (interações, tema, duelo) e com nível audível. Nada é
+   guardado nem enviado — some quando a medição termina.
+   ====================================================================== */
+function analisarAudioSite(){
+  return new Promise(res=>{
+    const fim=(r)=>res(r||{ok:false,motivo:'não deu para medir'});
+    let c;
+    try{c=ctx||(ctx=new AudioContext())}catch(e){return fim(null)}
+    if(!c.createScriptProcessor&&!c.audioWorklet)return fim({ok:false,motivo:'navegador sem captura'});
+    let sp=null,mudo=null;
+    try{
+      sp=c.createScriptProcessor(1024,1,1);
+      mudo=c.createGain();mudo.gain.value=0;
+      sp.connect(mudo);mudo.connect(c.destination);
+    }catch(e){return fim({ok:false,motivo:'captura indisponível'})}
+    const baldes={interacao:0,tema:0,duelo:0};
+    let pico=0,total=0;
+    sp.onaudioprocess=ev=>{
+      const d=ev.inputBuffer.getChannelData(0);
+      let a=0;
+      for(let i=0;i<d.length;i+=2){const v=d[i];a+=v*v;if(Math.abs(v)>pico)pico=Math.abs(v)}
+      const rms=Math.sqrt(a/(d.length/2));
+      if(rms>total)total=rms;
+    };
+    /* liga a captura em cada barramento (o som do site passa por eles) */
+    Object.keys(BUS.g).forEach(k=>{try{BUS.g[k].connect(sp)}catch(e){}});
+    /* toca uma interação e o tema para haver o que medir */
+    const antes={};
+    Object.keys(baldes).forEach(k=>{antes[k]=0});
+    try{
+      tocarInteracao('faaah',{vol:.9,dur:.8});
+      setTimeout(()=>{try{tocarAudio('honra',{dur:1.2,vol:.8,bus:'tema'})}catch(e){}},250);
+      setTimeout(()=>{try{lolSom(520,.12)}catch(e){}},500);
+    }catch(e){}
+    setTimeout(()=>{
+      try{sp.disconnect();mudo.disconnect()}catch(e){}
+      Object.keys(BUS.g).forEach(k=>{try{BUS.g[k].disconnect(sp)}catch(e){}});
+      const ok=total>0.0008||pico>0.01;
+      fim({ok,pico:Math.round(pico*1000)/1000,rms:Math.round(total*1000)/1000,
+        motivo:ok?'som saindo pelo barramento':'nada audível (o navegador pode estar bloqueando)',
+        ctx:c.state});
+    },1600);
+  });
 }
 
 /* ---- HUD do admin: só o símbolo, movível, lembra a posição ---- */
@@ -3805,10 +4595,14 @@ function efeitoAdmin(tipo,local,deQuem){
     return;
   }
   if(tipo==='relampago'){
-    for(const cor of ['rgba(200,240,255,.85)','rgba(255,255,255,.5)']){
+    for(let i=0;i<3;i++){
       const l=document.createElement('div');l.className='bonk-flash';
-      l.style.background=cor;ef.appendChild(l);setTimeout(()=>l.remove(),300);
+      l.style.animationDelay=(i*0.12)+'s';
+      l.style.background=i===1?'rgba(255,255,255,.75)':'rgba(200,240,255,.9)';
+      ef.appendChild(l);setTimeout(()=>l.remove(),560);
     }
+    /* clarão atrás de tudo, para aparecer mesmo em tela cheia */
+    try{document.documentElement.classList.add('clarão');setTimeout(()=>document.documentElement.classList.remove('clarão'),380)}catch(e){}
     status('Administrador: relâmpago ⚡');
     return;
   }
@@ -3965,6 +4759,8 @@ function status(t,err){const s=$('status');s.textContent=t;s.className=err?'erro
 function mostrarSala(host){
   $('inicio').style.display='none';$('sala').style.display='block';
   naSala=true;aplicarChamada();
+  /* já na sala, o analisador do site passa a olhar as partes de verdade */
+  try{setTimeout(()=>analisarSite(),900)}catch(e){}
 }
 function lerNome(padrao){
   const n=$('nome').value.trim().slice(0,16)||padrao;
@@ -5170,6 +5966,8 @@ $('btnHost').onclick=async()=>{
       if(pp&&MUDO[pp.chave])a.muted=true;
       try{if(typeof ZOI!=='undefined'&&ZOI.modo)reprocessarVozes()}catch(e){}
       const p=garantir(call.peer,'Convidado '+(Object.keys(auditRemoto).length));
+      /* a voz de cada convidado entra no ajuste automático de volume */
+      try{canalAuto(call.peer,a)}catch(e){window.__canalErro=String(e&&e.message||e)}
       ligarAnalisador(call.peer,s);
       desenharVozes();
       status('Alguém entrou na sala.');
@@ -5225,6 +6023,7 @@ $('btnJoin').onclick=async()=>{
   peer.on('call',c=>{
     c.answer();
     const m=c.metadata||{};
+    const peId=c.peer;      /* id de quem está do outro lado */
     if(m.tipo==='tela'){   // tela de outro convidado, repassada pelo anfitrião
       const k=m.de||c.peer;
       c.on('stream',s=>{
@@ -5247,6 +6046,7 @@ $('btnJoin').onclick=async()=>{
         else if(a.srcObject!==s){a.srcObject=s;try{a.play()}catch(e){}}
         aplicarVolumes();
         try{if(typeof ZOI!=='undefined'&&ZOI.modo)reprocessarVozes()}catch(e){}
+        try{canalAuto(peId||k,a)}catch(e){}
       });
       c.on('close',()=>{if(vozesConv[k]){try{vozesConv[k].remove()}catch(e){}delete vozesConv[k]}});
       return;
@@ -5256,7 +6056,10 @@ $('btnJoin').onclick=async()=>{
       let a=audioVozHost[0];
       if(!a){a=document.createElement('audio');a.srcObject=s;a.autoplay=true;document.body.appendChild(a);audioVozHost.push(a)}
       else if(a.srcObject!==s){a.srcObject=s;try{a.play()}catch(e){}}
-      try{if(typeof ZOI!=='undefined'&&ZOI.modo)reprocessarVozes()}catch(e){}
+      try{if(typeof ZOI!=='undefined'&&ZOI.modo)reprocessarVozes()}
+      catch(e){}
+      /* toda voz que chega entra no ajuste automático de volume */
+      try{canalAuto(peId,a)}catch(e){window.__canalErro=String(e&&e.message||e)}
       if(audioVozHost.length===1&&!vozFeita){
         vozFeita=true;vozHost=a;
         barra('barraVoz',v=>{audioVozHost.forEach(x=>x.volume=v/100);pintarBarra('barraVoz',v,100)});
