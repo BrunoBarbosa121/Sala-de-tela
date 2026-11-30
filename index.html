@@ -380,17 +380,33 @@ body.adminNaSala #poderes::before{content:"👑 admin · ";color:#ffd166;font-si
   70%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
   100%{opacity:0;transform:translate(-50%,-70%) scale(.95)}}
 /* ---- ZOIUDO: olhos enormes girando, cabeça torta e fala de chapado ---- */
-.modo-zoiudo .pers .moldura{filter:hue-rotate(120deg) saturate(1.8) contrast(1.15);animation:zoiudoTorto 3.2s ease-in-out infinite}
-.modo-zoiudo .pers .olhos{position:absolute;inset:0;pointer-events:none;z-index:3}
-.modo-zoiudo .pers .olhos::before,.modo-zoiudo .pers .olhos::after{content:"👁️";position:absolute;top:18%;
-  font-size:clamp(15px,38%,1px);line-height:1;filter:drop-shadow(0 0 6px rgba(120,255,140,.9));
-  animation:zoiudoRola 2.4s ease-in-out infinite}
-.modo-zoiudo .pers .olhos::before{left:12%;animation-delay:0s}
-.modo-zoiudo .pers .olhos::after{right:12%;animation-delay:.15s}
-.modo-zoiudo .pers .moldura::after{content:"😵‍💫";position:absolute;left:50%;top:6%;transform:translateX(-50%);
-  font-size:clamp(12px,28%,1px);animation:zoiudoRola 1.8s linear infinite;z-index:4;pointer-events:none}
+/* os olhos são desenhados (não emoji) para ficarem GRANDES mesmo com o
+   personagem pequeno: ocupam 2/3 da cara e rolam sem parar */
+.modo-zoiudo .pers .moldura{filter:hue-rotate(120deg) saturate(1.6) contrast(1.12);animation:zoiudoTorto 3.2s ease-in-out infinite}
+.modo-zoiudo .pers .olhos{position:absolute;inset:0;pointer-events:none;z-index:3;display:block}
+.modo-zoiudo .pers .olhos::before,.modo-zoiudo .pers .olhos::after{
+  content:"";position:absolute;top:14%;width:38%;height:26%;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,#bfffd0 0 18%,#5cff9b 20% 34%,#12a34a 36% 100%);
+  border:2px solid rgba(140,255,180,.95);
+  box-shadow:0 0 10px rgba(120,255,150,.9),inset 0 0 8px rgba(0,0,0,.55);
+  animation:zoiudoOlhao 3.4s ease-in-out infinite}
+.modo-zoiudo .pers .olhos::before{left:4%;animation-delay:0s}
+.modo-zoiudo .pers .olhos::after{right:4%;animation-delay:.35s}
+.modo-zoiudo .pers .olhos b{position:absolute;top:19%;width:11%;height:15%;border-radius:50%;
+  background:#07130c;opacity:.95;animation:zoiudoPupila 3.4s ease-in-out infinite}
+.modo-zoiudo .pers .olhos b:nth-of-type(1){left:18%}
+.modo-zoiudo .pers .olhos b:nth-of-type(2){left:71%;animation-delay:.35s}
+.modo-zoiudo .pers .moldura::after{content:"😵‍💫";position:absolute;left:50%;top:-4%;transform:translateX(-50%);
+  font-size:clamp(13px,30%,1px);animation:zoiudoRola 1.8s linear infinite;z-index:5;pointer-events:none}
 .modo-zoiudo #chamada{transform:scale(1.06)}
 .modo-zoiudo #chTxt{color:#b6ffbe;text-shadow:0 0 10px rgba(120,255,140,.7);filter:blur(.35px)}
+@keyframes zoiudoOlhao{0%,100%{transform:scale(1) rotate(0) translate(0,0)}
+  25%{transform:scale(1.12,.9) rotate(-9deg) translate(-6%,3%)}
+  50%{transform:scale(.95,1.16) rotate(7deg) translate(5%,-4%)}
+  75%{transform:scale(1.1,.95) rotate(-5deg) translate(-3%,4%)}}
+@keyframes zoiudoPupila{0%,100%{transform:translate(0,0) scale(1)}
+  25%{transform:translate(-40%,10%) scale(.85)}50%{transform:translate(25%,-8%) scale(1.2)}
+  75%{transform:translate(-15%,16%) scale(.9)}}
 @keyframes zoiudoRola{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(12deg) translateY(-3px)}
   50%{transform:rotate(-10deg) translateY(2px)}75%{transform:rotate(8deg) translateY(-2px)}100%{transform:rotate(0) translateY(0)}}
 @keyframes zoiudoTorto{0%,100%{transform:rotate(-1.6deg) scale(1)}50%{transform:rotate(1.8deg) scale(1.02)}}
@@ -404,6 +420,20 @@ body.adminNaSala #poderes::before{content:"👑 admin · ";color:#ffd166;font-si
 .novidades-admin .nv-item{display:flex;gap:8px;font-size:.78rem;line-height:1.3}
 .novidades-admin .nv-item code{color:#8fe0a0;font-size:.7rem;white-space:nowrap;opacity:.9}
 .novidades-admin .nv-pe{font-size:.7rem;color:#c9b48a;border-top:1px solid rgba(255,209,102,.25);padding-top:6px}
+.honra-aviso{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:79;pointer-events:none;
+  padding:7px 14px;border-radius:999px;font-weight:800;font-size:.86rem;
+  background:linear-gradient(180deg,rgba(255,209,102,.96),rgba(214,158,42,.96));color:#2a1a00;
+  box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.35) inset;animation:chapadoIn .3s ease-out}
+html.souRei .pers.eu .moldura{border-color:#ffd166;box-shadow:0 0 20px rgba(255,209,102,.6)}
+#adminPoderes[hidden]{display:none!important}
+#adminPoderes{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;
+  padding-top:6px;border-top:1px dashed rgba(255,209,102,.35)}
+#adminPoderes::before{content:"Admin:";font-size:.68rem;letter-spacing:.08em;color:#ffd166;font-weight:800}
+#adminPoderes .chip-op{background:rgba(255,209,102,.12);color:#ffe6b0;border:1px solid rgba(255,209,102,.45);
+  border-radius:999px;padding:4px 10px;font:700 .74rem/1 system-ui,sans-serif;cursor:pointer}
+#adminPoderes .chip-op:hover{background:rgba(255,209,102,.25)}
+#adminPoderes .chip-op.on{background:#ffd166;color:#2a1a00}
+#adminPoderes .nota{flex-basis:100%;margin:2px 0 0;font-size:.68rem}
 .chapado-fala{position:fixed;z-index:76;pointer-events:none;font:800 .86rem/1.25 system-ui,sans-serif;
   color:#d7ffdc;background:rgba(12,32,16,.92);border:1px solid rgba(120,255,140,.55);
   border-radius:12px;padding:6px 10px;max-width:min(300px,70vw);
@@ -574,14 +604,14 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
       <h2>Transmitir minha tela</h2>
       <label for="qual">Qualidade</label>
       <select id="qual">
-        <option value="0">Leve: 720p, 30 fps (PC fraco)</option>
-        <option value="1">Mais leve: 540p, 24 fps</option>
-        <option value="2">Alta: 1080p, 30 fps</option>
-        <option value="3">Muito alta: 1080p, 60 fps (jogos)</option>
-        <option value="4">Quad HD: 1440p, 30 fps</option>
-        <option value="5">Ultra: 4K, 30 fps</option>
+        <option value="0">Boa: 720p, 30 fps (3,5 Mbps)</option>
+        <option value="1">Leve: 540p, 24 fps (1,8 Mbps)</option>
+        <option value="2" selected>Alta: 1080p, 30 fps (6 Mbps) — texto nítido</option>
+        <option value="3">Jogos: 1080p, 60 fps (9 Mbps)</option>
+        <option value="4">Quad HD: 1440p, 30 fps (12 Mbps)</option>
+        <option value="5">Ultra: 4K, 30 fps (20 Mbps)</option>
       </select>
-      <div class="nota" style="margin-top:6px">1080p60, 1440p e 4K exigem PC forte e boa internet (4K: uns 20 Mbps de envio; quem assiste também precisa de internet e PC bons). Se travar, volte para uma opção menor.</div>
+      <div class="nota" style="margin-top:6px">A qualidade agora vem com mais bits (1080p a 6 Mbps), então <b>letra pequena fica legível</b> em vez de borrada. 1080p60, 1440p e 4K pedem PC forte e internet boa; se travar, desça uma opção — a imagem cai de qualidade, não trava a sala.</div>
       <button id="btnHost">Criar sala e escolher tela</button>
       <div class="nota" style="margin-top:8px">A sala aparece em <b>Salas abertas</b> para quem estiver no site — ninguém precisa decorar o código.</div>
     </section>
@@ -626,12 +656,12 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
   <div id="qualSalaBox" hidden>
     <label for="qualSala" style="margin-top:14px">Qualidade da minha transmissão</label>
     <select id="qualSala">
-      <option value="1">Leve: 540p, 24 fps</option>
-      <option value="0">Boa: 720p, 30 fps</option>
-      <option value="2">Alta: 1080p, 30 fps</option>
-      <option value="3">Jogos: 1080p, 60 fps</option>
-      <option value="4">Quad HD: 1440p, 30 fps</option>
-      <option value="5">Ultra: 4K, 30 fps</option>
+      <option value="1">Leve: 540p, 24 fps (1,8 Mbps)</option>
+      <option value="0">Boa: 720p, 30 fps (3,5 Mbps)</option>
+      <option value="2">Alta: 1080p, 30 fps (6 Mbps) — texto nítido</option>
+      <option value="3">Jogos: 1080p, 60 fps (9 Mbps)</option>
+      <option value="4">Quad HD: 1440p, 30 fps (12 Mbps)</option>
+      <option value="5">Ultra: 4K, 30 fps (20 Mbps)</option>
     </select>
     <div class="nota">Troca na hora, sem derrubar ninguém. Se travar para quem assiste, desça uma opção.</div>
   </div>
@@ -678,33 +708,10 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
   <div class="linha-hud">
   <div class="hud-arraste" id="hudArraste" title="Arraste para mover">👑</div>
   <div class="hud-corpo" id="hudCorpo">
-    <button class="hud-btn" id="hudPoderes" title="Abrir os poderes">⚡</button>
     <button class="hud-btn" id="hudSom" title="Som e volumes">🔊</button>
-    <button class="hud-btn" id="hudMenu" title="Mais">⋯</button>
+    <button class="hud-btn" id="hudHonra" title="Tocar o tema de honra na sala (5 segundos)">🎵</button>
     <button class="hud-seta" id="hudSeta" title="Encolher tudo no 👑 (clique de novo para voltar)">▾</button>
   </div>
-  <div class="hud-menu" id="hudMenuBox" hidden>
-    <button class="mini sec" id="hudSairAdmin" style="margin:0">Sair do modo admin</button>
-    <button class="mini sec" id="hudCentrar" style="margin:0">Centrar o HUD</button>
-    <button class="mini sec" id="hudNovidades" style="margin:0">🆕 Novidades</button>
-    <button class="mini sec" id="hudSons" style="margin:0">🔊 Testar sons</button>
-    <span class="nota" style="margin:0;flex-basis:100%">Sequência secreta: <b>xdxd</b></span>
-  </div>
-  </div>
-  <div id="adminPoderes" class="hud-poderes" hidden>
-    <div class="ap-linha">
-    <span class="as-puxa" title="Arraste o HUD pelo 👑">⠿</span>
-    <button class="chip-mini" data-adm="golpetodos" title="Golpe em todos">🔨</button>
-    <button class="chip-mini" data-adm="hemorragia" title="Hemorragia global">🩸</button>
-    <button class="chip-mini" data-adm="relampago" title="Relâmpago">⚡</button>
-    <button class="chip-mini" data-adm="festinha" title="Confete">🎉</button>
-    <button class="chip-mini" data-adm="chuva" title="Chuva de macacos">🐵</button>
-    <button class="chip-mini" data-adm="embaralha" title="Embaralhar a tela">🌀</button>
-    <button class="chip-mini" data-adm="zoiudo" title="Personagens zoiudos">😵</button>
-    <button class="chip-mini" data-adm="derrubar" title="Raio no ponto">🎯</button>
-    <button class="chip-mini" data-adm="rei" title="Coroar alguém">👑</button>
-    </div>
-    <div id="adminZona"></div>
   </div>
 </div>
 <div class="mini-lol" id="miniLol" aria-label="Duelo 1v1">
@@ -757,6 +764,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
   <button class="pod-btn so-admin" data-pod="rei" title="Coroar alguém da sala (só admin)">👑 Coroar alguém</button>
   <button class="pod-btn" data-pod="lol" title="Duelo 1v1 contra alguém da sala">⚔️ Duelo 1v1</button>
   <span class="pod-tag" id="podPontos">0</span>
+  <div id="adminPoderes" hidden aria-label="Poderes do administrador"></div>
 </div>
   </div>
 </div>
@@ -861,8 +869,10 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
 </main>
 
 <script>
-const Q=[{w:1280,h:720,fps:30,kbps:2000},{w:960,h:540,fps:24,kbps:1000},{w:1920,h:1080,fps:30,kbps:3500},
-  {w:1920,h:1080,fps:60,kbps:6000},{w:2560,h:1440,fps:30,kbps:8000},{w:3840,h:2160,fps:30,kbps:15000}];
+/* kbps calibrado para TEXTO ficar legível (antes 720p saía a 2 Mbps: letra lavada).
+   1080p a 6 Mbps é o ponto doce para tela cheia sem travar a maioria das conexões. */
+const Q=[{w:1280,h:720,fps:30,kbps:3500},{w:960,h:540,fps:24,kbps:1800},{w:1920,h:1080,fps:30,kbps:6000},
+  {w:1920,h:1080,fps:60,kbps:9000},{w:2560,h:1440,fps:30,kbps:12000},{w:3840,h:2160,fps:30,kbps:20000}];
 const $=id=>document.getElementById(id);
 let peer,mic,ctx,cad=null,gtela=null,mudo=false,tracksToStop=[],souHost=false,naSala=false,codigoSala='',vozHost=null;
 let vtHost=null,callsHost=[];
@@ -872,8 +882,8 @@ const audioVozHost=[];    /* <audio> da voz do anfitrião (no convidado) */
 const BONK_EMOJI=['🔨','🪄','🍳','🧦','🐟','🥖','🦆','🧸'];
 let marteloEscolhido=0;                      /* tela do anfitrião e chamadas para ajustar ao vivo */
 /* qualidade da tela de quem NÃO criou a sala (índice = value do seletor) */
-const QS=[{w:960,h:540,fps:15,kbps:800},{w:1280,h:720,fps:30,kbps:2000},
-          {w:1920,h:1080,fps:30,kbps:3500},{w:1920,h:1080,fps:60,kbps:6000},
+const QS=[{w:960,h:540,fps:15,kbps:1500},{w:1280,h:720,fps:30,kbps:3500},
+          {w:1920,h:1080,fps:30,kbps:6000},{w:1920,h:1080,fps:60,kbps:9000},
           {w:2560,h:1440,fps:30,kbps:8000},{w:3840,h:2160,fps:30,kbps:15000}];
 
 /* ---------- configurações de áudio ---------- */
@@ -1126,11 +1136,13 @@ let ultReacao=0,gPend=null,falantes=new Set();
 
 function garantir(id,nome,tipo){
   setTimeout(()=>{try{cuidarMural()}catch(e){}},30);
+  /* reforço da coroa: o anfitrião reenvia o poder para quem ele já coroou */
+  setTimeout(()=>{try{enviarCoroasPara(id)}catch(e){}},900);
   let p=pessoas[id];
   if(!p){
     const el=document.createElement('div');el.className='pers';
     el.innerHTML='<div class="moldura"><i></i><i></i><i></i><i></i><div class="in"></div>'+
-      '<span class="olhos"></span>'+
+      '<span class="olhos"><b></b><b></b></span>'+
       '<span class="batida"></span><span class="estrelas">✨✨✨</span><span class="susto">!</span>'+
       '<button class="botao-bonk" title="Dar um bonk">🔨</button></div>'+
       '<div class="nome"></div><div class="eq"><b></b><b></b><b></b><b></b></div>';
@@ -1851,14 +1863,16 @@ function gritar(vol){
   try{if(!SOM.escuta)return}catch(e){}
   /* se o arquivo ainda não decodificou, toca o FAAH sintetizado na hora e
      tenta carregar — assim o bonk nunca fica mudo */
-  const ok=tocarAudio('grito',{vol:Math.max(.2,Math.min(1,(vol==null?1:vol))*ganhoBonk()),pitch:1});
+  const ok=tocarAudio('grito',{vol:Math.max(.2,Math.min(1,(vol==null?1:vol))*ganhoBonk()),pitch:1.06,dur:1.5});
   if(!ok){try{tocarFaah(1)}catch(e){};carregarAudio('grito')}
 }
 /* entrada na sala: 3 segundos do tema, acelerado */
 function tocarEntradaHonra(){
   try{if(!SOM.escuta)return}catch(e){}
-  const ok=tocarAudio('honra',{dur:3,pitch:1.7,vol:.85});
-  if(!ok)setTimeout(()=>tocarAudio('honra',{dur:3,pitch:1.7,vol:.85}),700);
+  /* 5 segundos a 1.35×: acelerado o bastante para dar energia, sem virar
+     aquela musiquinha de desenho animado (1.7× ficava corrido demais) */
+  const ok=tocarAudio('honra',{dur:5,pitch:1.35,vol:.8});
+  if(!ok)setTimeout(()=>tocarAudio('honra',{dur:5,pitch:1.35,vol:.8}),700);
 }
 (function preCarregarAudios(){setTimeout(()=>{try{carregarAudio('grito');carregarAudio('honra')}catch(e){}},600)})();
 /* bonk recebido (de mim ou de outro aparelho): efeito local, sem repassar */
@@ -2070,9 +2084,12 @@ function aplicarPoderes(){
   if(hud){hud.classList.toggle('on',!!adm);hud.hidden=!adm}
   const ap=$('adminPoderes');
   if(ap){
-    /* fora da sala: só o HUD 👑 (nada de poder morto). Dentro: os símbolos aparecem. */
-    if(!adm||!naSala)ap.hidden=true;
-    else if(!ap.dataset.visto){ap.dataset.visto='1';ap.hidden=false}
+    /* uma tela só: os poderes aparecem na própria barra Brincar quando sou admin */
+    ap.hidden=!(adm&&naSala);
+    if(!ap.hidden){
+      if(!ap.dataset.visto){ap.dataset.visto='1';montarAdminZona()}
+      else if(!ap.children.length)montarAdminZona();
+    }
   }
   document.body.classList.toggle('adminNaSala',!!(naSala&&adm));
 }
@@ -2210,11 +2227,12 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-9';
+const VERSAO='2026.11.30-10';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
+  ['2026.11.30-9','👁️ Olhos do zoiudo gigantes de verdade · 🎵 Song of Honor em 5 s (mais lento) e botão no admin · 🖼️ tela mais nítida (1080p a 6 Mbps) · ⚡ uma barra só: poderes dentro de Brincar · 👑 quem é coroado recebe os poderes'],
   ['2026.11.30-8','😵 Zoiudo de verdade (olhos rolando e fala de chapado), grito no bonk, tema de entrada acelerado'],
   ['2026.11.30-8','👑 Admin só com xdxd e por 10 minutos · HUD movível · sala morre com o anfitrião'],
   ['2026.11.30-5','⚔️ Duelo 1v1 online com nível, ouro e itens'],
@@ -2319,8 +2337,8 @@ if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener){
    neste navegador, e o navegador lembra. É um cargo local — não é login de
    servidor. O acesso fica num HUD 👑 flutuante que pode ser arrastado. */
 const ADMIN_SEQ='xdxd';
-const ADMIN={on:false,mods:{festinha:false,zoiudo:false,embaralha:false,chuva:false,relampago:false},
-  expira:0,timer:null};
+const ADMIN={on:false,mods:{zoiudo:false,embaralha:false,relampago:false},
+  expira:0,timer:null,fim:null};
 const ADMIN_DURACAO=10*60*1000;   /* os poderes valem 10 minutos e desligam sozinhos */
 /* nada de cargo salvo: quem não digitou xdxd não tem admin, nunca "por engano" */
 function adminSalvo(){return false}
@@ -2340,10 +2358,19 @@ function armarPrazoAdmin(){
   };
   mostra();
   ADMIN.timer=setInterval(mostra,1000);
-  setTimeout(()=>{if(ADMIN.on&&Date.now()>=ADMIN.expira-50)desligarAdmin()},ADMIN_DURACAO+50);
+  /* o "fim" é único e sempre olha o prazo atual: coroar/coroa ganha tempo novo
+     sem um temporizador antigo derrubar o admin antes da hora */
+  clearTimeout(ADMIN.fim);
+  ADMIN.fim=setTimeout(function vence(){
+    if(!ADMIN.on)return;
+    const falta=ADMIN.expira-Date.now();
+    if(falta>50){ADMIN.fim=setTimeout(vence,falta+60);return}
+    desligarAdmin();
+  },ADMIN_DURACAO+60);
 }
 function pararPrazoAdmin(){
   if(ADMIN.timer){clearInterval(ADMIN.timer);ADMIN.timer=null}
+  clearTimeout(ADMIN.fim);ADMIN.fim=null;
   ADMIN.expira=0;
   const rel=$('hudPrazo');if(rel)rel.remove();
 }
@@ -2363,6 +2390,7 @@ function marcarAdmin(semPrazo){
 function desligarAdmin(aviso){
   const era=ADMIN.on;
   ADMIN.on=false;salvarAdmin(false);seqBuf='';
+  marcarRei(false,0);
   pararPrazoAdmin();
   document.documentElement.classList.remove('isAdmin','modo-zoiudo');
   ADMIN.mods.zoiudo=false;
@@ -2376,16 +2404,15 @@ function desligarAdmin(aviso){
   else status('Modo administrador desligado. Digite a sequência de novo para voltar.');
 }
 function montarAdminZona(){
-  const z=$('adminZona');if(!z)return;
+  const z=$('adminPoderes');if(!z)return;
   z.innerHTML='';
-  const mk=(txt,fn,on)=>{const b=document.createElement('button');b.className='chip-op'+(on?' on':'');b.textContent=txt;b.onclick=fn;return b};
+  const mk=(txt,fn,on)=>{const b=document.createElement('button');b.className='chip-op'+(on?' on':'');
+    b.type='button';b.textContent=txt;b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();fn()};return b};
   z.appendChild(mk('🔨 Golpe em todos',()=>{poderAdmin('golpetodos');status('Administrador: martelada em todo mundo.')}));
-  z.appendChild(mk('🩸 Hemorragia global',()=>{poderAdmin('hemorragia');status('Administrador: hemorragia na sala.')}));
+  z.appendChild(mk('🩸 Hemorragia',()=>{poderAdmin('hemorragia');status('Administrador: hemorragia na sala.')}));
   z.appendChild(mk('⚡ Relâmpago',()=>poderAdmin('relampago')));
-  z.appendChild(mk('🎉 Confete',()=>poderAdmin('festinha')));
-  z.appendChild(mk('🐵 Chuva de macacos',()=>poderAdmin('chuva')));
-  z.appendChild(mk('🌀 Embaralhar tela',()=>poderAdmin('embaralha')));
   z.appendChild(mk('⚡ Raio no ponto',()=>armarMira()));
+  z.appendChild(mk('🌀 Embaralhar tela',()=>poderAdmin('embaralha')));
   z.appendChild(mk('⏱️ Combo de teste',()=>{
     const o=Object.keys(pessoas).find(k=>k!=='eu');
     for(let i=1;i<=COMBO.limite;i++)setTimeout(()=>o?golpe(o,'🔨',true):bonk('eu','🔨','admin',false,i,i>=COMBO.limite),420*i);
@@ -2395,14 +2422,16 @@ function montarAdminZona(){
     }
     status('Combo de teste: '+COMBO.limite+' golpes.');
   }));
+  z.appendChild(mk('🎵 Song of Honor',()=>tocarHonraSala()));
   z.appendChild(mk('👑 Coroar alguém',()=>poderAdmin('rei',{alvo:alvoDaVez()})));
   z.appendChild(mk((ADMIN.mods.zoiudo?'😵 Zoiudo: ON':'😵 Personagens zoiudos'),()=>{
     if(ADMIN.mods.zoiudo)desligarZoiudo();else ligarZoiudo();
     poderAdmin('zoiudo');
     montarAdminZona();
   },ADMIN.mods.zoiudo));
-  const nota=document.createElement('div');nota.className='nota';nota.style.flexBasis='100%';
-  nota.textContent='Tudo aqui chega na sala inteira. Arraste o título para tirar da frente.';
+  z.appendChild(mk('↩️ Sair do admin',()=>desligarAdmin()));
+  const nota=document.createElement('div');nota.className='nota';
+  nota.textContent=possoTocarHonra()&&!ADMIN.on?'Você está coroado 👑: pode tocar o tema e usar os poderes.':'Tudo aqui chega na sala inteira. Vale por 10 minutos.';
   z.appendChild(nota);
   aplicarPoderes();
 }
@@ -2451,7 +2480,6 @@ function montarArraste(el,alca,chave){
     if(hud&&hud.classList.contains('recolhido')){
       hud.classList.remove('recolhido');
       if($('hudSeta'))$('hudSeta').textContent='▾';
-      if(hud.dataset.abertoAntes==='1'&&$('adminPoderes'))$('adminPoderes').hidden=false;
       status('HUD aberto de novo.');
     }
   });
@@ -2463,27 +2491,9 @@ function montarArraste(el,alca,chave){
 function montarHudAdmin(){
   const hud=$('hudAdmin');if(!hud)return;
   montarArraste(hud,$('hudArraste'),'hud');
-  if($('hudPoderes'))$('hudPoderes').onclick=ev=>{
-    ev.stopPropagation();
-    const ap=$('adminPoderes');if(!ap)return;
-    /* fora da sala os poderes não têm em quem agir: em vez de botão morto, aviso claro */
-    if(!naSala){
-      status('Entre numa sala para usar os poderes — lá eles valem e aparecem aqui.',true);
-      return;
-    }
-    ap.hidden=!ap.hidden;
-    if(!ap.hidden){montarAdminZona();posicionarHud()}
-    status(ap.hidden?'Poderes guardados.':'Poderes à mão: os símbolos agem na sala toda.');
-  };
   if($('hudSom'))$('hudSom').onclick=ev=>{ev.stopPropagation();abrirSomRapido()};
-  if($('hudMenu'))$('hudMenu').onclick=ev=>{
-    ev.stopPropagation();
-    const b=$('hudMenuBox');if(!b)return;
-    b.hidden=!b.hidden;
-    if(!b.hidden&&$('adminPoderes')&&!$('adminPoderes').hidden){$('adminPoderes').hidden=true}
-    status(b.hidden?'Menu fechado.':'Menu aberto: sair do admin, centrar o HUD e novidades.');
-  };
-  if($('hudSairAdmin'))$('hudSairAdmin').onclick=ev=>{ev.stopPropagation();desligarAdmin()};
+  if($('hudHonra'))$('hudHonra').onclick=ev=>{ev.stopPropagation();tocarHonraSala()};
+  if($('hudHonraMenu'))$('hudHonraMenu').onclick=ev=>{ev.stopPropagation();tocarHonraSala()};
   if($('hudNovidades'))$('hudNovidades').onclick=ev=>{ev.stopPropagation();mostrarNovidades()};
   if($('hudSons'))$('hudSons').onclick=ev=>{
     ev.stopPropagation();
@@ -2491,7 +2501,7 @@ function montarHudAdmin(){
     try{somPronto()}catch(e){}
     carregarAudio('grito');carregarAudio('honra');
     const okGrito=tocarAudio('grito',{vol:.9});
-    setTimeout(()=>{const okHonra=tocarAudio('honra',{dur:3,pitch:1.7,vol:.9});
+    setTimeout(()=>{const okHonra=tocarAudio('honra',{dur:5,pitch:1.35,vol:.9});
       dicaAdmin((okGrito?'🔊 grito ok':'⏳ grito carregando (clique de novo)')+' · '+(okHonra?'Song of Honor ok':'⏳ tema carregando'),4200);
     },900);
   };
@@ -2508,11 +2518,6 @@ function montarHudAdmin(){
        clicar no 👑 (ou na seta) traz tudo de volta — nada fica escondido sem saída */
     const encolher=!hud.classList.contains('recolhido');
     hud.classList.toggle('recolhido',encolher);
-    if(encolher){
-      hud.dataset.abertoAntes=(($('adminPoderes')&&!$('adminPoderes').hidden)?'1':'0');
-      if($('adminPoderes'))$('adminPoderes').hidden=true;
-      if($('hudMenuBox'))$('hudMenuBox').hidden=true;
-    }else if(hud.dataset.abertoAntes==='1'){$('adminPoderes').hidden=false}
     $('hudSeta').textContent=encolher?'▸':'▾';
     status(encolher?'HUD encolhido no 👑 — clique no 👑 para abrir de novo.':'HUD de volta.');
   };
@@ -2530,7 +2535,7 @@ function abrirSomRapido(){
 
 /* selo de admin ao entrar numa sala */
 /* poderes de ADMIN que viajam pela sala (todo mundo vê) */
-const ADMIN_EFEITOS={festinha:1,chuva:1,relampago:1,embaralha:1,zoiudo:1,hemorragia:1,golpetodos:1,derrubar:1};
+const ADMIN_EFEITOS={relampago:1,embaralha:1,zoiudo:1,hemorragia:1,golpetodos:1,derrubar:1};
 /* dispara um poder de admin e manda para a sala inteira */
 function poderAdmin(tipo,extra){
   if(!ADMIN.on){status('Esse poder é do administrador.',true);return}
@@ -2538,8 +2543,13 @@ function poderAdmin(tipo,extra){
   if(tipo==='rei'){
     const alvo=(extra&&extra.alvo)||alvoDaVez();
     brincarLocal('rei',alvo,{de:'admin'});
+    /* coroar a mim mesmo também vale: a coroa entrega os poderes na hora */
+    if(alvo==='eu'||pessoas[alvo]===pessoas.eu)ganharCoroa(ADMIN_DURACAO);
+    else try{COROADOS[(pessoas[alvo]&&pessoas[alvo].chave)||'']=Date.now()+ADMIN_DURACAO}catch(e){}
     if(naSala&&!TESTE.on){
-      const msg={t:'poder',p:'rei',alvo:(pessoas[alvo]&&pessoas[alvo].chave)||'',de:'admin',x:lastX,y:lastY};
+      /* o coroado recebe os poderes de verdade: a coroa leva junto o prazo */
+      const msg={t:'poder',p:'rei',alvo:(pessoas[alvo]&&pessoas[alvo].chave)||'',de:'admin',x:lastX,y:lastY,
+        coroa:(ADMIN.expira&&ADMIN.expira>Date.now())?ADMIN.expira-Date.now():ADMIN_DURACAO};
       if(souHost)avisar(msg);else if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
     }
     seloPoder('rei');
@@ -2556,13 +2566,71 @@ function poderAdmin(tipo,extra){
   seloPoder(tipo);
 }
 function seloPoder(tipo){
-  const nomes={festinha:'🎉 Confete na sala',chuva:'🐵 Chuva de macacos',relampago:'⚡ Relâmpago',
+  const nomes={relampago:'⚡ Relâmpago',
     embaralha:'🌀 Tela embaralhada',zoiudo:'😵 Personagens zoiudos',hemorragia:'🩸 Hemorragia global',
     golpetodos:'🔨 Golpe em todos',derrubar:'⚡ Raio no ponto',rei:'👑 Coroa entregue'};
   const d=document.createElement('div');d.className='selo-admin';
   d.innerHTML=esc(nomes[tipo]||('👑 '+tipo))+'<small>poder do administrador</small>';
   $('efeitos').appendChild(d);setTimeout(()=>d.remove(),2000);
   somBrincadeira(420,0.22);
+}
+/* ---------- SONG OF HONOR para a sala ----------
+   Quem manda tocar: o admin (xdxd) ou quem foi coroado 👑 (o "rei" da sala).
+   Toca 5 segundos e chega em todo mundo, inclusive em quem entrou depois. */
+function souCoroado(){return !!REI.eh}
+function possoTocarHonra(){return !!(ADMIN.on||souCoroado())}
+function tocarHonraSala(){
+  if(!possoTocarHonra()){
+    dicaAdmin('🔒 O tema é do admin e de quem foi coroado 👑.');
+    return;
+  }
+  tocarEntradaHonra();
+  if(naSala&&!TESTE.on){
+    const msg={t:'honra',de:'admin'};
+    if(souHost)avisar(msg);else if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
+  }
+  dicaAdmin('🎵 Song of Honor na sala (5 segundos).',2600);
+}
+const REI={eh:false,ate:0};
+function marcarRei(on,ate){
+  REI.eh=!!on;REI.ate=+ate||0;
+  document.documentElement.classList.toggle('souRei',REI.eh);
+  try{aplicarPoderes()}catch(e){}
+}
+function honraRecebida(){
+  try{tocarAudio('honra',{dur:5,pitch:1.35,vol:.85})||setTimeout(()=>tocarAudio('honra',{dur:5,pitch:1.35,vol:.85}),800)}catch(e){}
+  const d=document.createElement('div');d.className='honra-aviso';
+  d.textContent='👑 alguém mandou o tema de honra tocar';
+  $('efeitos').appendChild(d);setTimeout(()=>d.remove(),2600);
+}
+/* coroa: quem foi coroado pelo anfitrião continua coroado mesmo se a
+   mensagem se perder (o anfitrião reenvia quando a pessoa entra/volta) */
+const COROADOS={};   /* chave do aparelho -> quando expira */
+function enviarCoroasPara(id){
+  if(!souHost||!naSala||!connAviso||!connAviso.open)return;
+  const p=pessoas[id];if(!p||!p.chave)return;
+  const ate=COROADOS[p.chave];
+  if(!ate||ate<=Date.now()){if(ate)delete COROADOS[p.chave];return}
+  try{connAviso.send({t:'poder',p:'rei',alvo:p.chave,de:'admin',coroa:ate-Date.now()})}catch(e){}
+}
+/* coroa: o alvo recebe a chave do aparelho dele na mensagem */
+function coroaEhMinha(d){
+  try{
+    if(!d||!d.alvo)return false;
+    if(d.alvo===chaveAparelho())return true;
+    return d.alvo==='eu'&&souHost;
+  }catch(e){return false}
+}
+function ganharCoroa(ms){
+  const dur=Math.max(30000,Math.min(ADMIN_DURACAO,+ms||ADMIN_DURACAO));
+  marcarAdmin();
+  ADMIN.expira=Date.now()+dur;
+  clearTimeout(ADMIN.fim);
+  ADMIN.fim=setTimeout(()=>{if(ADMIN.on)desligarAdmin()},dur+60);
+  marcarRei(true,Date.now()+dur);
+  dicaAdmin('👑 Você foi coroado: os poderes do admin são seus por '+Math.round(dur/60000)+' minutos.',6000);
+  status('👑 Coroa recebida: os poderes do admin agora são seus.');
+  try{aplicarPoderes();montarAdminZona()}catch(e){}
 }
 /* ---------- ZOIUDO: personagens chapados ----------
    Olhos gigantes rolando, cabeça torta e cada um começa a "falar" frases de
@@ -2669,18 +2737,6 @@ function efeitoAdmin(tipo,local,deQuem){
     brincarLocal('derrubar','',{de:'admin',x:lastX,y:lastY});
     return;
   }
-  if(tipo==='festinha'||tipo==='chuva'){
-    const emojis=tipo==='festinha'?['🎉','✨','🎊','💥']:['🐵','🙈','🙉'];
-    for(let i=0;i<40;i++){
-      const e=document.createElement('div');e.className='chuva-emoji';
-      e.textContent=emojis[Math.floor(Math.random()*emojis.length)];
-      e.style.left=(Math.random()*100).toFixed(1)+'vw';
-      e.style.animationDelay=(Math.random()*1.2).toFixed(2)+'s';
-      e.style.fontSize=(16+Math.random()*22).toFixed(0)+'px';
-      ef.appendChild(e);setTimeout(()=>e.remove(),3600);
-    }
-    return;
-  }
 }
 
 function seloAdmin(){
@@ -2709,7 +2765,7 @@ function empurrarSeq(ch){
     marcarAdmin();
     dicaAdmin('👑 Modo admin ligado por 10 minutos!');
     /* um pouco de confete para marcar o momento */
-    setTimeout(()=>{try{efeitoAdmin('festinha')}catch(e){}},200);
+
   }
 }
 document.addEventListener('keydown',e=>{
@@ -3549,9 +3605,11 @@ document.addEventListener('pointerdown',()=>{
 /* ---------- qualidade escolhida por QUEM ASSISTE ----------
    O pedido sai do espectador e chega em quem transmite, que reaplica o bitrate
    na hora. O valor é em kbps; 0 = "pausar" (modo economia). */
-const QUAL_KPBS=[800,1500,2000,3000,4000,6000];
-const QUAL_ROT=['540p leve (~0,8 Mbps)','720p (~1,5 Mbps)','1080p (~2 Mbps)','1080p melhor (~3 Mbps)','1440p (~4 Mbps)','4K (~6 Mbps)'];
+const QUAL_KPBS=[1500,2500,3500,6000,9000,12000,20000];
+const QUAL_ROT=['leve (~1,5 Mbps)','média (~2,5 Mbps)','boa 720p (~3,5 Mbps)','nítida 1080p (~6 Mbps)',
+  '1080p60 (~9 Mbps)','Quad HD (~12 Mbps)','4K (~20 Mbps)'];
 const qualDesejada={};      /* nome de quem transmite -> kbps */
+const qualAntes={};         /* última qualidade boa, para voltar depois do modo economia */
 let economia=true;
 try{economia=localStorage.getItem('sdt-eco')!=='0'}catch(e){}
 function pedirQualidade(nome,kbps){
@@ -3622,6 +3680,13 @@ function callDoPedido(nome){
 }
 /* modo economia: pausa o download quando ninguém está olhando a tela do outro */
 let ecoPausado=false;
+/* quando chega a tela de alguém, o espectador pede a qualidade boa por padrão:
+   sem isso o envio ficava no bitrate automático do WebRTC (bem lavado). */
+function pedirQualidadeBoa(nome){
+  if(!nome)return;
+  const kb=qualDesejada[nome]&&qualDesejada[nome]>60?qualDesejada[nome]:6000;
+  pedirQualidade(nome,kb);
+}
 function aplicarEconomia(){
   const aviso=document.getElementById('economiaInfo');
   const ck=document.getElementById('chkEconomia');
@@ -3631,7 +3696,8 @@ function aplicarEconomia(){
   if(devePausar===ecoPausado){if(aviso)aviso.textContent=dicaEconomia();return}
   ecoPausado=devePausar;
   const nome=hostNome();
-  pedirQualidade(nome,devePausar?0:(qualDesejada[nome]===0?2000:qualDesejada[nome]||2000));
+  if(!devePausar&&!qualAntes[nome])qualAntes[nome]=qualDesejada[nome]&&qualDesejada[nome]>60?qualDesejada[nome]:6000;
+  pedirQualidade(nome,devePausar?0:(qualAntes[nome]||6000));
   const v=$('video');
   if(devePausar){
     if(v&&!v.paused)try{v.pause()}catch(e){}
@@ -3741,7 +3807,7 @@ $('btnHost').onclick=async()=>{
     gtela.connect(dTela);
   }
   if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(dMic)}
-  const vt=tela.getVideoTracks()[0];vt.contentHint='motion';vtHost=vt;callsHost=[];
+  const vt=tela.getVideoTracks()[0];vt.contentHint=q.fps>=60?'motion':'detail';vtHost=vt;callsHost=[];
   const saidaTela=new MediaStream([vt,...dTela.stream.getAudioTracks()]);
 
   $('video').srcObject=tela;$('video').muted=true;$('video').controls=false;
@@ -3777,6 +3843,7 @@ $('btnHost').onclick=async()=>{
   let qAtual=$('qualSala').value;
   $('qualSala').onchange=()=>{
     const q=Q[+$('qualSala').value];
+    if(vtHost)vtHost.contentHint=q.fps>=60?'motion':'detail';
     if(vtHost)vtHost.applyConstraints({width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:q.fps,max:q.fps}})
       .then(()=>{status('Qualidade agora: '+q.w+'×'+q.h+' a '+q.fps+' fps.')})
       .catch(()=>{
@@ -3818,6 +3885,7 @@ $('btnHost').onclick=async()=>{
         else if(d.p==='fala'){falarChapado(d.alvo&&pessoas[d.alvo]?d.alvo:(pessoas.eu?'eu':'eu'),d.txt||FALAS_CHAPADO[0]);}
         else if(ADMIN_EFEITOS[d.p]){efeitoAdmin(d.p,true,d.de);}
         else if(d.p==='derrubar'){brincarLocal('derrubar','',{de:d.de||'admin',x:d.x,y:d.y});}
+        else if(d.p==='rei'&&coroaEhMinha(d)){ganharCoroa(+d.coroa||ADMIN_DURACAO);}
         conns.forEach(c=>{if(c!==conn&&c.open)try{c.send(d)}catch(e){}});
         return;
       }
@@ -3828,6 +3896,7 @@ $('btnHost').onclick=async()=>{
           const k=Object.keys(pessoas).find(x=>x!=='eu'&&chaveDe(x)===d.alvo);
           if(k)alvo=k;
         }
+        if(d.p==='rei'&&coroaEhMinha(d))ganharCoroa(+d.coroa||ADMIN_DURACAO);
         if(d.p==='zoiudo')aplicarZoiudoRemoto(!!d.on);
         else if(d.p==='fala'){falarChapado(alvo,d.txt||FALAS_CHAPADO[0]);}
         else if(ADMIN_EFEITOS[d.p])efeitoAdmin(d.p,true,d.de);
@@ -3845,6 +3914,7 @@ $('btnHost').onclick=async()=>{
         if(SOM.meu!=='on')pedidoDeSom(d.de||'Anfitrião');
         return;
       }
+      if(d.t==='honra'){honraRecebida();conns.forEach(c=>{if(c!==conn&&c.open)try{c.send(d)}catch(e){}});return}
       if(d.t==='qual'){
         /* convidado escolheu a qualidade da tela de outra pessoa: repassa para quem transmite */
         aplicarPedidoQualidade(d);
@@ -4092,12 +4162,14 @@ $('btnJoin').onclick=async()=>{
         aplicarPedidoQualidade(d);
         return;
       }
+      if(d.t==='honra'){honraRecebida();return}
       if(d.t==='poder'){
         let alvo='host';
         if(d.alvo&&d.alvo!==chaveAparelho()){
           const k=Object.keys(pessoas).find(id=>id!=='eu'&&chaveDe(id)===d.alvo);
           if(k)alvo=k;
         }
+        if(d.p==='rei'&&coroaEhMinha(d))ganharCoroa(+d.coroa||ADMIN_DURACAO);
         if(d.p==='zoiudo')aplicarZoiudoRemoto(!!d.on);
         else if(d.p==='fala'){falarChapado(alvo,d.txt||FALAS_CHAPADO[0]);}
         else if(ADMIN_EFEITOS[d.p])efeitoAdmin(d.p,true,d.de);
@@ -4142,7 +4214,7 @@ $('btnJoin').onclick=async()=>{
           video:{width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:q.fps,max:q.fps}},audio:true});
         telaProp=t;tracksToStop.push(...t.getTracks());
         const vt=t.getVideoTracks()[0];
-        vt.contentHint='motion';
+        vt.contentHint=q.fps>=60?'motion':'detail';
         callTela=peer.call('tela-'+codigo,t,{metadata:{tipo:'tela',kbps}});
         limitarBitrate(callTela,kbps);
         registrarEmissor(meuNomeSala(),callTela);
@@ -4172,7 +4244,9 @@ $('btnJoin').onclick=async()=>{
 
     const call=peer.call('tela-'+codigo,meu);
     call.on('stream',s=>{$('video').srcObject=s;$('video').play().catch(()=>{});
-      status(mic?'Conectado. Você pode falar.':'Conectado (sem microfone: só ouvindo).');});
+      status(mic?'Conectado. Você pode falar.':'Conectado (sem microfone: só ouvindo).');
+      /* pede já a qualidade nítida: sem isso o WebRTC manda uns 2 Mbps e a letra fica lavada */
+      setTimeout(()=>{try{pedirQualidadeBoa(hostNome())}catch(e){}},1200);});
     call.on('close',()=>status('A transmissão terminou.',true));
   });
 };
@@ -4683,6 +4757,8 @@ try{
     links:()=>({aviso:!!(connAviso&&connAviso.open),conns:conns.length,host:!!souHost}),
     idRede:()=>meuIdRede(),
     salasAbertas:()=>lobby.lista.map(x=>({...x})),
+    coroa:()=>({eh:!!REI.eh,resta:Math.max(0,REI.ate-Date.now()),admin:!!ADMIN.on}),
+    honra:()=>({posso:possoTocarHonra(),admin:!!ADMIN.on,rei:!!REI.eh}),
     admin:(on)=>{if(on===undefined)return !!ADMIN.on;if(on)marcarAdmin();else desligarAdmin(false);return !!ADMIN.on},
     adminRestante:()=>Math.max(0,ADMIN.expira-Date.now()),
     poder:(p)=>poderAdmin(p),
