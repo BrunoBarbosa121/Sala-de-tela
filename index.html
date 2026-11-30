@@ -518,7 +518,7 @@ body.adminNaSala #poderes::before{content:"👑 admin · ";color:#ffd166;font-si
   box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.35) inset;animation:chapadoIn .3s ease-out}
 html.souRei .pers.eu .moldura{border-color:#ffd166;box-shadow:0 0 20px rgba(255,209,102,.6)}
 #adminPoderes[hidden]{display:none!important}
-#painelTecnico{flex-basis:100%;margin-top:8px;border-top:1px dashed rgba(90,209,168,.35);padding-top:8px;
+#painelTecnico{flex-basis:100%;margin-top:2px;border-top:1px dashed rgba(90,209,168,.3);padding-top:6px;
   display:flex;flex-direction:column;gap:6px}
 #painelTecnico .pt-topo{font-size:.68rem;letter-spacing:.1em;color:#5ad1a8;font-weight:800}
 #painelTecnico .pt-grade{display:flex;flex-wrap:wrap;gap:6px}
@@ -566,8 +566,20 @@ html.souRei .pers.eu .moldura{border-color:#ffd166;box-shadow:0 0 20px rgba(255,
 #regAdmin{flex-basis:100%;max-height:120px;overflow:auto;font:600 .66rem/1.35 ui-monospace,monospace;
   color:#9fb3c8;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08);border-radius:6px;
   padding:6px 8px;white-space:pre-wrap}
-#adminPoderes{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;
-  padding-top:6px;border-top:1px dashed rgba(255,209,102,.35)}
+/* zona do admin: uma caixa dourada só, presa ao HUD (não é brincadeira da sala) */
+#adminZona{position:fixed;left:14px;top:58px;z-index:96;display:none;flex-direction:column;gap:6px;
+  padding:8px 9px;border-radius:12px;background:linear-gradient(180deg,rgba(34,26,6,.97),rgba(10,9,5,.97));
+  border:1px solid rgba(255,209,102,.5);box-shadow:0 12px 30px rgba(0,0,0,.55);
+  max-width:min(340px,92vw);max-height:min(70vh,520px);overflow:auto;color:#ffe6b0}
+#adminZona.on{display:flex}
+#adminZona .az-topo{display:flex;align-items:center;gap:6px;font:800 .72rem/1 system-ui,sans-serif;
+  letter-spacing:.06em;color:#ffd166}
+#adminZona .az-topo .az-x{margin-left:auto;background:none;border:0;color:#ffd166;font-size:.95rem;cursor:pointer}
+#adminZona .az-alvo{font:700 .68rem/1.2 system-ui,sans-serif;color:#c9b48a}
+#adminZona .az-poderes{display:flex;flex-wrap:wrap;gap:5px}
+#adminZona .az-sep{flex-basis:100%;height:1px;background:rgba(255,209,102,.22);margin:2px 0}
+#adminPoderes{flex-basis:100%;display:none}
+#adminPoderes[hidden]{display:none!important}
 #adminPoderes::before{content:"Admin:";font-size:.68rem;letter-spacing:.08em;color:#ffd166;font-weight:800}
 #adminPoderes .chip-op{background:rgba(255,209,102,.12);color:#ffe6b0;border:1px solid rgba(255,209,102,.45);
   border-radius:999px;padding:4px 10px;font:700 .74rem/1 system-ui,sans-serif;cursor:pointer}
@@ -642,6 +654,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
 .ch-ic.on{background:rgba(90,209,168,.28);border-color:var(--acc);color:#d8fff1}
 /* barra de brincadeiras em ícones, uma linha só */
 #chBar{display:flex;gap:5px;margin-top:7px;position:relative;z-index:2}
+#chAdmin{color:#ffd166;font-size:1.02rem}
 .ch-p{pointer-events:auto;margin:0;flex:1 1 0;height:30px;padding:0;font-size:1rem;line-height:1;
   border-radius:6px;background:rgba(255,255,255,.05);color:var(--text);
   border:1px solid rgba(255,255,255,.1);cursor:pointer;transition:background .15s,border-color .15s}
@@ -888,7 +901,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
   </details>
 
   <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="chkPers" checked> Mostrar personagens fixos na tela</label>
-  <div class="nota" style="font-size:.78rem">Clique num personagem para 🔨 boncar · no painel: ⤡ muda de canto, – recolhe.</div>
+  <div class="nota" style="font-size:.78rem">Clique num personagem para 🔨 boncar · 🐵 troca o seu · ⤡ muda de canto · – recolhe.</div>
 
 <div id="hudAdmin" hidden aria-label="Modo administrador">
   <div class="linha-hud">
@@ -900,6 +913,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
   </div>
   </div>
 </div>
+<div id="adminZona" aria-label="Poderes do administrador"></div>
 <div class="mini-lol" id="miniLol" aria-label="Duelo 1v1">
   <div class="lol-box">
     <div class="lol-top"><b>⚔️ Duelo 1v1</b><span id="lolPlacar">aguardando…</span>
@@ -965,7 +979,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
       <button class="ch-p" id="podFaah" title="Faah">💥</button>
       <button class="ch-p" id="podHonra" title="Song of Honor (5 s)">🎵</button>
       <button class="ch-p" data-pod="lol" title="Duelo 1v1">⚔️</button>
-      <button class="ch-p" id="podIA" title="Conversar com a IA">🤖</button>
+      <button class="ch-p" id="chAdmin" title="Admin (só o dono)" hidden>👑</button>
     </div>
     <div id="poderes" class="poderes-na-chamada" aria-label="Brincadeiras da sala">
       <span class="pod-tag" id="podPontos">0</span>
@@ -988,7 +1002,6 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
       <button class="aba on" data-aba="voz">🎙️ Voz</button>
       <button class="aba" data-aba="sons">🔊 Sons do site</button>
       <button class="aba" data-aba="online">🟢 Quem está online</button>
-      <button class="aba" data-aba="auto">🤖 Auto</button>
     </div>
   </div>
 
@@ -996,6 +1009,11 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
 
   <!-- ============ ABA: VOZ ============ -->
   <div class="aba-corpo" data-painel="voz">
+    <div class="cartao">
+      <div class="cartao-topo"><b>🔊 Volume automático</b><span class="sep" id="autoNivel">—</span></div>
+      <div id="fxAuto" class="nota">Cada voz é medida e nivelada na hora; um limitador segura os gritos.</div>
+      <label class="chk" style="margin-top:6px"><input type="checkbox" id="chkAutoVol" checked> Ajustar volumes sozinho (deixa todo mundo no mesmo nível)</label>
+    </div>
     <div id="grpMic">
       <div class="cartao">
         <div class="cartao-topo"><b>Meu microfone</b><span class="sep" id="rotVol">120%</span></div>
@@ -1123,23 +1141,6 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
     </div>
   </div>
 
-  <!-- ============ ABA: AUTO (analisador do site) ============ -->
-  <div class="aba-corpo" data-painel="auto" hidden>
-    <div class="cartao">
-      <div class="cartao-topo"><b>🤖 Analisador do site</b><span class="sep" id="autoQuando">rodando…</span></div>
-      <div id="autoTecnico" class="nota">Analisando…</div>
-      <div class="au-acoes" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
-        <button class="sec mini" id="btnAutoAnalisar" style="margin:0">🔍 Analisar agora</button>
-        <button class="sec mini" id="btnAutoCorrigir" style="margin:0">🛠️ Corrigir sozinho</button>
-      </div>
-      <div class="dica-curta" id="autoRevisao">Revisando sozinho…</div>
-    </div>
-    <div class="cartao">
-      <div class="cartao-topo"><b>Volume automático</b><span class="sep" id="autoNivel">—</span></div>
-      <div id="fxAuto" class="nota">Ligado quando entra alguém na sala.</div>
-      <label class="chk" style="margin-top:6px"><input type="checkbox" id="chkAutoVol" checked> Ajustar volumes sozinho (deixa todo mundo no mesmo nível)</label>
-    </div>
-  </div>
 </section>
 </section>
 </main>
@@ -1150,6 +1151,14 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
 const Q=[{w:1280,h:720,fps:30,kbps:3500},{w:960,h:540,fps:24,kbps:1800},{w:1920,h:1080,fps:30,kbps:6000},
   {w:1920,h:1080,fps:60,kbps:9000},{w:2560,h:1440,fps:30,kbps:12000},{w:3840,h:2160,fps:30,kbps:20000}];
 const $=id=>document.getElementById(id);
+/* os dois sinais que todo o site consulta (admin e sala de teste) existem antes
+   de qualquer função: assim ninguém tropeça em "undefined" durante o carregamento */
+const TESTE={on:false,timer:null,falar:true};
+const ADMIN={on:false,mods:{zoiudo:false,embaralha:false,relampago:false},
+  expira:0,timer:null,fim:null,
+  alvo:'' /* em quem os poderes batem: vazio = a sala inteira */};
+/* a sala de teste (personagens de mentira) é do dono; o sinal existe desde o
+   começo porque o resto do site pergunta por ele antes de carregar o resto */
 let peer,mic,ctx,cad=null,gtela=null,mudo=false,tracksToStop=[],souHost=false,naSala=false,codigoSala='',vozHost=null;
 let vtHost=null,callsHost=[];
 const MUDO={};            /* quem o anfitrião silenciou: {chave:true} */
@@ -1731,6 +1740,16 @@ function trocarPersonagem(id,tipo){
   avisar({t:'pers',k:chaveDe(id),tipo});
   status('Personagem de '+nomeDe(id)+' agora é '+tipo+'.');
   renderHost();
+}
+/* admin: tira a pessoa da sala na hora, sem perguntar */
+function expulsarDaSala(id){
+  if(!ADMIN.on)return status('Expulsar é poder do administrador.',true);
+  if(!souHost)return status('Só quem abriu a sala consegue tirar alguém.',true);
+  if(!id||id==='eu'||id===(pessoas.eu&&pessoas.eu.id))return;
+  try{avisar({t:'remover',k:chaveDe(id)})}catch(e){}
+  try{registrar('expulsei '+nomeDe(id))}catch(e){}
+  setTimeout(()=>{try{remover(id);renderHost()}catch(e){}},200);
+  status(nomeDoAlvoAdmin()+' saiu da sala.');
 }
 function removerPessoa(id){
   if(!souHost||id===pessoas.eu?.id||id==='eu')return;
@@ -2538,12 +2557,20 @@ function tocarGrito(pitch){
   if(!ok){try{tocarFaah(pitch)}catch(e){};carregarAudio('grito')}
 }
 /* entrada na sala: 3 segundos do tema, acelerado */
+/* a música de entrada é UMA por visita: entrar, voltar à aba ou abrir outra
+   conexão não pode recomeçar o tema (era o que enchia o saco). Das próximas
+   vezes só toca se alguém pedir (🎵) ou se passar bastante tempo. */
+const ENTRADA={feita:0,ultima:0,minimo:15*60*1000};
 function tocarEntradaHonra(){
   try{if(!SOM.escuta)return}catch(e){}
+  const agora=Date.now();
+  if(ENTRADA.feita&&agora-ENTRADA.ultima<ENTRADA.minimo)return false;
+  ENTRADA.feita=1;ENTRADA.ultima=agora;
   /* 5 segundos a 1.35×: acelerado o bastante para dar energia, sem virar
      aquela musiquinha de desenho animado (1.7× ficava corrido demais) */
   const ok=tocarInteracao('honra',{dur:5,pitch:1.35,vol:.8,bus:'tema'});
   if(!ok)setTimeout(()=>tocarAudio('honra',{dur:5,pitch:1.35,vol:.8}),700);
+  return true;
 }
 (function preCarregarAudios(){setTimeout(()=>{try{carregarAudio('grito');carregarAudio('faaah');carregarAudio('honra')}catch(e){}},600)})();
 /* bonk recebido (de mim ou de outro aparelho): efeito local, sem repassar */
@@ -2780,21 +2807,45 @@ function aplicarPoderes(){
   /* o painel do admin aparece dentro da sala (não só na página inicial) */
   const hud=$('hudAdmin');
   if(hud){hud.classList.toggle('on',!!adm);hud.hidden=!adm}
+  /* os poderes do admin vivem na caixa dourada (👑 na chamada), não nas brincadeiras */
+  const bt=$('chAdmin');
+  if(bt)bt.hidden=!adm;
+  const z=$('adminZona');
+  if(z&&!adm)z.classList.remove('on');
+  if(z&&adm&&!z.children.length)try{montarAdminZona()}catch(e){}
   const ap=$('adminPoderes');
-  if(ap){
-    /* uma tela só: os poderes aparecem na própria barra Brincar quando sou admin */
-    ap.hidden=!(adm&&naSala);
-    if(!ap.hidden){
-      if(!ap.dataset.visto){ap.dataset.visto='1';montarAdminZona()}
-      else if(!ap.children.length)montarAdminZona();
-    }
-  }
+  if(ap)ap.hidden=true;
   document.body.classList.toggle('adminNaSala',!!(naSala&&adm));
 }
 /* o alvo "da vez" para os poderes com alvo único */
+/* o alvo escolhido pelo admin não precisa durar entre visitas: se o nome não
+   existe mais na sala, cai em "todos" (nada de poder batendo no nada) */
+try{ADMIN.alvo=localStorage.getItem('sdt-alvo')||''}catch(e){ADMIN.alvo=''}
 function alvoDaVez(){
+  /* manda em quem o admin escolheu (👑 → 🎯 alvo); sem escolha, em você mesmo */
+  if(ADMIN.alvo&&pessoas[ADMIN.alvo])return ADMIN.alvo;
+  return 'eu';
+}
+function alvosDaVez(){
+  /* lista de quem leva o poder: um escolhido, todos, ou só você */
   const ids=Object.keys(pessoas).filter(k=>k!=='eu'&&pessoas[k]&&pessoas[k].el);
-  return ids.length?ids[Math.floor(Math.random()*ids.length)]:'eu';
+  if(ADMIN.alvo==='eu')return ['eu'];
+  if(ADMIN.alvo==='todos')return ids.length?ids:['eu'];
+  if(ADMIN.alvo&&(ids.includes(ADMIN.alvo)||ADMIN.alvo==='eu'))return [ADMIN.alvo];
+  return ids.length?ids:['eu'];   /* sem escolha: a sala inteira */
+}
+/* escolher em quem os poderes batem (🎯 no painel do admin) */
+function escolherAlvoAdmin(id){
+  ADMIN.alvo=(id&&id!=='auto')?id:'';
+  try{localStorage.setItem('sdt-alvo',ADMIN.alvo||'')}catch(e){}
+  montarAdminZona();
+  return nomeDoAlvoAdmin();
+}
+function nomeDoAlvoAdmin(){
+  if(ADMIN.alvo==='eu')return 'você mesmo';
+  if(ADMIN.alvo==='todos')return 'todos';
+  if(ADMIN.alvo&&pessoas[ADMIN.alvo])return nomeDe(ADMIN.alvo);
+  return 'todos';
 }
 function montarHandlersAdminSala(){
   const caixa=$('adminPoderes');if(!caixa)return;
@@ -2802,7 +2853,7 @@ function montarHandlersAdminSala(){
     b.onclick=ev=>{
       ev.preventDefault();ev.stopPropagation();
       const tipo=b.getAttribute('data-adm');
-      if(tipo==='derrubar'){armarMira();return}
+      if(tipo==='derrubar'){poderAdmin('derrubar');return}
       if(tipo==='zoiudo'){poderAdmin('zoiudo');montarAdminZona();return}
       poderAdmin(tipo,{alvo:alvoDaVez()});
     };
@@ -2924,11 +2975,12 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-19';
+const VERSAO='2026.11.30-20';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
+  ['2026.11.30-20','🧹 saiu o analisador automático (e a aba Auto de vez) — nada de teste rodando sozinho · 🎵 a música de entrada toca UMA vez por visita (entrar, voltar à aba ou abrir outra conexão não recomeça) e quem pede o tema é quem ouve, sem eco duplicado · 👑 no modo admin o Zé da Sala sai da tela e para de falar · 🚪 admin de verdade: escolha o alvo 🎯, relâmpago/dia na pessoa, golpe em todos, coroar, expulsar, liberar ou silenciar a sala · versão 2026.11.30-20'],
   ['2026.11.30-19','📐 a chamada ficou compacta (372 px): cabeçalho em ícones, brincadeiras numa linha só e o resto no ⋯ · 🧹 painel do dono sem fila de testes (só online, analisar, mural e encerrar) · 🤖 o teste do site agora roda SOZINHO de tempos em tempos, conserta o que acha e mostra o resultado na aba Auto · 🐵 o personagem troca no botão do cabeçalho · versão 2026.11.30-19'],
   ['2026.11.30-18','🎨 layout novo: o painel Som virou 4 abas (Voz · Sons · Quem está online · Auto) com cartões e muito menos texto · 🔊 volume automático: cada voz é medida e nivelada na hora (e um limitador impede grito estourado) · 🟢 aba "Quem está online" só para o dono, com IP público, aparelho e salas · 🤖 auto analisador do site: acha o defeito, conserta o que dá e revisa a cada minuto · 🗣️ a IA fala certo (voz pt-BR, sem ler emoji, com pausa) · ⚡ efeitos agora aparecem na frente de tudo e o botão Grito não dispara mais brincadeira aleatória'],
   ['2026.11.30-17','🕒 a sala continua na lista por 3 MINUTOS depois que o anfitrião sai — quem não responde fica como "online, sem resposta" com o tempo que falta · 🤖 IA que conversa (Zé da Sala): roda no próprio navegador, sem chave e sem internet, entende o assunto, conta piada, faz conta e responde em voz alta · 🔁 botão "Testar 50x seguidas" roda o teste do site inteiro 50 vezes'],
@@ -3043,9 +3095,9 @@ if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener){
    neste navegador, e o navegador lembra. É um cargo local — não é login de
    servidor. O acesso fica num HUD 👑 flutuante que pode ser arrastado. */
 const ADMIN_SEQ='xdxd';
-const ADMIN={on:false,mods:{zoiudo:false,embaralha:false,relampago:false},
-  expira:0,timer:null,fim:null};
 const ADMIN_DURACAO=10*60*1000;   /* os poderes valem 10 minutos e desligam sozinhos */
+/* a sala de teste (personagens de mentira) é do dono; o sinal existe desde o
+   começo porque o resto do site pergunta por ele antes de carregar tudo */
 /* nada de cargo salvo: quem não digitou xdxd não tem admin, nunca "por engano" */
 function adminSalvo(){return false}
 function salvarAdmin(){try{localStorage.removeItem('sdt-admin')}catch(e){}}
@@ -3082,6 +3134,10 @@ function pararPrazoAdmin(){
 }
 function marcarAdmin(semPrazo){
   ADMIN.on=true;
+  /* admin de verdade: o Zé da Sala sai da tela e para de falar */
+  try{iaAbrir(false);if(IA.rec){IA.rec.stop();IA.rec=null}}catch(e){}
+  try{speechSynthesis.cancel()}catch(e){}
+  try{clearTimeout(IA.timer)}catch(e){}
   /* o dono ganha o painel de quem está online (o IP só é buscado aqui) */
   try{setTimeout(()=>{try{onlinePreparar()}catch(e){}},1200)}catch(e){}
   if(!semPrazo)armarPrazoAdmin();
@@ -3093,8 +3149,9 @@ function marcarAdmin(semPrazo){
   montarAdminZona();
   aplicarPoderes();
   try{registrar('admin ligado ('+Math.round(ADMIN_DURACAO/60000)+' min)')}catch(e){}
-  status('Modo administrador 👑 ligado (10 minutos). Arraste o 👑 para mover o acesso.');
-  dicaAdmin('👑 Admin ligado — vale por 10 minutos. O contador fica no 👑.',4200);
+  /* um aviso só, e ele já ensina onde ficam os poderes */
+  status('Modo administrador 👑 ligado (10 minutos). Toque no 👑 da chamada para abrir os poderes — o Zé da Sala fica de fora.',true);
+  dicaAdmin('👑 Admin ligado: toque no 👑 da chamada para abrir os poderes (10 min).',4200);
 }
 function desligarAdmin(aviso){
   const era=ADMIN.on;
@@ -3107,6 +3164,8 @@ function desligarAdmin(aviso){
   ['tagAdmin','cardTeste'].forEach(id=>{const el=$(id);if(el)el.hidden=true});
   const hud=$('hudAdmin');if(hud){hud.classList.remove('on');hud.hidden=true}
   const ap=$('adminPoderes');if(ap)ap.hidden=true;
+  const az=$('adminZona');if(az)az.classList.remove('on');
+  const bt=$('chAdmin');if(bt)bt.classList.remove('on');
   const rel=$('hudPrazo');if(rel)rel.remove();
   document.body.classList.remove('adminNaSala');
   /* ao sair do admin, a aba "quem está online" fecha: é só do dono */
@@ -3119,16 +3178,53 @@ function desligarAdmin(aviso){
   else status('Modo administrador desligado. Digite a sequência de novo para voltar.');
 }
 function montarAdminZona(){
-  const z=$('adminPoderes');if(!z)return;
+  const z=$('adminZona');if(!z)return;
+  const rolou=z.scrollTop||0;
   z.innerHTML='';
-  const mk=(txt,fn,on)=>{const b=document.createElement('button');b.className='chip-op'+(on?' on':'');
-    b.type='button';b.textContent=txt;b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();fn()};return b};
-  z.appendChild(mk('🔨 Golpe em todos',()=>{poderAdmin('golpetodos');status('Administrador: martelada em todo mundo.')}));
-  z.appendChild(mk('🩸 Hemorragia',()=>{poderAdmin('hemorragia');status('Administrador: hemorragia na sala.')}));
-  z.appendChild(mk('⚡ Relâmpago',()=>poderAdmin('relampago')));
-  z.appendChild(mk('⚡ Raio no ponto',()=>armarMira()));
-  z.appendChild(mk('🌀 Embaralhar tela',()=>poderAdmin('embaralha')));
-  z.appendChild(mk('⏱️ Combo de teste',()=>{
+  const mk=(txt,fn,on,title)=>{
+    const b=document.createElement('button');
+    b.className='chip-op'+(on?' on':'');b.type='button';b.textContent=txt;
+    if(title)b.title=title;
+    b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();fn()};
+    return b;
+  };
+  /* topo: título, alvo e fechar */
+  const top=document.createElement('div');top.className='az-topo';
+  top.innerHTML='<span>👑 ADMIN</span>';
+  const alvoSel=document.createElement('select');alvoSel.className='mini';
+  alvoSel.style.cssText='margin:0;padding:3px 6px;font-size:.7rem;max-width:120px';
+  const opt=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;alvoSel.appendChild(o);return o};
+  opt('','você mesmo');
+  opt('todos','todos da sala');
+  Object.keys(pessoas).forEach(id=>{
+    if(id==='eu'||id===(pessoas.eu&&pessoas.eu.id))return;
+    opt(id,nomeDe(id).slice(0,12));
+  });
+  alvoSel.value=ADMIN.alvo&&(ADMIN.alvo==='todos'||pessoas[ADMIN.alvo])?ADMIN.alvo:'';
+  alvoSel.title='Quem leva o poder';
+  alvoSel.onchange=()=>{escolherAlvoAdmin(alvoSel.value);status('Alvo do admin: '+nomeDoAlvoAdmin()+'.')};
+  alvoSel.onclick=ev=>ev.stopPropagation();
+  top.appendChild(alvoSel);
+  const x=document.createElement('button');x.className='az-x';x.type='button';x.textContent='✕';
+  x.title='Fechar (o admin continua ligado)';
+  x.onclick=ev=>{ev.stopPropagation();alternarZonaAdmin(false)};
+  top.appendChild(x);
+  z.appendChild(top);
+  const alvo=document.createElement('div');alvo.className='az-alvo';
+  alvo.textContent='mirando em: '+nomeDoAlvoAdmin();
+  z.appendChild(alvo);
+
+  /* ---- os poderes ---- */
+  const pod=document.createElement('div');pod.className='az-poderes';
+  const add=(txt,fn,on,title)=>{pod.appendChild(mk(txt,fn,on,title));return pod};
+  add('⚡ Relâmpago',()=>poderAdmin('relampago'),false,'Clarão e trovão na sala');
+  add('🎯 Raio na pessoa',()=>poderAdmin('derrubar'),false,'Raio cai em cima do alvo');
+  add('🔨 Golpe em todos',()=>poderAdmin('golpetodos'));
+  add('🩸 Hemorragia',()=>poderAdmin('hemorragia'));
+  add('🌀 Embaralhar tela',()=>poderAdmin('embaralha'));
+  add('😵 Zoiudo',()=>{poderAdmin('zoiudo');montarAdminZona()},ADMIN.mods.zoiudo);
+  add('👑 Coroar',()=>poderAdmin('rei',{alvo:alvoDaVez()}));
+  add('⏱️ Combo de 5',()=>{
     const o=Object.keys(pessoas).find(k=>k!=='eu');
     for(let i=1;i<=COMBO.limite;i++)setTimeout(()=>o?golpe(o,'🔨',true):bonk('eu','🔨','admin',false,i,i>=COMBO.limite),420*i);
     if(naSala&&!TESTE.on){
@@ -3136,24 +3232,36 @@ function montarAdminZona(){
       if(souHost)avisar(msg);else if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
     }
     status('Combo de teste: '+COMBO.limite+' golpes.');
-  }));
-  z.appendChild(mk('👑 Coroar alguém',()=>poderAdmin('rei',{alvo:alvoDaVez()})));
-  z.appendChild(mk((ADMIN.mods.zoiudo?'😵 Zoiudo: ON':'😵 Personagens zoiudos'),()=>{
-    if(ADMIN.mods.zoiudo)desligarZoiudo();else ligarZoiudo();
-    poderAdmin('zoiudo');
-    montarAdminZona();
-  },ADMIN.mods.zoiudo));
+  });
+  add('🚪 Expulsar alvo',()=>{poderAdmin('expulsar',{alvo:alvoDaVez()})});
+  add('🔊 Liberar som',()=>{try{mudoTodos(false)}catch(e){}});
+  add('🔇 Silenciar sala',()=>{try{mudoTodos(true)}catch(e){}});
+  z.appendChild(pod);
+
+  /* ---- números do dono ---- */
+  const sep=document.createElement('div');sep.className='az-sep';z.appendChild(sep);
   const tec=document.createElement('div');tec.id='painelTecnico';
   tec.innerHTML='<div class="pt-topo">🔧 PAINEL DO DONO</div><div class="pt-grade" id="ptGrade"></div>'+
     '<div class="pt-acoes" id="ptAcoes"></div><div id="regAdmin"></div>';
   z.appendChild(tec);
   z.appendChild(mk('↩️ Sair do admin',()=>desligarAdmin()));
-  try{montarPainelTecnico()}catch(e){}
   const nota=document.createElement('div');nota.className='nota';
-  nota.textContent=possoTocarHonra()&&!ADMIN.on?'Você está coroado 👑: pode tocar o tema e usar os poderes.':'Tudo aqui chega na sala inteira. Vale por 10 minutos.';
+  nota.textContent='Tudo aqui chega na sala inteira. Vale por 10 minutos.';
   z.appendChild(nota);
-  aplicarPoderes();
+  try{montarPainelTecnico()}catch(e){}
+  z.scrollTop=rolou;   /* trocar de alvo não joga a caixa para o topo */
 }
+
+/* abrir/fechar a caixa de poderes (o admin continua ligado) */
+function alternarZonaAdmin(forcar){
+  const z=$('adminZona');if(!z)return false;
+  const abrir=(forcar===undefined)?!z.classList.contains('on'):!!forcar;
+  z.classList.toggle('on',abrir&&!!ADMIN.on);
+  const b=$('chAdmin');if(b)b.classList.toggle('on',abrir&&!!ADMIN.on);
+  if(abrir&&ADMIN.on)try{montarAdminZona()}catch(e){}
+  return abrir&&!!ADMIN.on;
+}
+
 
 /* ---------- PAINEL DO DONO: números ao vivo + ações de verdade ---------- */
 const REG=[];   /* registro do que acontece (últimas 40 linhas) */
@@ -3171,13 +3279,15 @@ function montarPainelTecnico(){
   const bt=(txt,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;
     b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();try{fn()}catch(e){registrar('erro: '+e.message)}};
     acoes.appendChild(b);return b};
-  /* o painel é do dia a dia: nada de fila de botões de teste.
-     Os testes rodam sozinhos (ver revisarSozinho) e ficam na aba 🤖 Auto. */
+  /* sem botão de teste: aqui é o painel de quem manda na sala */
   bt('🟢 Quem está online',()=>{
     try{irParaAba('online');montarOnline();onlinePreparar(true)}catch(e){registrar('online: '+e.message)}
   });
-  bt('🤖 Analisar e corrigir',()=>{
-    try{const r=corrigirSite();registrar('auto: '+r.feitos+' conserto(s)')}catch(e){registrar('auto: '+e.message)}
+  bt('🔊 Liberar o som de todos',()=>{
+    try{mudoTodos(false);registrar('som de todos liberado')}catch(e){registrar('som: '+e.message)}
+  });
+  bt('🔇 Silenciar a sala',()=>{
+    try{mudoTodos(true);registrar('sala silenciada (só eu falo)')}catch(e){registrar('som: '+e.message)}
   });
   bt('🔄 Reiniciar mural',()=>{
     try{pararLobby()}catch(e){}
@@ -3224,399 +3334,6 @@ function atualizarPainelTecnico(){
   ];
   g.innerHTML=itens.map(([k,v])=>'<span class="pt-item">'+k+' <b>'+esc(String(v))+'</b></span>').join('');
 }
-/* ---------- TESTE AUTOMÁTICO DO SITE (roda no navegador) ----------
-   Roda sozinho (ver REVISAO) e também na aba 🤖 Auto: ele exercita
-   as partes (interface, áudio, mural, duelo, poderes) e mostra o resultado.
-   Nada é enviado para fora — é só para você ver o que está de pé. */
-const CASOS=[
-  ['interface: painel de criar/entrar existe',()=>!!(document.getElementById('btnHost')&&document.getElementById('btnJoin'))],
-  ['interface: código e qualidade no lugar',()=>!!(document.getElementById('codigo')&&document.getElementById('qual'))],
-  ['interface: barra Brincar com os áudios',()=>!!(document.getElementById('podGrito')&&document.getElementById('podHonra'))],
-  ['interface: HUD do admin recolhe e volta',()=>{
-    const h=document.getElementById('hudAdmin');if(!h)return false;
-    document.getElementById('hudSeta').click();
-    const r=h.classList.contains('recolhido');
-    document.getElementById('hudArraste').click();
-    return r&&!h.classList.contains('recolhido');
-  }],
-  ['áudio: os 3 arquivos carregaram',()=>['grito','faaah','honra'].every(k=>AUDIOS[k]&&AUDIOS[k].buf)],
-  ['áudio: barramento das interações toca',()=>{const ok=tocarInteracao('faaah',{vol:.4,dur:.6});return ok||!!AUDIOS.faaah.buf}],
-  ['áudio: volumes separados existem',()=>['interacao','tema','duelo'].every(k=>BUS.vol[k]!=null)],
-  ['volume: interações não mexem na voz',()=>{
-    const antes=BUS.vol.interacao;mudarVolume('interacao',50);mudarVolume('interacao',antes);
-    return BUS.vol.interacao===antes;
-  }],
-  ['mural: porta da minha sala de pé',()=>!!(lobby.porta&&lobby.porta.peer)||!souHost],
-  ['mural: sala vista fica 3 min',()=>LED.VIDA===180000],
-  ['mural: quem não responde fica na lista (online)',()=>{
-    const agora=Date.now();
-    VIVAS.set('ZZTOP9',{dados:{c:'ZZTOP9',n:'Teste',q:'1280×720',k:1,f:0},visto:agora-120000});
-    const achou=juntarVivas().find(x=>x.c==='ZZTOP9');
-    VIVAS.delete('ZZTOP9');
-    return !!achou&&achou.off===1;
-  }],
-  ['mural: 3 min sem resposta ainda aparece, depois de 3 min sai',()=>{
-    VIVAS.set('ZZTOP8',{dados:{c:'ZZTOP8',n:'Teste',q:'1280×720',k:1,f:0},visto:Date.now()-1000});
-    const dentro=juntarVivas().some(x=>x.c==='ZZTOP8');
-    VIVAS.set('ZZTOP8',{dados:{c:'ZZTOP8',n:'Teste',q:'1280×720',k:1,f:0},visto:Date.now()-LED.VIDA-1000});
-    const fora=juntarVivas().some(x=>x.c==='ZZTOP8');
-    VIVAS.delete('ZZTOP8');
-    return dentro&&!fora;
-  }],
-  ['mural: vizinho é sondado',()=>typeof sondarVizinhos==='function'],
-  ['poderes: zoiudo liga e desliga',()=>{
-    /* desde a versão 16 o chapado é efeito na VOZ (não zumbido de fundo),
-       então o teste confere o modo e a cadeia, não um oscilador */
-    const antes=!!ZOI.on;ligarZoiudo();
-    const ligou=!!ZOI.on&&!!ZOI.modo&&typeof cadeiaVoz==='function'&&ZOI.audio==null;
-    if(!antes)desligarZoiudo();else ligarZoiudo();
-    return ligou;
-  }],
-  ['chapado: a cadeia de voz tem eco e abafado',()=>{
-    const antes=!!ZOI.on;
-    if(!ZOI.modo)ligarZoiudo();
-    const c=cadeiaVoz('teste-do-site','voz');
-    const ok=!!c&&!!c.filtro&&!!c.eco&&!!c.out;
-    if(!antes)desligarZoiudo();
-    return ok;
-  }],
-  ['poderes: coroa entrega admin',()=>{
-    const antes=ADMIN.on;if(!antes)marcarAdmin();
-    const ok=!!ADMIN.on&&typeof ganharCoroa==='function';
-    if(!antes)desligarAdmin(false);
-    return ok;
-  }],
-  ['duelo: arena básica',()=>!!document.getElementById('lolCanvas')&&typeof lolAbrir==='function'],
-  ['duelo: campeões diferentes',()=>typeof lolDicaCampeao==='function'],
-  ['chapado: som e fundo',()=>!!document.getElementById('fundoPlanta')&&typeof ligarSomChapado==='function'],
-  ['tema: toca para todo mundo',()=>typeof tocarHonraSala==='function'&&typeof honraRecebida==='function'],
-  ['IA: abriu o chat e ela respondeu',()=>{
-    iaAbrir(true);
-    const r=iaResponder('oi, tudo bem?');
-    iaAbrir(false);
-    return !!r&&r.length>3&&!!IA.rede;
-  }],
-  ['IA: entende assunto (piada, sala, jogo)',()=>{
-    const a=iaClassificar('conta uma piada pra mim');
-    const b=iaClassificar('como eu entro na sala?');
-    const c=iaClassificar('vamos jogar duelo');
-    return a.t==='piada'&&b.t==='sala'&&c.t==='jogo';
-  }],
-  ['IA: faz conta',()=>/\b14\b/.test(iaConta('12+2'))&&/\b84\b/.test(iaConta('12*7'))],
-  ['IA: responde mesmo com frase estranha',()=>{
-    const r=iaResponder('xilofone quântico de padaria');
-    return typeof r==='string'&&r.length>3;
-  }],
-  ['IA: botão 🤖 está na barra Brincar',()=>!!document.getElementById('podIA')&&!!document.getElementById('iaChat')],
-  ['IA: a fala é limpa (sem emoji, com pausa)',()=>{
-    const t=iaTextoFalado('Oi! 😀 Tudo — bem?');
-    return !!t&&!/[\u{1F300}-\u{1FAFF}]/u.test(t)&&!/—/.test(t);
-  }],
-  ['layout: abas do som existem e trocam',()=>{
-    const antes=irParaAba('voz');
-    const abriu=irParaAba('sons')==='sons'&&!document.querySelector('[data-painel="sons"]').hidden;
-    irParaAba(antes||'voz');
-    return abriu;
-  }],
-  ['layout: menos texto à mostra',()=>{
-    const visivel=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0};
-    let n=0;
-    [...document.querySelectorAll('main .nota,main .dica,main .dica-curta')].filter(visivel)
-      .forEach(el=>{n+=(el.textContent||'').trim().split(/\s+/).filter(Boolean).length});
-    return n<300;
-  }],
-  ['volume: automático ligado e com limitador',()=>!!AUTO.ligado&&typeof limitadorSaida==='function'],
-  ['auto: analisador acha a interface e os efeitos',()=>{
-    const r=analisarSite();
-    return r&&r.itens.length>=10&&r.itens.some(i=>i.titulo==='Efeitos aparecem na frente');
-  }],
-  ['auto: conserta o que sabe',()=>{
-    const r=corrigirSite();
-    return typeof r.feitos==='number';
-  }],
-  ['online: só o dono vê',()=>{
-    const era=ADMIN.on;
-    if(era)desligarAdmin(false);
-    const fechou=irParaAba('online')!=='online';
-    analisarSite();
-    return fechou;
-  }]
-];
-const esperaCurta=ms=>new Promise(r=>setTimeout(r,ms));
-/* espera os áudios carregarem (até 3s) para o teste não falhar por pressa */
-function esperarAudios(ms){
-  return new Promise(res=>{
-    const fim=Date.now()+(ms||3000);
-    const olhar=()=>{
-      const ks=['grito','faaah','honra'];
-      const prontos=ks.every(k=>AUDIOS[k]&&AUDIOS[k].buf);
-      /* se os arquivos nem existem/dão erro, não fica esperando 3 s à toa */
-      const desistiram=ks.every(k=>AUDIOS[k]&&(AUDIOS[k].buf||AUDIOS[k].erro));
-      if(prontos||desistiram||Date.now()>fim)return res(prontos);
-      setTimeout(olhar,150);
-    };
-    try{['grito','faaah','honra'].forEach(n=>carregarAudio(n))}catch(e){}
-    olhar();
-  });
-}
-async function rodarTesteSite(){
-  let caixa=document.getElementById('testeSite');
-  if(!caixa){
-    caixa=document.createElement('div');caixa.id='testeSite';
-    document.body.appendChild(caixa);
-  }
-  caixa.innerHTML='';
-  const topo=document.createElement('div');topo.className='ts-topo';
-  topo.innerHTML='<b>🧪 Teste do site</b><span class="ts-x">✕</span>';
-  topo.querySelector('.ts-x').onclick=()=>caixa.remove();
-  caixa.appendChild(topo);
-  const lista=document.createElement('div');lista.className='ts-lista';caixa.appendChild(lista);
-  const carregando=document.createElement('div');carregando.className='ts-item';
-  carregando.textContent='⏳ carregando os áudios do site…';
-  lista.appendChild(carregando);
-  await esperarAudios(3000);
-  carregando.remove();
-  let ok=0;
-  for(const [nome,fn] of CASOS){
-    const l=document.createElement('div');l.className='ts-item';
-    let passou=false,erro='';
-    try{passou=!!fn()}catch(e){erro=e.message}
-    if(passou)ok++;
-    l.className+=' '+(passou?'ok':'ruim');
-    l.innerHTML=(passou?'✔ ':'✕ ')+esc(nome)+(erro?' — '+esc(erro):'');
-    lista.appendChild(l);
-    try{registrar((passou?'✔ ':'✕ ')+nome)}catch(e){}
-    if(erro===''&&passou&&nome.startsWith('áudio'))await esperaCurta(120);
-  }
-  const limpar={
-    ias:IA.aberto, admin:ADMIN.on, vilas:['ZZTOP9','ZZTOP8'].map(c=>VIVAS.has(c))
-  };
-  if(limpar.ias)try{iaAbrir(false)}catch(e){}
-  if(limpar.admin)try{desligarAdmin(false)}catch(e){}
-  const fim=document.createElement('div');fim.className='ts-fim';
-  fim.textContent=ok+'/'+CASOS.length+' passaram'+(ok===CASOS.length?' — site inteiro de pé ✔':' — veja o que falhou acima');
-  caixa.appendChild(fim);
-  if(TESTE_REP&&TESTE_REP.ativo){
-    const p=document.createElement('div');p.className='ts-fim';
-    p.textContent='🔁 rodada '+(TESTE_REP.i+1)+'/'+TESTE_REP.n+' — já somaram '+TESTE_REP.soma+'/'+(TESTE_REP.n*CASOS.length)+' ✔';
-    caixa.appendChild(p);
-  }
-  void limpar;
-  return ok;
-}
-/* ======================================================================
-/* ======================================================================
-   ANALISADOR DO SITE (o "auto analisador")
-   Olha o site inteiro — interface, áudio, rede, mural, efeitos, IA —, diz o
-   que está feio e CONSERTA o que é conserto de programação (coisas que o
-   próprio site pode ajustar). O que precisa de gente (permissão de microfone,
-   internet) ele explica em uma linha, sem encher a tela.
-   Roda sozinho: ao abrir, ao entrar na sala e a cada minuto.
-   ====================================================================== */
-const AUTO_SITE={quando:0,itens:[],consertos:0,rodando:false};
-const MEDIDA_SOM={ok:null,pico:0,motivo:'',ctx:'',quando:0,medindo:false};
-function medirSomAgora(){
-  if(MEDIDA_SOM.medindo)return;
-  MEDIDA_SOM.medindo=true;
-  try{
-    analisarAudioSite().then(r=>{
-      Object.assign(MEDIDA_SOM,r||{});MEDIDA_SOM.quando=Date.now();MEDIDA_SOM.medindo=false;
-      try{desenharAutoSite()}catch(e){}
-    }).catch(e=>{MEDIDA_SOM.medindo=false;MEDIDA_SOM.ok=false;MEDIDA_SOM.motivo=e.message});
-  }catch(e){MEDIDA_SOM.medindo=false;MEDIDA_SOM.ok=false;MEDIDA_SOM.motivo=e.message}
-}
-function autoItem(id,titulo,fase,conserto){
-  return {id,titulo,fase,conserto,estado:'ok',detalhe:''};
-}
-function analisarSite(){
-  if(AUTO_SITE.rodando)return AUTO_SITE.itens;
-  AUTO_SITE.rodando=true;
-  const itens=[];
-  const add=(id,titulo,fase,ok,detalhe,conserto)=>{
-    itens.push({id,titulo,fase,estado:ok?'ok':(conserto?'aviso':'ruim'),detalhe:detalhe||'',conserto:conserto||null});
-  };
-  const q=s=>document.querySelector(s);
-  /* --- 1) interface --- */
-  const faltando=[];
-  ['btnHost','btnJoin','codigo','qual','salas','podGrito','podHonra','podIA','iaChat',
-   'abasSom','autoTecnico','listaOnline'].forEach(id=>{if(!document.getElementById(id))faltando.push(id)});
-  add('ui','Interface completa','interface',!faltando.length,faltando.length?('faltam: '+faltando.join(', ')):'todos os controles no lugar',null);
-  /* texto demais: conta palavras visíveis (o pedido era menos poluição) */
-  const visivel=(el)=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0};
-  const palavras=[...document.querySelectorAll('main .nota,main .dica,main .dica-curta')]
-    .filter(visivel).reduce((n,el)=>n+(el.textContent||'').trim().split(/\s+/).filter(Boolean).length,0);
-  add('texto','Texto enxuto','interface',palavras<=420,
-    palavras+' palavras de texto miúdo à mostra (meta: até 260)',
-    palavras>260?()=>{
-      /* conserto: recolhe o texto miúdo que ninguém precisa ver sempre */
-      let n=0;
-      [...document.querySelectorAll('main .nota,main .dica')].filter(visivel).forEach(el=>{
-        if(n>=6)return;
-        if(el.closest('details'))return;
-        el.classList.add('texto-curto');
-        el.title=el.textContent.trim().slice(0,140);
-        el.textContent=(el.textContent||'').trim().split(/(?<=\.)\s/)[0].slice(0,90);
-        n++;
-      });
-      return 'encurtei '+n+' avisos';
-    }:null);
-  /* --- 2) áudio --- */
-  const faltam=[];
-  ['grito','faaah','honra'].forEach(k=>{if(!AUDIOS[k]||!AUDIOS[k].buf)faltam.push(k)});
-  add('audios','Áudios carregados','áudio',!faltam.length,
-    faltam.length?('carregando/faltando: '+faltam.join(', ')):'grito, faah e tema prontos',
-    faltam.length?()=>{faltam.forEach(carregarAudio);return 'recarreguei '+faltam.join(', ')}:null);
-  const ctxMudo=!ctx||ctx.state!=='running';
-  add('ctx','Som liberado','áudio',!ctxMudo,
-    ctxMudo?('contexto de áudio '+((ctx&&ctx.state)||'parado')):'contexto rodando',
-    ctxMudo?()=>{try{somPronto();return ctx&&ctx.state==='running'?'contexto religado':'o navegador só solta no clique (use 🔊)'}catch(e){return 'falhou'}}:null);
-  const busOk=['interacao','tema','duelo'].every(k=>BUS.vol[k]!=null)&&!!BUS.g;
-  add('bus','Volumes do site','áudio',busOk,busOk?'interações, tema e duelo com volume próprio':'barramento sem volume',null);
-  /* --- áudio de verdade: grava 1,6 s e vê se saiu som (não fica só no papel) --- */
-  const medida=MEDIDA_SOM;
-  const somOk=medida&&medida.ok===true;
-  add('sominha','Som saindo de verdade','áudio',somOk,
-    medida?(somOk?('medido: pico '+(Math.round((medida.pico||0)*100)/100)+' em '+(medida.ctx||'?')):(medida.motivo||'nada audível')):
-      'medindo o som do site…',
-    somOk?null:()=>{if(!somOk)medirSomAgora();return 'medi de novo agora (veja o resultado na próxima análise)'});
-  /* o volume automático é do site: se estiver desligado, é defeito a corrigir */
-  add('auto','Volume automático','áudio',!!AUTO.ligado,
-    AUTO.ligado?('nivelando '+AUTO.canal.size+' voz(es)'):'desligado',
-    !AUTO.ligado?()=>{AUTO.ligado=true;const c=document.getElementById('chkAutoVol');if(c)c.checked=true;return 'volume automático religado'}:null);
-  /* --- 3) rede / sala --- */
-  const semPeer=!window.Peer;
-  add('peer','Canal das chamadas','rede',!semPeer,semPeer?'a biblioteca de chamadas não carregou':'PeerJS carregado',null);
-  if(naSala){
-    const euCanal=souHost?(conns.length>0):!!(connAviso&&connAviso.open);
-    add('canal','Conectado na sala','rede',euCanal||Object.keys(pessoas).length<=1,
-      euCanal?'canal aberto':(Object.keys(pessoas).length>1?'sem canal com alguém':'sozinho por enquanto'),null);
-    const meu=souHost?(callsHost.length>=0):false;
-    add('saida','Minha voz está saindo','rede',!!(SAIDA.pronto||mudo||!cad),
-      mudo?'microfone mutado (de propósito)':(SAIDA.pronto?'faixa de voz montada':'faixa de voz ainda não montada'),
-      (!SAIDA.pronto&&!mudo&&!!cad)?()=>{montarSaidaVoz();return SAIDA.pronto?'montei a saída de voz':'sem microfone/permissão'}:null);
-  }
-  add('mural','Mural de salas','rede',!!lobby.usar,
-    lobby.usar?('lista ligada · '+lobby.lista.length+' sala(s)'):'lista de salas desligada',
-    !lobby.usar?()=>{try{ligarLobby();return 'mural religado'}catch(e){return 'não deu'}}:null);
-  add('vivas','Regra dos 3 minutos','rede',LED.VIDA===180000,
-    LED.VIDA===180000?'sala sai 3 min depois que o anfitrião fecha':'prazo errado',null);
-  /* --- 4) efeitos (o que estava "não funcionando direito") --- */
-  const ef=q('#efeitos');
-  const efFront=ef&&(+getComputedStyle(ef).zIndex||0)>=100;
-  add('efeitos','Efeitos aparecem na frente','efeitos',!!efFront,
-    efFront?('camada na frente (z '+getComputedStyle(ef).zIndex+')'):'efeitos escondidos atrás de outros painéis',
-    efFront?null:()=>{if(ef)ef.style.zIndex='140';return 'camada dos efeitos trazida para a frente'});
-  add('chamada','Personagens dentro da tela','efeitos',(()=>{const c=q('#chamada');if(!c||!naSala)return true;
-    const r=c.getBoundingClientRect();return r.top>=-4&&r.left>=-4&&r.bottom<=innerHeight+40&&r.right<=innerWidth+4})(),
-    'palco encaixado na tela',
-    ()=>{
-      try{
-        const c=q('#chamada');
-        if(c&&(c.getBoundingClientRect().bottom>innerHeight+40)){c.classList.remove('top');c.classList.add('dir','top')}
-        else if(c&&c.getBoundingClientRect().top<0){c.classList.remove('top')}
-        return 'palco reposicionado';
-      }catch(e){return 'não deu para reposicionar'}
-    });
-  const anim=typeof document.body.animate==='function'||'Animation' in window;
-  add('anim','Animações do navegador','efeitos',anim,anim?'keyframes ok':'navegador sem animação (efeitos ficam parados)',null);
-  /* --- 5) IA --- */
-  const iaOk=!!IA.rede&&typeof iaResponder==='function';
-  add('ia','IA treinada','ia',iaOk,iaOk?('rede com '+IA.rede.C+' assuntos / '+IA.rede.vocab.length+' palavras'):'rede não treinada',
-    iaOk?null:()=>{try{iaTreinar();return 'treinei a IA agora'}catch(e){return 'falhou'}});
-  const vozOk=('speechSynthesis' in window);
-  add('iavoz','IA fala em voz alta','ia',vozOk,vozOk?'voz do sistema disponível':'este navegador não tem voz',null);
-  /* --- 6) estado geral --- */
-  const ruins=itens.filter(i=>i.estado==='ruim').length;
-  const avisos=itens.filter(i=>i.estado==='aviso').length;
-  AUTO_SITE.itens=itens;AUTO_SITE.quando=Date.now();
-  desenharAutoSite();
-  AUTO_SITE.rodando=false;
-  return {itens,ruins,avisos};
-}
-function desenharRevisao(){
-  const el=document.getElementById('autoRevisao');if(!el)return;
-  const falta=Math.max(0,REVISAO.ritmo-(Date.now()-(REVISAO.ultima||0)));
-  const min=Math.ceil(falta/60000);
-  const u=REVISAO.ultimo||{};
-  el.textContent=((u.total&&u.ok===u.total)?'✅ ':'· ')+
-    'revisão sozinha: '+(REVISAO.voltas?REVISAO.voltas+' volta(s)':'começando')+
-    (u.total?(' · última '+u.ok+'/'+u.total):'')+
-    (REVISAO.falhas.length?(' · '+REVISAO.falhas.length+' com falha'):'')+
-    ' · próxima em '+(min<=1?'1 min':min+' min');
-  el.style.color=REVISAO.falhas.length?'#ffd166':'#8aa0b5';
-}
-function desenharAutoSite(){
-  const box=document.getElementById('autoTecnico');if(!box)return;
-  const itens=AUTO_SITE.itens;
-  if(!itens.length){box.textContent='Analisando…';return}
-  box.className='';
-  box.innerHTML=itens.map(i=>{
-    const ic=i.estado==='ok'?'✔':(i.estado==='aviso'?'!':'✕');
-    return '<div class="au-item '+i.estado+'"><span class="estado">'+ic+'</span><span><b>'+esc(i.titulo)+'</b>'+
-      (i.detalhe?'<br><span style="color:#8aa0b5">'+esc(i.detalhe)+'</span>':'')+'</span></div>';
-  }).join('');
-  try{desenharRevisao()}catch(e){}
-  const q=document.getElementById('autoQuando');
-  if(q){
-    const ruins=itens.filter(i=>i.estado==='ruim').length;
-    const avisos=itens.filter(i=>i.estado==='aviso').length;
-    q.textContent=(ruins?ruins+' problema(s)':avisos?avisos+' aviso(s)':'tudo certo')+' · '+
-      new Date(AUTO_SITE.quando).toLocaleTimeString('pt-BR');
-  }
-}
-/* aplica os consertos que o analisador souber fazer sozinho */
-function corrigirSite(){
-  const r=analisarSite();
-  let feitos=0,nao=[];
-  (r.itens||[]).forEach(i=>{
-    if(i.estado==='ok'||!i.conserto)return;
-    try{
-      const res=i.conserto();
-      feitos++;
-      try{status('🤖 consertei: '+i.titulo+' · '+(res||'ok'))}catch(e){}
-      try{registrar('auto: '+i.titulo+' -> '+(res||'ok'))}catch(e){}
-    }catch(e){nao.push(i.titulo)}
-  });
-  AUTO_SITE.consertos+=feitos;
-  /* depois de consertar, analisa de novo para mostrar o resultado */
-  setTimeout(()=>{try{analisarSite()}catch(e){}},400);
-  try{
-    dicaAdmin(feitos?('🤖 '+feitos+' conserto(s) aplicado(s)'+(nao.length?(' · não deu: '+nao.join(', ')):'')):'🤖 nada para consertar agora',4200);
-  }catch(e){}
-  return {feitos,nao};
-}
-/* a medição do som roda uma vez por sessão, sem atrapalhar ninguém */
-try{setTimeout(()=>{try{medirSomAgora()}catch(e){}},6000)}catch(e){}
-/* fica revisando: ao abrir, ao entrar na sala e de minuto em minuto */
-try{
-  setTimeout(()=>{try{analisarSite()}catch(e){}},1800);
-  setInterval(()=>{try{analisarSite()}catch(e){}},60000);
-  setInterval(()=>{try{desenharRevisao()}catch(e){}},20000);
-  const b1=document.getElementById('btnAutoAnalisar');
-  if(b1)b1.onclick=e=>{e.preventDefault();analisarSite();status('🤖 análise atualizada.');};
-  const b2=document.getElementById('btnAutoCorrigir');
-  if(b2)b2.onclick=e=>{e.preventDefault();const r=corrigirSite();status(r.feitos?('🤖 '+r.feitos+' conserto(s) aplicados.'):'🤖 nada para consertar.');};
-  const ck=document.getElementById('chkAutoVol');
-  if(ck){
-    ck.checked=!!AUTO.ligado;
-    ck.onchange=()=>{
-      AUTO.ligado=!!ck.checked;
-      try{localStorage.setItem('sdt-autovol',AUTO.ligado?'1':'0')}catch(e){}
-      if(!AUTO.ligado)AUTO.canal.forEach(ch=>{try{ch.g.gain.value=1;ch.ganho=1}catch(e){}});
-      status(AUTO.ligado?'Volume automático ligado.':'Volume automático desligado.');
-    };
-  }
-  const bo=document.getElementById('btnOnlineAtualizar');
-  if(bo)bo.onclick=e=>{e.preventDefault();onlinePreparar(true).then(()=>montarOnline())};
-  const bc=document.getElementById('btnOnlineCopiar');
-  if(bc)bc.onclick=e=>{
-    e.preventDefault();
-    const d=dadosOnline();
-    const txt=[d.eu,...d.naSala,...d.salas].map(o=>[o.quem,o.nome,o.ip,o.aparelho,o.sala,o.desde,o.tempo].filter(Boolean).join(' | ')).join('\n');
-    try{navigator.clipboard.writeText(txt);status('📋 lista copiada.')}catch(err){status('Não deu para copiar.',true)}
-  };
-  ligarOnline();
-}catch(e){}
 
 /* ======================================================================
    IA QUE CONVERSA — "Zé da Sala"
@@ -3887,6 +3604,8 @@ function iaDigitando(on){
 function iaMandar(txt){
   const t=String(txt||'').trim();
   if(!t)return '';
+  /* no modo admin o Zé da Sala não conversa (o dono está no comando) */
+  if(ADMIN.on)return '';
   iaBolha(t,'eu');
   iaDigitando(true);
   const r=iaResponder(t);
@@ -3900,6 +3619,12 @@ function iaMandar(txt){
 }
 function iaAbrir(forcar){
   const box=document.getElementById('iaChat');if(!box)return;
+  /* no modo admin a IA sai da frente: aqui quem manda é o dono */
+  if(ADMIN.on&&forcar!==false){
+    box.classList.remove('on');IA.aberto=false;
+    try{status('No modo admin o Zé da Sala fica de fora. Saia do admin (↩️) para conversar com ele.',true)}catch(e){}
+    return;
+  }
   const abrir=forcar===undefined?!box.classList.contains('on'):!!forcar;
   box.classList.toggle('on',abrir);
   IA.aberto=abrir;
@@ -3966,55 +3691,11 @@ try{
   document.addEventListener('keydown',e=>{
     const alvo=e.target&&e.target.tagName;
     if(/INPUT|TEXTAREA|SELECT/.test(alvo||'')||e.ctrlKey||e.metaKey||e.altKey)return;
-    if(e.key==='/'){e.preventDefault();iaAbrir(true)}
+    if(e.key==='/'){e.preventDefault();if(!ADMIN.on)iaAbrir(true)}
     if(e.key==='Escape'&&IA.aberto)iaAbrir(false);
   });
   if('speechSynthesis' in window)try{speechSynthesis.getVoices()}catch(e){}
 }catch(e){}
-
-/* ---------- TESTE REPETIDO (50x, usado pela revisão sozinha) ----------
-   Roda o teste do site 50 vezes seguidas, de verdade, e vai somando. Mostra
-   cada rodada, o total e a lista de falhas; no fim dá o veredito. */
-const TESTE_REP={ativo:false,n:50,i:0,soma:0,falhas:[],cancelar:false};
-async function rodarTesteRepeticoes(n){
-  n=Math.max(1,Math.min(200,+(n||50)));
-  if(TESTE_REP.ativo){TESTE_REP.cancelar=true;await esperaCurta(250)}
-  TESTE_REP.ativo=true;TESTE_REP.cancelar=false;TESTE_REP.n=n;TESTE_REP.i=0;
-  TESTE_REP.soma=0;TESTE_REP.falhas=[];
-  const hora=()=>new Date().toLocaleTimeString('pt-BR');
-  try{registrar('🔁 teste repetido: '+n+' rodadas de '+CASOS.length+' casos')}catch(e){}
-  for(let r=0;r<n;r++){
-    if(TESTE_REP.cancelar)break;
-    TESTE_REP.i=r;
-    const ok=await rodarTesteSite();
-    TESTE_REP.soma+=ok;
-    if(ok<CASOS.length){
-      const caixa=document.getElementById('testeSite');
-      const ruins=[...caixa.querySelectorAll('.ts-item.ruim')].map(x=>x.textContent.replace(/^✕ /,''));
-      TESTE_REP.falhas.push({rodada:r+1,ok,ruins:ruins.slice(0,4)});
-      try{registrar('rodada '+(r+1)+' teve falha: '+ruins.slice(0,2).join(' | '))}catch(e){}
-    }
-    await esperaCurta(30);
-  }
-  TESTE_REP.ativo=false;TESTE_REP.i=n;
-  const total=n*CASOS.length;
-  const caixa=document.getElementById('testeSite');
-  if(caixa){
-    const fim=document.createElement('div');fim.className='ts-fim';
-    fim.style.color=TESTE_REP.soma===total?'#8fffcf':'#ffd7d7';
-    fim.textContent=(TESTE_REP.soma===total?'✅ ':'⚠️ ')+'RESULTADO FINAL: '+TESTE_REP.soma+'/'+total+
-      ' em '+n+' rodadas ('+TESTE_REP.falhas.length+' rodada(s) com falha) · '+hora();
-    caixa.appendChild(fim);
-    if(TESTE_REP.falhas.length){
-      const det=document.createElement('div');det.className='ts-item ruim';
-      det.textContent=TESTE_REP.falhas.slice(0,8).map(f=>'rodada '+f.rodada+': '+f.ruins.join(' / ')).join(' · ');
-      caixa.appendChild(det);
-    }
-    caixa.scrollTop=caixa.scrollHeight;
-  }
-  try{registrar('🔁 fim: '+TESTE_REP.soma+'/'+total+' em '+n+' rodadas')}catch(e){}
-  return {total,ok:TESTE_REP.soma,falhas:TESTE_REP.falhas};
-}
 
 /* ======================================================================
    LAYOUT: ABAS
@@ -4040,7 +3721,6 @@ function irParaAba(nome){
     if(!ADMIN.on){status('Essa aba é só do dono: digite xdxd.',true);irParaAba('voz');return 'voz'}
     try{montarOnline();onlinePreparar()}catch(e){}
   }
-  if(usar==='auto')try{analisarSite()}catch(e){}
   return usar;
 }
 try{
@@ -4166,121 +3846,6 @@ async function onlinePreparar(forcar){
   try{montarOnline()}catch(e){}
   return ONL.ip;
 }
-
-/* ======================================================================
-   REVISÃO SOZINHA — o teste do site roda por conta própria
-   Ninguém precisa apertar "testar 50x": de tempos em tempos o próprio site
-   roda a bateria curta (CASOS), confere o som de verdade, conserta o que dá
-   e guarda o resultado. Se algo falhar, ele avisa e tenta de novo.
-   Só o dono vê esses números (aba 🤖 Auto); os outros nem percebem.
-   ====================================================================== */
-const REVISAO={
-  ativa:true,
-  ritmo:6*60*1000,        /* revisão leve a cada 6 min */
-  ritmoPesado:25*60*1000, /* bateria completa (50x) a cada 25 min */
-  ultima:0,ultimaPesada:0,rodando:false,
-  ok:0,total:0,falhas:[],voltas:0,ultimo:{ok:0,total:0}
-};
-function revisarSozinho(pesado){
-  if(REVISAO.rodando)return;
-  if(document.hidden&&!pesado)return;      /* aba escondida: não gasta à toa */
-  REVISAO.rodando=true;
-  const hora=new Date().toLocaleTimeString('pt-BR');
-  try{
-    if(pesado){
-      rodarTesteRepeticoes(50).then(r=>{
-        REVISAO.ultimaPesada=Date.now();REVISAO.voltas++;
-        REVISAO.ultimo={ok:r.ok,total:r.total};
-        REVISAO.ok+=r.ok;REVISAO.total+=r.total;
-        if(r.falhas.length)REVISAO.falhas.push({quando:hora,falhas:r.falhas.slice(0,3)});
-        REVISAO.falhas=REVISAO.falhas.slice(-5);
-        try{dicaAdmin(r.ok===r.total?('🤖 revisão completa: tudo certo ('+r.total+' checagens)'):('🤖 revisão achou '+(r.total-r.ok)+' falha(s)'),4000)}catch(e){}
-        REVISAO.rodando=false;
-        try{analisarSite()}catch(e){}
-      }).catch(()=>{REVISAO.rodando=false});
-    }else{
-      rodarTesteSite().then(ok=>{
-        const total=(typeof CASOS!=='undefined')?CASOS.length:0;
-        REVISAO.ultima=Date.now();REVISAO.voltas++;
-        REVISAO.ultimo={ok,total};
-        REVISAO.ok+=ok;REVISAO.total+=total;
-        if(ok<total)REVISAO.falhas.push({quando:hora,falhas:[ok+'/'+total]});
-        REVISAO.falhas=REVISAO.falhas.slice(-5);
-        REVISAO.rodando=false;
-        /* achou defeito? tenta o conserto automático na hora */
-        if(ok<total)try{corrigirSite()}catch(e){}
-        try{analisarSite()}catch(e){}
-      }).catch(()=>{REVISAO.rodando=false});
-    }
-  }catch(e){REVISAO.rodando=false}
-}
-/* liga: primeira revisão 40 s depois de abrir, depois no ritmo */
-try{
-  setTimeout(()=>{try{revisarSozinho(false)}catch(e){}},40000);
-  setInterval(()=>{try{revisarSozinho(false)}catch(e){}},REVISAO.ritmo);
-  setInterval(()=>{try{revisarSozinho(true)}catch(e){}},REVISAO.ritmoPesado);
-  /* a bateria completa só começa com admin ligado: os testes internos mexem
-     em poder, aba e painel do dono */
-  setInterval(()=>{
-    try{
-      if(!ADMIN.on)return;
-      if(Date.now()-(REVISAO.ultimaPesada||0)>REVISAO.ritmoPesado)revisarSozinho(true);
-    }catch(e){}
-  },60000);
-  document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden&&Date.now()-(REVISAO.ultima||0)>REVISAO.ritmo)try{revisarSozinho(false)}catch(e){}
-  });
-}catch(e){}
-
-/* ======================================================================
-   GRAVADOR DE SOM PARA OS TESTES (mede o que o site realmente toca)
-   É uma captura local e temporária: serve para provar que o som saiu pelo
-   caminho certo (interações, tema, duelo) e com nível audível. Nada é
-   guardado nem enviado — some quando a medição termina.
-   ====================================================================== */
-function analisarAudioSite(){
-  return new Promise(res=>{
-    const fim=(r)=>res(r||{ok:false,motivo:'não deu para medir'});
-    let c;
-    try{c=ctx||(ctx=new AudioContext())}catch(e){return fim(null)}
-    if(!c.createScriptProcessor&&!c.audioWorklet)return fim({ok:false,motivo:'navegador sem captura'});
-    let sp=null,mudo=null;
-    try{
-      sp=c.createScriptProcessor(1024,1,1);
-      mudo=c.createGain();mudo.gain.value=0;
-      sp.connect(mudo);mudo.connect(c.destination);
-    }catch(e){return fim({ok:false,motivo:'captura indisponível'})}
-    const baldes={interacao:0,tema:0,duelo:0};
-    let pico=0,total=0;
-    sp.onaudioprocess=ev=>{
-      const d=ev.inputBuffer.getChannelData(0);
-      let a=0;
-      for(let i=0;i<d.length;i+=2){const v=d[i];a+=v*v;if(Math.abs(v)>pico)pico=Math.abs(v)}
-      const rms=Math.sqrt(a/(d.length/2));
-      if(rms>total)total=rms;
-    };
-    /* liga a captura em cada barramento (o som do site passa por eles) */
-    Object.keys(BUS.g).forEach(k=>{try{BUS.g[k].connect(sp)}catch(e){}});
-    /* toca uma interação e o tema para haver o que medir */
-    const antes={};
-    Object.keys(baldes).forEach(k=>{antes[k]=0});
-    try{
-      tocarInteracao('faaah',{vol:.9,dur:.8});
-      setTimeout(()=>{try{tocarAudio('honra',{dur:1.2,vol:.8,bus:'tema'})}catch(e){}},250);
-      setTimeout(()=>{try{lolSom(520,.12)}catch(e){}},500);
-    }catch(e){}
-    setTimeout(()=>{
-      try{sp.disconnect();mudo.disconnect()}catch(e){}
-      Object.keys(BUS.g).forEach(k=>{try{BUS.g[k].disconnect(sp)}catch(e){}});
-      const ok=total>0.0008||pico>0.01;
-      fim({ok,pico:Math.round(pico*1000)/1000,rms:Math.round(total*1000)/1000,
-        motivo:ok?'som saindo pelo barramento':'nada audível (o navegador pode estar bloqueando)',
-        ctx:c.state});
-    },1600);
-  });
-}
-
-/* ---- HUD do admin: só o símbolo, movível, lembra a posição ---- */
 const HUD_KEY='sdt-hud';
 function lerPosHud(){try{return JSON.parse(localStorage.getItem(HUD_KEY)||'null')||{}}catch(e){return{}}}
 function salvarPosHud(extra){const j=lerPosHud();Object.assign(j,extra||{});try{localStorage.setItem(HUD_KEY,JSON.stringify(j))}catch(e){}}
@@ -4402,6 +3967,14 @@ function poderAdmin(tipo,extra){
     seloPoder('rei');
     return;
   }
+  if(tipo==='expulsar'){
+    /* poder local de quem abriu a sala: nada para repassar.
+       Sem alvo escolhido no 🎯 vale para a sala inteira. */
+    if(extra&&extra.alvo)ADMIN.alvo=extra.alvo;
+    efeitoAdmin('expulsar',true);
+    seloPoder('expulsar');
+    return;
+  }
   if(ADMIN_EFEITOS[tipo])efeitoAdmin(tipo,true);
   else brincarLocal(tipo,'eu',{de:'admin'});
   if(naSala&&!TESTE.on){
@@ -4415,7 +3988,8 @@ function poderAdmin(tipo,extra){
 function seloPoder(tipo){
   const nomes={relampago:'⚡ Relâmpago',
     embaralha:'🌀 Tela embaralhada',zoiudo:'😵 Personagens zoiudos',hemorragia:'🩸 Hemorragia global',
-    golpetodos:'🔨 Golpe em todos',derrubar:'⚡ Raio no ponto',rei:'👑 Coroa entregue'};
+    golpetodos:'🔨 Golpe em todos',derrubar:'⚡ Raio no ponto',rei:'👑 Coroa entregue',
+    expulsar:'🚪 Alguém foi expulso'};
   const d=document.createElement('div');d.className='selo-admin';
   d.innerHTML=esc(nomes[tipo]||('👑 '+tipo))+'<small>poder do administrador</small>';
   $('efeitos').appendChild(d);setTimeout(()=>d.remove(),2000);
@@ -4427,24 +4001,34 @@ function seloPoder(tipo){
 function souCoroado(){return !!REI.eh}
 function possoTocarHonra(){return !!(ADMIN.on||souCoroado())}
 function tocarHonraSala(){
-  /* qualquer um na sala pode tocar o tema (e todo mundo ouve) */
-  tocarEntradaHonra();
+  /* pedido explícito (🎵): toca na hora, sem o limite da entrada, e a sala ouve */
+  ENTRADA.ultima=Date.now();ENTRADA.feita=1;
+  try{
+    const ok=tocarInteracao('honra',{dur:5,pitch:1.35,vol:.8,bus:'tema'});
+    if(!ok)setTimeout(()=>tocarAudio('honra',{dur:5,pitch:1.35,vol:.8}),700);
+  }catch(e){}
+  HONRA.ultima=Date.now();
   if(naSala&&!TESTE.on){
-    const msg={t:'honra',de:'admin'};
+    const msg={t:'honra',de:'admin',k:chaveAparelho()};
     if(souHost)avisar(msg);else if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
   }
   try{status('🎵 Song of Honor na sala (5 segundos).')}catch(e){}
   try{dicaAdmin('🎵 Song of Honor na sala (5 segundos).',2600)}catch(e){}
 }
+const HONRA={ultima:0};
 const REI={eh:false,ate:0};
 function marcarRei(on,ate){
   REI.eh=!!on;REI.ate=+ate||0;
   document.documentElement.classList.toggle('souRei',REI.eh);
   try{aplicarPoderes()}catch(e){}
 }
-function honraRecebida(){
-  /* chega de qualquer aparelho da sala: toca aqui (5 s); se o arquivo ainda
-     estiver carregando, carrega e tenta de novo */
+function honraRecebida(de){
+  /* chega de outro aparelho da sala: toca aqui (5 s). Não toca duas vezes
+     por cima nem quando fui eu que pedi (o som já está saindo). */
+  const agora=Date.now();
+  if(de===chaveAparelho())return;
+  if(agora-(HONRA.ultima||0)<4500)return;
+  HONRA.ultima=agora;
   const toca=()=>{
     try{
       if(!tocarAudio('honra',{dur:5,pitch:1.35,vol:.85})){carregarAudio('honra');return false}
@@ -4712,7 +4296,25 @@ function efeitoAdmin(tipo,local,deQuem){
     return;
   }
   if(tipo==='derrubar'){
+    /* raio na pessoa escolhida: a mira vai para ela e o raio cai na hora */
+    const alvo=alvoDaVez();
+    const p=alvo!=='todos'&&pessoas[alvo];
+    if(p&&p.el){
+      const r=p.el.getBoundingClientRect();
+      lastX=r.left+r.width/2;lastY=r.top+r.height/2;
+    }
     brincarLocal('derrubar','',{de:'admin',x:lastX,y:lastY});
+    return;
+  }
+  if(tipo==='expulsar'){
+    /* admin de verdade: tira a pessoa (ou a sala inteira) agora */
+    const quem=(ADMIN.alvo||'').trim();
+    if(quem==='eu')return status('Quer se expulsar? Escolha outra pessoa no 🎯.',true);
+    if(!quem||quem==='todos'){
+      alvosDaVez().forEach(id=>{if(id!=='eu')expulsarDaSala(id)});
+      return;
+    }
+    expulsarDaSala(quem);
     return;
   }
 }
@@ -4779,7 +4381,6 @@ montarHudAdmin();
 
 /* ---------- sala de teste (local, sem rede) ---------- */
 /* ---------- sala de teste (local, sem rede) ---------- */
-const TESTE={on:false,timer:null,falar:true};
 function entrarTeste(){
   if(TESTE.on)return;
   TESTE.on=true;souHost=true;naSala=true;codigoSala='TESTE';
@@ -4856,7 +4457,6 @@ function mostrarSala(host){
   $('inicio').style.display='none';$('sala').style.display='block';
   naSala=true;aplicarChamada();
   /* já na sala, o analisador do site passa a olhar as partes de verdade */
-  try{setTimeout(()=>analisarSite(),900)}catch(e){}
 }
 function lerNome(padrao){
   const n=$('nome').value.trim().slice(0,16)||padrao;
@@ -5535,7 +5135,7 @@ if($('podFaah'))$('podFaah').onclick=e=>{e.stopPropagation();try{somPronto()}cat
   if(!tocarAudio('faaah',{vol:.85,dur:1})){try{tocarFaah(1)}catch(_){}}
   status('💥 Faah.');};
 if($('podHonra'))$('podHonra').onclick=e=>{e.stopPropagation();tocarHonraSala()};
-if($('podIA'))$('podIA').onclick=e=>{e.stopPropagation();try{iaAbrir(true)}catch(_){}};
+if($('chAdmin'))$('chAdmin').onclick=e=>{e.stopPropagation();try{alternarZonaAdmin()}catch(_){}};
 if($('btnIA'))$('btnIA').onclick=e=>{e.preventDefault();try{iaAbrir(true)}catch(_){}};
 if($('btnMiniLolInicio'))$('btnMiniLolInicio').onclick=()=>lolAbrir();
 /* ---------- SOM DO FAAH: liberado nos dois lados ----------
@@ -5991,7 +5591,7 @@ $('btnHost').onclick=async()=>{
         if(SOM.meu!=='on')pedidoDeSom(d.de||'Anfitrião');
         return;
       }
-      if(d.t==='honra'){honraRecebida();conns.forEach(c=>{if(c!==conn&&c.open)try{c.send(d)}catch(e){}});return}
+      if(d.t==='honra'){honraRecebida(d.k);conns.forEach(c=>{if(c!==conn&&c.open)try{c.send(d)}catch(e){}});return}
       if(d.t==='ia'){
         /* o que a IA respondeu para alguém aparece na conversa de todos */
         try{const b=document.getElementById('iaMsgs');
@@ -6263,7 +5863,7 @@ $('btnJoin').onclick=async()=>{
         aplicarPedidoQualidade(d);
         return;
       }
-      if(d.t==='honra'){honraRecebida();return}
+      if(d.t==='honra'){honraRecebida(d.k);return}
       if(d.t==='ia'){
         try{const b=document.getElementById('iaMsgs');
           if(b){const el=document.createElement('div');el.className='ia-msg ia';
