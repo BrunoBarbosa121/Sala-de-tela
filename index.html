@@ -164,6 +164,50 @@ details.avancado h3{margin-top:12px}
 .ph-pessoa .mudo{background:#ffb35c;color:#2a1a00}
 .ph-sep{font-size:.78rem;color:var(--mute);margin:10px 0 0}
 
+/* ---- combos / hemorragia ---- */
+.combo{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:72;pointer-events:none;
+  font:900 clamp(2rem,9vw,5rem)/1 system-ui,sans-serif;color:#fff;letter-spacing:.02em;text-align:center;
+  text-shadow:0 0 22px rgba(255,90,60,.95),0 6px 0 #8a1d0d,0 0 60px rgba(255,60,40,.7);
+  animation:comboIn .45s cubic-bezier(.2,1.6,.4,1) forwards;white-space:nowrap}
+.combo small{display:block;font-size:.26em;letter-spacing:.12em;color:#ffd166;text-shadow:0 0 12px rgba(0,0,0,.9);margin-top:6px}
+.combo.fora{animation:comboOut .3s ease-in forwards}
+@keyframes comboIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-8deg)}
+  60%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(2deg)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+@keyframes comboOut{to{opacity:0;transform:translate(-50%,-62%) scale(.9)}}
+.martelo.forte{width:104px;height:104px;font-size:82px;line-height:104px;animation:marteladaForte .85s ease-in forwards}
+@keyframes marteladaForte{
+  0%{transform:translate(-45%,-160%) rotate(-95deg) scale(.5);opacity:0}
+  22%{transform:translate(0,0) rotate(-45deg) scale(1.35);opacity:1}
+  34%{transform:translate(8px,10px) rotate(12deg) scale(1.15)}
+  44%{transform:translate(2px,2px) rotate(-18deg) scale(1.2)}
+  52%{transform:translate(6px,8px) rotate(6deg) scale(1.05)}
+  100%{transform:translate(0,-6px) rotate(0) scale(1);opacity:0}}
+.trinca{position:fixed;z-index:71;pointer-events:none;font-size:14px;color:#fff;font-weight:900;
+  text-shadow:0 0 8px #000;animation:trinca .5s ease-out forwards}
+@keyframes trinca{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3)}}
+.pers.sangrando .moldura{box-shadow:0 0 0 2px rgba(180,20,20,.75),0 0 26px rgba(200,20,20,.55)!important}
+.sangue{position:fixed;z-index:71;pointer-events:none;font-size:16px;line-height:1;
+  animation:pingaSangue 1.5s cubic-bezier(.3,0,.6,1) forwards}
+@keyframes pingaSangue{0%{opacity:0;transform:translateY(-14px) scale(.7)}
+  12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translateY(120px) scale(1.05)}}
+#hemorragia{position:fixed;inset:0;z-index:69;pointer-events:none;display:none}
+#hemorragia.on{display:block}
+#hemorragia::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,transparent 40%,rgba(120,0,0,.55) 100%);
+  animation:pulsaSangue 2.4s ease-in-out infinite}
+@keyframes pulsaSangue{0%,100%{opacity:.35}50%{opacity:.75}}
+.hemo-txt{position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:73;pointer-events:none;
+  font:900 clamp(1.3rem,4.5vw,2.4rem)/1.1 system-ui,sans-serif;text-align:center;color:#ffdfe0;
+  letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+  text-shadow:0 0 18px #ff0033,0 4px 0 #5a0000,0 0 40px rgba(255,0,40,.8)}
+.hemo-txt small{display:block;font-size:.4em;letter-spacing:.18em;color:#ff8a8a;margin-top:4px;text-transform:none}
+/* lista de vozes */
+.voz-linha{display:flex;align-items:center;gap:8px;margin-top:8px}
+.voz-linha .nome{flex:0 0 92px;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.voz-linha .barra{flex:1;margin:0;height:12px}
+.barra.desligada{opacity:.45}
+.barra.desligada .fill{background:#666}
+
 /* salas abertas */
 .salas{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .salas-vazio{padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--mute);text-align:center;font-size:.92rem}
@@ -392,6 +436,7 @@ details.avancado h3{margin-top:12px}
   <div class="nota">Os personagens ficam presos no canto da tela (como as chamadas do RE4). No painel: <b>🔨 Bonk</b> liga o modo bonk (aí é só clicar em quem quiser boncar), <b>⤡</b> troca de canto, <b>–</b> recolhe e o seletor 🐵/⚔️/🤖 troca seu personagem. Também dá duplo clique no personagem.</div>
 
 <div id="efeitos" class="efeitos" aria-hidden="true"></div>
+<div id="hemorragia" aria-hidden="true"></div>
 <div id="chamada" aria-label="Personagens da sala">
   <div class="ch-frame">
     <div class="ch-top">
@@ -477,6 +522,7 @@ details.avancado h3{margin-top:12px}
       <option value="5">Ultra: 4K, 30 fps</option>
     </select>
   </div>
+  <div class="nota" id="fxStatus" style="margin-top:12px">Som do bonk: usando o FAAH sintetizado.</div>
   <div class="dica" id="dicaQualConv">Vale para a tela que <b>você</b> manda para a sala. 4K pede uns 15 Mbps de envio e PC/internet bons — se travar para quem assiste, desça uma opção.</div>
 
   <details class="avancado">
@@ -880,6 +926,54 @@ setInterval(()=>{
   if(souHost&&gr&&agora-ultReacao>1500){ultReacao=agora;reagir(gr);gPend=(gr==='eu'?'host':gr)}
 },80);
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+/* ---------- lista de vozes (reconstruída da sala, sem duplicar) ---------- */
+function desenharVozes(){
+  const box=$('pessoas');if(!box)return;
+  const ids=Object.keys(pessoas).filter(id=>id!=='eu'&&auditRemoto[id]);
+  if(!ids.length){box.className='nota';box.textContent=naSala&&souHost?'Ninguém entrou ainda.':'Ninguém entrou ainda.';return}
+  box.className='';
+  box.innerHTML='';
+  const cont=document.createElement('div');
+  cont.className='nota';
+  cont.textContent=ids.length===1?'1 pessoa na sala':'('+ids.length+' pessoas)';
+  box.appendChild(cont);
+  ids.forEach(id=>{
+    const a=auditRemoto[id];
+    if(!a)return;
+    const p=pessoas[id];
+    const linha=document.createElement('div');
+    linha.className='voz-linha';
+    const nm=document.createElement('span');nm.className='nome';
+    nm.textContent=(p&&p.nome)||'Convidado';
+    const b=document.createElement('div');
+    const el=document.createElement('div');
+    el.className='barra '+(a.muted?'desligada':'verde');
+    b.appendChild(el);
+    const fill=document.createElement('div');fill.className='fill';el.appendChild(fill);
+    const pct=document.createElement('span');pct.className='pct';el.appendChild(pct);
+    const v=Math.round((a.volume==null?1:a.volume)*100);
+    fill.style.width=v+'%';pct.textContent=v+'%';
+    el.setAttribute('role','slider');el.setAttribute('aria-valuenow',v);
+    el.onpointerdown=ev=>{
+      const r=el.getBoundingClientRect();
+      const aplicar=x=>{
+        const p2=Math.max(0,Math.min(1,(x-r.left)/Math.max(1,r.width)));
+        a.volume=p2;fill.style.width=Math.round(p2*100)+'%';pct.textContent=Math.round(p2*100)+'%';
+        el.setAttribute('aria-valuenow',Math.round(p2*100));
+      };
+      const mover=e2=>aplicar(e2.clientX);
+      const soltar=()=>{window.removeEventListener('pointermove',mover);window.removeEventListener('pointerup',soltar)};
+      window.addEventListener('pointermove',mover);window.addEventListener('pointerup',soltar);
+      aplicar(ev.clientX);
+    };
+    const mu=document.createElement('button');
+    mu.className='sec mini';mu.textContent=a.muted?'Ouvir':'Mutar';
+    mu.style.margin='0';mu.onclick=()=>{a.muted=!a.muted;desenharVozes()};
+    linha.append(nm,b,mu);
+    box.appendChild(linha);
+  });
+}
+
 /* ---------- poderes do anfitrião ---------- */
 function chaveDe(id){
   const p=pessoas[id];
@@ -968,22 +1062,20 @@ let modoBonk=false,ultimoAlvo=0,ultimoAlvoId='',connAviso=null;
 function darBonk(id){
   const p=pessoas[id];if(!p)return false;
   if(p===pessoas.eu){status('Você não pode boncar você mesmo 😄');return false}
-  const agora=Date.now();
-  if(id===ultimoAlvoId&&agora-ultimoAlvo<700)return false;   /* evita bonk duplo no duplo clique */
-  ultimoAlvo=agora;ultimoAlvoId=id;
-  marteloEscolhido=Math.floor(Math.random()*BONK_EMOJI.length);
-  const emoji=BONK_EMOJI[marteloEscolhido];
-  const meuNome=pessoas.eu&&pessoas.eu.nome?pessoas.eu.nome:'alguém';
-  if(souHost){                     /* o anfitrião pode boncar qualquer um (bonk() avisa a sala) */
-    bonk(id,emoji,meuNome);
-    status('Você deu um bonk em '+nomeDe(id)+'! 💥');
-    return true;
+  if(souHost){                     /* o anfitrião bonca qualquer um */
+    const ok=golpe(id);
+    if(ok)status('Bonk em '+nomeDe(id)+' — combo '+COMBO.n+(COMBO.n>=COMBO.limite?' (MÁXIMO DE HEMORRAGIA!)':''));
+    return ok;
   }
-  if(id==='host'){                 /* convidado só bonca o anfitrião */
-    bonk('host',emoji,meuNome);
-    if(connAviso&&connAviso.open)try{connAviso.send({t:'bonk',alvo:'host',nome:meuNome})}catch(e){}
-    status('Você deu um bonk no anfitrião! 💥');
-    return true;
+  if(id==='host'){                 /* convidado bonca o anfitrião */
+    const ok=golpe('host',null,true);
+    if(ok){
+      const msg={t:'bonk',alvo:'host',nome:quemNome(),combo:COMBO.n,forte:COMBO.n>=COMBO.limite};
+      if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
+      const hostEl=pessoas.host&&pessoas.host.el;
+      status('Combo '+COMBO.n+' no anfitrião! 💥');
+    }
+    return ok;
   }
   status('Só o anfitrião pode dar bonk nos outros. Você pode boncar o anfitrião 🔨.',true);
   return false;
@@ -1006,7 +1098,155 @@ function avisar(msg){
   conns.forEach(c=>{if(c.open)try{c.send(msg)}catch(e){}});
 }
 
-/* ---------- bonk ---------- */
+/* ---------- combos, martelada e hemorragia ---------- */
+const COMBO={n:0,ultimo:0,timer:null,alvo:null,limite:6,tempoLimite:2400};
+const HEMO={on:false,gotejando:null,desde:0,ciclos:0,fim:null};
+const MARTELADAS=['🔨','🪓','🍳','🐟','🥖','🦆','🧸','🪄'];
+const FRASES=['FAAH!','BONK!','PÁ!','TOMA!','OLHA A MARTELADA!','É ISSO!','MAIS UM!'];
+function somMartelada(combo){
+  /* o FAAH com uma "martelada" seca em cima, ficando mais agudo conforme o combo */
+  try{
+    const c=ctx||(ctx=new AudioContext());
+    if(c.state==='suspended')c.resume().catch(()=>{});
+    const t=c.currentTime,bang=c.createBufferSource();
+    const n=Math.floor(c.sampleRate*.12),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<n;i++){d[i]=(Math.random()*2-1)*Math.pow(1-i/n,6)}
+    bang.buffer=b;bang.playbackRate.value=1+combo*.03;
+    const g=c.createGain();g.gain.value=.5;
+    const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900+combo*120;bp.Q.value=1.2;
+    bang.connect(bp);bp.connect(g);g.connect(c.destination);bang.start(t);
+    tocarFaah(1+combo*.05);   /* faah junto, subindo de tom no combo */
+  }catch(e){tocarFaah()}
+}
+function comboTexto(n){
+  if(n>=6)return 'MAX HEMORRAGIA';
+  const nomes=['I','II','III','IV','V'];
+  return 'COMBO ×'+n;
+}
+function mostrarCombo(n,forte){
+  const ef=$('efeitos');
+  const antigo=ef.querySelector('.combo');if(antigo)antigo.remove();
+  const t=document.createElement('div');
+  t.className='combo';
+  t.innerHTML=comboTexto(n)+'<small>'+(forte?'máximo de hemorragia':n===COMBO.limite-1?'máximo na próxima!':n>=3?'sangue voando':'martelada')+'</small>';
+  ef.appendChild(t);
+  setTimeout(()=>{t.classList.add('fora');setTimeout(()=>t.remove(),320)},forte?1500:800);
+}
+function golpe(id,emoji,semSincronia){
+  if(pessoas[id]===pessoas.eu){status('Você não pode boncar você mesmo 😄');return false}
+  const agora=Date.now();
+  if(id===ultimoAlvoId&&agora-ultimoAlvo<150)return false;   /* só evita clique duplicado do mesmo evento */
+  ultimoAlvo=agora;ultimoAlvoId=id;
+  /* combo: só continua no mesmo alvo e dentro da janela de tempo */
+  if(id!==COMBO.alvo||agora-COMBO.ultimo>COMBO.tempoLimite)COMBO.n=0;
+  COMBO.n++;COMBO.alvo=id;COMBO.ultimo=agora;
+  clearTimeout(COMBO.timer);
+  COMBO.timer=setTimeout(()=>{if(Date.now()-COMBO.ultimo>=COMBO.tempoLimite){COMBO.n=0;COMBO.alvo=null}},COMBO.tempoLimite+50);
+  const m=MARTELADAS[(COMBO.n-1)%MARTELADAS.length];
+  const forte=COMBO.n>=COMBO.limite;
+  const alvo=centroDe(id);
+  martelada(alvo,m,forte);
+  mostrarCombo(COMBO.n,forte);
+  somMartelada(COMBO.n);
+  if(COMBO.n>=3)tintaComSangue(id,COMBO.n);
+  if(forte)hemorragia(id);
+  const meuNome=pessoas.eu&&pessoas.eu.nome?pessoas.eu.nome:'alguém';
+  if(!semSincronia&&souHost){
+    const dono=pessoas[id];
+    avisar({t:'bonk',alvo:(dono&&dono.chave)?dono.chave:'host',de:'host',nome:meuNome,combo:COMBO.n,forte});
+  }
+  const p=pessoas[id];
+  const el=p&&p.el;
+  const so=el&&el.querySelector('.susto');
+  if(so){so.className='susto emote';so.textContent=forte?'💀':(COMBO.n>1?'×'+COMBO.n:'💥');
+    setTimeout(()=>{so.className='susto';so.textContent='!'},1100)}
+  if(el){
+    el.classList.remove('bonk');void el.offsetWidth;el.classList.add('bonk');
+    setTimeout(()=>el.classList.remove('bonk'),1100);
+  }
+  const c=$('chamada');c.classList.remove('tremor');void c.offsetWidth;c.classList.add('tremor');
+  setTimeout(()=>c.classList.remove('tremor'),450);
+  const ef=$('efeitos');ef.classList.remove('tremor');void ef.offsetWidth;ef.classList.add('tremor');
+  setTimeout(()=>ef.classList.remove('tremor'),450);
+  if(forte)document.body.animate&&document.body.animate([{transform:'translate(0)'},{transform:'translate(-3px,2px)'},
+    {transform:'translate(3px,-2px)'},{transform:'translate(-2px,-2px)'},{transform:'translate(0)'}],{duration:420});
+  return true;
+}
+/* a martelada em si: martelo cai, trinca, respingo */
+function martelada(alvo,emoji,forte){
+  const cx=alvo?alvo.x:innerWidth/2, cy=alvo?alvo.y:innerHeight/2;
+  const ef=$('efeitos');
+  const m=document.createElement('div');
+  m.className='martelo'+(forte?' forte':'');
+  m.textContent=emoji||'🔨';
+  m.style.left=(cx-37)+'px';m.style.top=(cy-40)+'px';
+  ef.appendChild(m);
+  setTimeout(()=>m.remove(),900);
+  const f=document.createElement('div');f.className='bonk-flash';ef.appendChild(f);
+  setTimeout(()=>f.remove(),520);
+  /* trincas/respingos voando */
+  for(let i=0;i<(forte?9:5);i++){
+    const t=document.createElement('div');t.className='trinca';
+    t.textContent=forte?'🩸':(i%2?'✦':'💥');
+    t.style.left=cx+'px';t.style.top=cy+'px';
+    const ang=Math.random()*Math.PI*2,dist=40+Math.random()*70;
+    t.style.setProperty('--dx',(Math.cos(ang)*dist).toFixed(0)+'px');
+    t.style.setProperty('--dy',(Math.sin(ang)*dist).toFixed(0)+'px');
+    ef.appendChild(t);setTimeout(()=>t.remove(),520);
+  }
+  /* texto do golpe */
+  const frase=forte?'MÁXIMO DE HEMORRAGIA':FRASES[Math.floor(Math.random()*FRASES.length)];
+  const t=document.createElement('div');t.className='bonk-txt';
+  const quem=alvo&&alvo.p?(Object.keys(pessoas).find(k=>pessoas[k]===alvo.p)||''):'';
+  t.innerHTML=esc(frase)+'<small>'+(forte?'o sangue não para mais':(quemNome()+' deu um bonk em '+esc(nomeDe(quem).replace(/\s*\(você\)\s*$/,''))))+'</small>';
+  ef.appendChild(t);setTimeout(()=>t.remove(),950);
+}
+function quemNome(){
+  const n=pessoas.eu&&pessoas.eu.nome?pessoas.eu.nome:'alguém';
+  return String(n).replace(/\s*\(você\)\s*$/,'');
+}
+function tintaComSangue(id,n){
+  const p=pessoas[id];if(!p)return;
+  p.el.classList.add('sangrando');
+  const r=p.el.querySelector('.moldura').getBoundingClientRect();
+  for(let i=0;i<Math.min(10,n);i++){
+    const g=document.createElement('div');g.className='sangue';g.textContent='🩸';
+    g.style.left=(r.left+Math.random()*r.width)+'px';
+    g.style.top=(r.top+Math.random()*r.height*.5)+'px';
+    $('efeitos').appendChild(g);setTimeout(()=>g.remove(),1600);
+  }
+}
+/* hemorragia: a partir do combo máximo, gotas caem na tela toda */
+function hemorragia(id){
+  const cam=$('hemorragia');
+  cam.classList.add('on');
+  HEMO.on=true;HEMO.desde=Date.now();
+  if(!$('efeitos').querySelector('.hemo-txt')){
+    const t=document.createElement('div');t.className='hemo-txt';
+    t.innerHTML='Máximo de hemorragia<small>sangramento crítico · combo '+COMBO.n+'</small>';
+    $('efeitos').appendChild(t);
+    setTimeout(()=>t.remove(),3200);
+  }
+  if(HEMO.gotejando)return;
+  HEMO.gotejando=setInterval(()=>{
+    if(!HEMO.on){clearInterval(HEMO.gotejando);HEMO.gotejando=null;return}
+    for(let i=0;i<3;i++){
+      const g=document.createElement('div');g.className='sangue';
+      g.textContent='🩸';g.style.fontSize=(12+Math.random()*16).toFixed(0)+'px';
+      g.style.left=(Math.random()*100).toFixed(1)+'vw';
+      g.style.top=(-20-Math.random()*40)+'px';
+      $('efeitos').appendChild(g);setTimeout(()=>g.remove(),1600);
+    }
+  },130);
+  /* some depois de um tempo */
+  clearTimeout(HEMO.fim);
+  HEMO.fim=setTimeout(()=>{
+    HEMO.on=false;cam.classList.remove('on');
+    clearInterval(HEMO.gotejando);HEMO.gotejando=null;
+  },9000);
+}
+
+/* ---------- bonk (versão simples, usa o golpe) ---------- */
 function centroDe(id){
   const p=pessoas[id]||pessoas[[...Object.keys(pessoas)].find(k=>id&&(k===id||k.endsWith(id)||id.endsWith(k)))];
   if(!p)return null;
@@ -1016,17 +1256,32 @@ function centroDe(id){
 /* "FAAH" sintetizado na hora (sem arquivo): um sopro de vogal A com ataque chiado
    + um golpe grave de impacto. Se você tiver um faah.mp3 na pasta, ele tem prioridade. */
 let faahBuf=null,faahPedido=false;
+const FAAH_CAMINHOS=['faah.mp3','sons/faah.mp3','sons/faah.ogg','faah.ogg','sons/faah.wav','sons/faah.m4a'];
+let faahCaminho=null;
 function prepararFaah(c){
   if(faahPedido)return;
   faahPedido=true;
-  try{
-    fetch('faah.mp3',{cache:'force-cache'}).then(r=>{
+  const marcar=(txt)=>{const el=$('fxStatus');if(el)el.textContent=txt};
+  const tentar=i=>{
+    if(i>=FAAH_CAMINHOS.length){
+      faahBuf=null;
+      marcar('Som do bonk: FAAH sintetizado (não achei nenhum arquivo em '+FAAH_CAMINHOS.slice(0,2).join(' ou ')+' …).');
+      return;
+    }
+    const url=FAAH_CAMINHOS[i];
+    fetch(url,{cache:'force-cache'}).then(r=>{
       if(!r.ok)throw 0;
+      const ct=r.headers&&r.headers.get?r.headers.get('content-type')||'':'';
+      if(ct.includes('text/html'))throw 0;          /* 404 do GitHub Pages vira HTML */
       return r.arrayBuffer();
-    }).then(b=>c.decodeAudioData(b)).then(ab=>{faahBuf=ab}).catch(()=>{faahBuf=null});
-  }catch(e){}
+    }).then(b=>c.decodeAudioData(b)).then(ab=>{
+      faahBuf=ab;faahCaminho=url;
+      marcar('Som do bonk: usando '+url+' ✔');
+    }).catch(()=>tentar(i+1));
+  };
+  tentar(0);
 }
-function tocarFaah(){
+function tocarFaah(pitch){
   let c;
   try{c=ctx||(ctx=new AudioContext())}catch(e){return}
   prepararFaah(c);
@@ -1040,7 +1295,8 @@ function tocarFaah(){
     }catch(e){}
   }
   /* --- FAAH de síntese --- */
-  const dur=.42;
+  const dur=.42*(pitch&&pitch>1?1/Math.sqrt(pitch):1);
+  const pr=pitch||1;
   const out=c.createGain();out.gain.value=.9;out.connect(c.destination);
   /* 1) golpe grave (a "pancada" que arranca o faah) */
   const th=c.createOscillator(),tg=c.createGain();
@@ -1072,6 +1328,7 @@ function tocarFaah(){
   const g2=c.createGain();g2.gain.value=.75;
   const g3=c.createGain();g3.gain.value=.22;
   src.connect(f1);src.connect(f2);src.connect(f3);
+  f1.frequency.value=730*pr;f2.frequency.value=1090*pr;f3.frequency.value=2440*pr;
   f1.connect(g1);f2.connect(g2);f3.connect(g3);
   g1.connect(mix);g2.connect(mix);g3.connect(mix);
   /* leve queda de tom no fim, tipo "faah" de desânimo */
@@ -1084,49 +1341,37 @@ function tocarFaah(){
   src.start(t);src.stop(t+dur);
 }
 const tocarBump=tocarFaah;   /* compatibilidade com o nome antigo */
-function bonk(id,emoji,quem,local){
-  const alvo=centroDe(id);
-  const cor=emoji||BONK_EMOJI[marteloEscolhido%BONK_EMOJI.length];
-  /* personagem reage */
-  if(alvo){
-    const el=alvo.p.el;
-    el.classList.remove('bonk','reage');void el.offsetWidth;
-    el.classList.add('bonk');el.classList.add('reage');
-    setTimeout(()=>el.classList.remove('bonk','reage'),1100);
-    const s=el.querySelector('.susto');if(s)s.textContent='💥';
-    /* esconde o "!" para não competir; volta depois */
-    const so=el.querySelector('.susto'),antes=so?so.className:'';
-    if(so)so.classList.add('emote');
-    setTimeout(()=>{if(so){so.className=antes;so.textContent='!'}},1100);
+/* bonk recebido (de mim ou de outro aparelho): efeito local, sem repassar */
+function bonk(id,emoji,quem,local,combo,forte){
+  const p=pessoas[id];
+  if(!p){return}
+  const alvo={x:0,y:0,p};
+  const r=p.el.querySelector('.moldura').getBoundingClientRect();
+  alvo.x=r.left+r.width/2;alvo.y=r.top+r.height/2;
+  const s=elSusto(p);
+  const n=combo||1;
+  martelada(alvo,emoji||MARTELADAS[(n-1)%MARTELADAS.length],!!forte||n>=COMBO.limite);
+  mostrarCombo(n,!!forte||n>=COMBO.limite);
+  somMartelada(n);
+  if(n>=3)tintaComSangue(id,n);
+  if(forte||n>=COMBO.limite)hemorragia(id);
+  if(s){s.className='susto emote';s.textContent=(forte||n>=COMBO.limite)?'💀':(n>1?'×'+n:'💥');
+    setTimeout(()=>{s.className='susto';s.textContent='!'},1100)}
+  p.el.classList.remove('bonk','reage');void p.el.offsetWidth;
+  p.el.classList.add('bonk','reage');
+  setTimeout(()=>p.el.classList.remove('bonk','reage'),1100);
+  tremidaLocal();
+  if(souHost&&local!==false){
+    const dono=pessoas[id];
+    avisar({t:'bonk',alvo:(dono&&dono.chave)?dono.chave:'host',de:'host',nome:quemNome(),combo:n,forte:!!forte||n>=COMBO.limite});
   }
-  /* martelo voando até o alvo */
-  const cx=alvo?alvo.x:innerWidth/2, cy=alvo?alvo.y:innerHeight/2;
-  const m=document.createElement('div');
-  m.className='martelo';m.textContent=cor;
-  m.style.left=(cx-37)+'px';m.style.top=(cy-40)+'px';
-  $('efeitos').appendChild(m);
-  setTimeout(()=>m.remove(),900);
-  /* flash + texto */
-  const f=document.createElement('div');f.className='bonk-flash';$('efeitos').appendChild(f);
-  setTimeout(()=>f.remove(),520);
-  const t=document.createElement('div');t.className='bonk-txt';
-  const quenome=String(quem||'').replace(/\s*\(você\)\s*$/,'');
-  const sub=quenome?esc(quenome)+' deu um bonk em '+esc(nomeDe(id).replace(/\s*\(você\)\s*$/,'')):'bonk em '+esc(nomeDe(id).replace(/\s*\(você\)\s*$/,''));
-  t.innerHTML='BONK!<small>'+sub+'</small>';
-  $('efeitos').appendChild(t);
-  setTimeout(()=>t.remove(),950);
-  /* tela treme (quem deu e quem levou) */
+}
+function elSusto(p){return p&&p.el?p.el.querySelector('.susto'):null}
+function tremidaLocal(){
   const c=$('chamada');c.classList.remove('tremor');void c.offsetWidth;c.classList.add('tremor');
   setTimeout(()=>c.classList.remove('tremor'),450);
   const ef=$('efeitos');ef.classList.remove('tremor');void ef.offsetWidth;ef.classList.add('tremor');
   setTimeout(()=>ef.classList.remove('tremor'),450);
-  tocarBump();
-  /* avisa a sala quando é o anfitrião dando o bonk */
-  /* só o bonk dado por mim (anfitrião) é repassado, para não duplicar o efeito */
-  if(souHost&&local!==false){
-    const dono=pessoas[id];
-    avisar({t:'bonk',alvo:(dono&&dono.chave)?dono.chave:'host',de:'host',nome:nomeDe(pessoas.eu?.id||'eu')});
-  }
 }
 function nomeDe(id){const p=pessoas[id];return p&&p.nome?p.nome:'alguém'}
 
@@ -1231,7 +1476,7 @@ $('palco').addEventListener('click',cliquePalco);
 $('palco').addEventListener('dblclick',ev=>{   /* duplo clique continua funcionando */
   const el=ev.target.closest('.pers');if(!el)return;
   const id=Object.keys(pessoas).find(k=>pessoas[k].el===el);
-  if(id)darBonk(id);
+  if(id&&Date.now()-ultimoAlvo>200)darBonk(id);
 });
 $('chMin').onclick=()=>{CFG.min=!CFG.min;aplicarChamada()};
 $('chMov').onclick=()=>{chPos=(chPos+1)%CH_POS.length;aplicarChamada();
@@ -1369,7 +1614,7 @@ $('btnHost').onclick=async()=>{
     if(naSala){publicarSala()}   /* a lista de salas mostra a resolução nova */
   };
 
-  conns=[];let n=0;
+  conns=[];
   peer=new Peer('tela-'+codigo);
   peer.on('error',e=>status('Erro: '+e.type+(e.type==='unavailable-id'?' (recarregue e tente de novo)':''),true));
 
@@ -1392,7 +1637,7 @@ $('btnHost').onclick=async()=>{
           const k=Object.keys(pessoas).find(x=>x!=='eu'&&chaveDe(x)===d.alvo);
           if(k)alvo=k;
         }
-        bonk(alvo,'🔨',d.nome||null,false);
+        bonk(alvo,'🔨',d.nome||null,false,d.combo||1,d.forte);
       }
     });
     conn.on('close',()=>{const i=conns.indexOf(conn);if(i>=0)conns.splice(i,1);remover(conn.peer);renderHost();status('Alguém saiu da sala.')});
@@ -1429,18 +1674,27 @@ $('btnHost').onclick=async()=>{
       if(src!==call.peer)t.rel.push(peer.call(call.peer,t.stream,{metadata:{tipo:'tela',nome:t.nome,de:src}}));
     });
     call.on('stream',s=>{
-      const a=document.createElement('audio');a.srcObject=s;a.autoplay=true;document.body.appendChild(a);
-      auditRemoto[call.peer]=a;
+      /* uma pessoa = um áudio. O PeerJS dispara 'stream' mais de uma vez na mesma
+         chamada (renegociação/telas), então aqui não pode criar nada duplicado. */
       const pp=pessoas[call.peer];
+      const traks=s.getAudioTracks?s.getAudioTracks():[];
+      if(!traks.length)return;                       /* veio só vídeo (tela): ignora */
+      let a=auditRemoto[call.peer];
+      if(!a){
+        a=document.createElement('audio');a.srcObject=s;a.autoplay=true;
+        document.body.appendChild(a);auditRemoto[call.peer]=a;
+      }else if(a.srcObject!==s){a.srcObject=s;try{a.play()}catch(e){}}
       if(pp&&MUDO[pp.chave])a.muted=true;
-      n++;
-      const p=garantir(call.peer,'Convidado '+n);
+      const p=garantir(call.peer,'Convidado '+(Object.keys(auditRemoto).length));
       ligarAnalisador(call.peer,s);
-      const box=$('pessoas');if(n===1)box.textContent='';
-      slider(box,'Volume de '+p.nome,0,100,5,'%',100,v=>{a.volume=v/100});
+      desenharVozes();
       status('Alguém entrou na sala.');
     });
-    call.on('close',()=>{remover(call.peer);status('Alguém saiu da sala.')});
+    call.on('close',()=>{
+      remover(call.peer);
+      if(auditRemoto[call.peer]){try{auditRemoto[call.peer].remove()}catch(e){}delete auditRemoto[call.peer]}
+      desenharVozes();status('Alguém saiu da sala.');
+    });
   });
 };
 
@@ -1481,8 +1735,10 @@ $('btnJoin').onclick=async()=>{
       return;
     }
     c.on('stream',s=>{
-      const a=document.createElement('audio');a.srcObject=s;a.autoplay=true;document.body.appendChild(a);
-      audioVozHost.push(a);
+      /* também deduplicado: uma única voz do anfitrião */
+      let a=audioVozHost[0];
+      if(!a){a=document.createElement('audio');a.srcObject=s;a.autoplay=true;document.body.appendChild(a);audioVozHost.push(a)}
+      else if(a.srcObject!==s){a.srcObject=s;try{a.play()}catch(e){}}
       if(audioVozHost.length===1&&!vozFeita){
         vozFeita=true;vozHost=a;
         barra('barraVoz',v=>{audioVozHost.forEach(x=>x.volume=v/100);pintarBarra('barraVoz',v,100)});
@@ -1524,7 +1780,7 @@ $('btnJoin').onclick=async()=>{
           const k=Object.keys(pessoas).find(id=>id!=='eu'&&chaveDe(id)===d.alvo);
           if(k)alvo=k;
         }
-        bonk(alvo,BONK_EMOJI[0],null,false);
+        bonk(alvo,BONK_EMOJI[0],null,false,d.combo||1,d.forte);
         if(d.alvo&&d.alvo===chaveAparelho())status('Você levou um bonk! 💥');
         return;
       }
