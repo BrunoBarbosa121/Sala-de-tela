@@ -830,6 +830,9 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
   <button class="pod-btn so-admin" data-pod="zoiudo" title="Deixar os personagens zoiudos (só admin)">😵 Zoiudos</button>
   <button class="pod-btn so-admin" data-pod="derrubar" title="Escolher onde cai o raio (só admin)">⚡ Raio no ponto</button>
   <button class="pod-btn so-admin" data-pod="rei" title="Coroar alguém da sala (só admin)">👑 Coroar alguém</button>
+  <button class="pod-btn" id="podGrito" title="Ouvir o grito (ay ayy ayy)">😱 Grito</button>
+  <button class="pod-btn" id="podFaah" title="Ouvir o faah">💥 Faah</button>
+  <button class="pod-btn" id="podHonra" title="Tocar o Song of Honor na sala (5 segundos)">🎵 Song of Honor</button>
   <button class="pod-btn" data-pod="lol" title="Duelo 1v1 contra alguém da sala">⚔️ Duelo 1v1</button>
   <span class="pod-tag" id="podPontos">0</span>
   <div id="adminPoderes" hidden aria-label="Poderes do administrador"></div>
@@ -897,8 +900,10 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
        aria-valuemin="0" aria-valuemax="200" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
   <div class="row" style="margin-top:8px">
     <button class="sec mini" id="btnTestarBonk" style="margin:0">▶ Ouvir as interações</button>
+    <button class="sec mini" id="btnTestarHonra" style="margin:0">🎵 Song of Honor</button>
   </div>
   <div class="nota" id="fxStatus" style="margin-top:8px">Som das interações: carregando os áudios…</div>
+  <div class="nota" id="fxAudios" style="margin-top:2px"></div>
   <div class="fx-rot" style="margin-top:14px"><span><b>Som do bonk nos dois lados</b></span></div>
   <div id="somDoisLados" class="som-dois"></div>
   <label class="chk" style="margin-top:8px"><input type="checkbox" id="chkEscuta" checked> 🔊 Quero ouvir o som das interações (se desmarcar, ninguém toca som na sua tela)</label>
@@ -1036,7 +1041,14 @@ function montarPainel(host){
   barra('barraVol',v=>{S.vol=v;aplicar()});
   barra('barraTela',v=>{S.tela=v;aplicar()});
   barra('barraBonk',v=>{S.bonkVol=v;aplicar()});
-  if($('btnTestarBonk'))$('btnTestarBonk').onclick=()=>{
+  if($('btnTestarHonra'))$('btnTestarHonra').onclick=()=>{
+  try{somPronto()}catch(e){}
+  carregarAudio('honra');
+  const ok=tocarAudio('honra',{dur:5,pitch:1.35,vol:.9});
+  if(!ok)setTimeout(()=>tocarAudio('honra',{dur:5,pitch:1.35,vol:.9}),700);
+  status(ok?'🎵 Song of Honor (5 segundos).':'🎵 carregando o tema… clique de novo em instantes.');
+};
+if($('btnTestarBonk'))$('btnTestarBonk').onclick=()=>{
   /* testa os áudios de interação de verdade, na ordem em que aparecem */
   try{somPronto()}catch(e){}
   carregarAudio('grito');carregarAudio('faaah');
@@ -2346,11 +2358,12 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-12';
+const VERSAO='2026.11.30-13';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
+  ['2026.11.30-13','🎵 Song of Honor virou brincadeira: qualquer um toca na sala (e todo mundo ouve) · 😱 grito e 💥 faah na barra Brincar · o painel mostra quando cada áudio carregou'],
   ['2026.11.30-12','🔊 o som das interações agora é o SEU áudio (ay ayy ayy, faah e o grito no máximo de hemorragia) em todo golpe e brincadeira — o bipe sintetizado só entra se o arquivo não carregar'],
   ['2026.11.30-11','🌿 fundo de plantinha (que fica doidão no modo chapado) · 🔊 o som do chapado agora toca de verdade · 🏠 criar e entrar no mesmo painel · 🖼️ nitidez: o pedido de qualidade vai direto e o transmissor obedece'],
   ['2026.11.30-9','👁️ Olhos do zoiudo gigantes de verdade · 🎵 Song of Honor em 5 s (mais lento) e botão no admin · 🖼️ tela mais nítida (1080p a 6 Mbps) · ⚡ uma barra só: poderes dentro de Brincar · 👑 quem é coroado recebe os poderes'],
@@ -2705,16 +2718,14 @@ function seloPoder(tipo){
 function souCoroado(){return !!REI.eh}
 function possoTocarHonra(){return !!(ADMIN.on||souCoroado())}
 function tocarHonraSala(){
-  if(!possoTocarHonra()){
-    dicaAdmin('🔒 O tema é do admin e de quem foi coroado 👑.');
-    return;
-  }
+  /* qualquer um na sala pode tocar o tema (e todo mundo ouve) */
   tocarEntradaHonra();
   if(naSala&&!TESTE.on){
     const msg={t:'honra',de:'admin'};
     if(souHost)avisar(msg);else if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
   }
-  dicaAdmin('🎵 Song of Honor na sala (5 segundos).',2600);
+  try{status('🎵 Song of Honor na sala (5 segundos).')}catch(e){}
+  try{dicaAdmin('🎵 Song of Honor na sala (5 segundos).',2600)}catch(e){}
 }
 const REI={eh:false,ate:0};
 function marcarRei(on,ate){
@@ -2723,9 +2734,17 @@ function marcarRei(on,ate){
   try{aplicarPoderes()}catch(e){}
 }
 function honraRecebida(){
-  try{tocarAudio('honra',{dur:5,pitch:1.35,vol:.85})||setTimeout(()=>tocarAudio('honra',{dur:5,pitch:1.35,vol:.85}),800)}catch(e){}
+  /* chega de qualquer aparelho da sala: toca aqui (5 s); se o arquivo ainda
+     estiver carregando, carrega e tenta de novo */
+  const toca=()=>{
+    try{
+      if(!tocarAudio('honra',{dur:5,pitch:1.35,vol:.85})){carregarAudio('honra');return false}
+      return true;
+    }catch(e){return false}
+  };
+  if(!toca())setTimeout(toca,900);
   const d=document.createElement('div');d.className='honra-aviso';
-  d.textContent='👑 alguém mandou o tema de honra tocar';
+  d.textContent='🎵 alguém tocou o Song of Honor na sala';
   $('efeitos').appendChild(d);setTimeout(()=>d.remove(),2600);
 }
 /* coroa: quem foi coroado pelo anfitrião continua coroado mesmo se a
@@ -3698,6 +3717,16 @@ function montarHandlersLol(){
   });
 }
 document.querySelectorAll('[data-pod="lol"]').forEach(b=>{b.onclick=()=>lolAbrir()});
+/* áudios de interação na mão: qualquer um na sala pode ouvir e tocar o tema */
+if($('podGrito'))$('podGrito').onclick=e=>{e.stopPropagation();try{somPronto()}catch(_){}
+  carregarAudio('grito');
+  if(!tocarAudio('grito',{vol:.9,pitch:1.04,dur:1.4})){try{tocarFaah(1)}catch(_){}}
+  status('😱 Grito (ay ayy ayy).');};
+if($('podFaah'))$('podFaah').onclick=e=>{e.stopPropagation();try{somPronto()}catch(_){}
+  carregarAudio('faaah');
+  if(!tocarAudio('faaah',{vol:.85,dur:1})){try{tocarFaah(1)}catch(_){}}
+  status('💥 Faah.');};
+if($('podHonra'))$('podHonra').onclick=e=>{e.stopPropagation();tocarHonraSala()};
 if($('btnMiniLolInicio'))$('btnMiniLolInicio').onclick=()=>lolAbrir();
 /* ---------- SOM DO FAAH: liberado nos dois lados ----------
    Os navegadores só deixam tocar som depois de um clique. Este módulo pede
@@ -3746,6 +3775,18 @@ function pedirSomDoOutro(){
   status('Peça para a outra pessoa tocar em "Liberar som" — o navegador dela ainda está bloqueando o áudio.',true);
   return false;
 }
+/* mostra no painel quais áudios de interação já carregaram */
+function atualizarAudiosUI(){
+  const el=document.getElementById('fxAudios');if(!el)return;
+  const nome={grito:'grito (ay ayy ayy)',faaah:'faah',honra:'Song of Honor'};
+  const partes=Object.keys(nome).map(k=>{
+    const a=AUDIOS[k];
+    const ok=a&&a.buf?'✔':(a&&a.erro?'✕':'⏳');
+    return ok+' '+nome[k];
+  });
+  el.textContent='Áudios: '+partes.join(' · ');
+}
+setInterval(()=>{try{atualizarAudiosUI()}catch(e){}},1200);
 function atualizarSomUI(){
   const box=document.getElementById('somDoisLados');
   if(!box)return;
