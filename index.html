@@ -231,6 +231,49 @@ details.avancado h3{margin-top:12px}
   background:#161616;border:1px solid rgba(255,209,102,.55);color:var(--text);
   box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .toast-nov button{margin:0}
+/* ---- barra de poderes (visível para todo mundo na sala) ---- */
+#poderes{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:73;display:none;
+  flex-wrap:wrap;gap:6px;justify-content:center;max-width:calc(100vw - 20px);padding:8px 10px;
+  border-radius:12px;background:rgba(9,14,16,.92);border:1px solid rgba(255,209,102,.35);
+  box-shadow:0 12px 34px rgba(0,0,0,.55)}
+#poderes.on{display:flex}
+#poderes .pod-btn{display:inline-flex;align-items:center;gap:5px;margin:0;padding:7px 10px;
+  font-size:.82rem;font-weight:700;border-radius:999px;border:1px solid var(--line);
+  background:#12181b;color:var(--text);cursor:pointer}
+#poderes .pod-btn:hover{border-color:#ffd166}
+#poderes .pod-btn:active{transform:scale(.94)}
+#poderes .pod-btn.so-admin{border-color:rgba(255,209,102,.7);color:#ffd166}
+#poderes .pod-tag{font-size:.7rem;letter-spacing:.08em;color:var(--mute);align-self:center;padding:0 4px}
+#poderes .pod-btn.travado{opacity:.55}
+
+/* ---- brincadeiras (chegam em todo mundo pela sala) ---- */
+.pers.pulando .moldura{animation:pula .5s ease-out 3}
+@keyframes pula{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px) rotate(-4deg)}70%{transform:translateY(-4px)}}
+.pers.sentindo .moldura{animation:sentindo .55s ease-out}
+@keyframes sentindo{0%{transform:scale(1)}30%{transform:scale(1.18) rotate(4deg)}70%{transform:scale(.96) rotate(-3deg)}100%{transform:scale(1)}}
+.pers.zumbi .moldura{box-shadow:0 0 22px #7dff6a,inset 0 0 18px rgba(125,255,106,.5);border-color:#7dff6a}
+.pers.apaixonado .moldura{box-shadow:0 0 22px #ff7ab8,inset 0 0 18px rgba(255,122,184,.45);border-color:#ff7ab8}
+.pers.chuva-emoji .moldura{animation:sentindo .55s ease-out}
+.poca-splash{position:fixed;z-index:72;pointer-events:none;font-size:28px;animation:splash .7s ease-out forwards}
+@keyframes splash{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(1.6)}}
+.poder-txt{position:fixed;left:50%;top:16%;transform:translateX(-50%) rotate(-3deg);z-index:75;
+  pointer-events:none;font:900 clamp(1.1rem,4vw,2rem)/1.15 system-ui,sans-serif;color:#fff;
+  padding:8px 16px;border-radius:10px;background:rgba(8,12,14,.72);text-align:center;
+  box-shadow:0 8px 26px rgba(0,0,0,.5);animation:poderTxt 1.8s ease-out forwards}
+.poder-txt small{display:block;font-size:.45em;letter-spacing:.1em;color:#ffd166;margin-top:4px}
+@keyframes poderTxt{0%{opacity:0;transform:translate(-50%,10px) scale(.8) rotate(-8deg)}
+  20%{opacity:1;transform:translateX(-50%) scale(1.06) rotate(-3deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px) rotate(-2deg)}}
+.chuva-balao{position:fixed;z-index:72;pointer-events:none;font-size:30px;animation:cair 2.6s linear forwards}
+.ponto{position:fixed;z-index:74;pointer-events:none;font:900 1.6rem/1 system-ui,sans-serif;color:#fff;
+  text-shadow:0 2px 0 #d33,0 0 14px #ff5a3c;animation:sobePonto .9s ease-out forwards}
+@keyframes sobePonto{0%{opacity:0;transform:translateY(10px) scale(.6)}25%{opacity:1;transform:translateY(0) scale(1.15)}
+  100%{opacity:0;transform:translateY(-38px) scale(1)}}
+#mira{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:92;display:none;
+  padding:10px 16px;border-radius:999px;font-weight:800;background:rgba(8,12,14,.9);
+  border:1px solid #ffd166;color:#ffd166;pointer-events:none}
+#mira.on{display:block}
+#mira .an{position:absolute;inset:-8px;border:2px dashed #ffd166;border-radius:999px;
+  animation:anel 1.2s linear infinite}
 #dicaAdmin{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:91;
   padding:8px 14px;border-radius:999px;font-size:.8rem;font-weight:700;
   background:linear-gradient(90deg,#ffe29a,#ffb347);color:#3a2400;
@@ -528,8 +571,21 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
   </details>
 
   <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="chkPers" checked> Mostrar personagens fixos na tela</label>
-  <div class="nota">Os personagens ficam presos no canto da tela (como as chamadas do RE4). No painel: <b>🔨 Bonk</b> liga o modo bonk (aí é só clicar em quem quiser boncar), <b>⤡</b> troca de canto, <b>–</b> recolhe e o seletor 🐵/⚔️/🤖 troca seu personagem. Também dá duplo clique no personagem.</div>
+  <div class="nota">Os personagens ficam presos no canto da tela (como as chamadas do RE4). <b>Clique num personagem para cutucar</b> (aparece na tela de todo mundo e vale 1 ponto). No painel: <b>🔨 Bonk</b> liga o modo bonk, <b>⤡</b> troca de canto, <b>–</b> recolhe e o seletor 🐵/⚔️/🤖 troca seu personagem. Na sala também aparece a barra <b>Brincar</b> no rodapé, com chuva, pulo, zumbi, paixão, emoji e bolhas — tudo chega para os outros.</div>
 
+<div id="poderes" aria-label="Brincadeiras da sala">
+  <span class="pod-tag">Brincar:</span>
+  <button class="pod-btn" data-pod="chuva" title="Tomar chuva (empapado)">🌧️ Chuva</button>
+  <button class="pod-btn" data-pod="pulo" title="Pular">🐒 Pular</button>
+  <button class="pod-btn" data-pod="zumbi" title="Virar zumbi">🧟 Zumbi</button>
+  <button class="pod-btn" data-pod="apaixonado" title="Corações">💘 Paixão</button>
+  <button class="pod-btn" data-pod="emoji" title="Chuva de emoji">🎲 Emoji</button>
+  <button class="pod-btn" data-pod="bolhas" title="Bolhas subindo">🫧 Bolhas</button>
+  <button class="pod-btn" data-pod="cutucar" title="Cutucar a sala">👉 Cutucar</button>
+  <button class="pod-btn so-admin" data-pod="derrubar" title="Escolher onde cai o raio (só admin)">⚡ Raio no ponto</button>
+  <span class="pod-tag" id="podPontos">0</span>
+</div>
+<div id="mira" aria-hidden="true">⚡ clique na tela onde o raio vai cair<span class="an"></span></div>
 <div id="efeitos" class="efeitos" aria-hidden="true"></div>
 <div id="hemorragia" aria-hidden="true"></div>
 <div id="chamada" aria-label="Personagens da sala">
@@ -919,6 +975,13 @@ function garantir(id,nome,tipo){
       '<button class="botao-bonk" title="Dar um bonk">🔨</button></div>'+
       '<div class="nome"></div><div class="eq"><b></b><b></b><b></b><b></b></div>';
     el.querySelector('.botao-bonk').onclick=ev=>{ev.stopPropagation();darBonk(id)};
+    el.addEventListener('click',ev=>{
+      if(pessoas[id]===pessoas.eu)return;
+      if(modoBonk){ev.preventDefault();darBonk(id);return}
+      cutucar(id);
+    });
+    el.addEventListener('dblclick',ev=>{if(document.getElementById('mira').classList.contains('on'))return;ev.preventDefault();});
+    el.setAttribute('title','Clique para cutucar · duplo clique dá um bonk');
     $('palco').appendChild(el);
     const chip=document.createElement('span');chip.className='chip';
     chip.innerHTML='<span class="dot"></span><span class="n"></span>';
@@ -976,6 +1039,7 @@ function aplicarChamada(){
   $('chMin').setAttribute('aria-expanded',CFG.min?'false':'true');
   try{localStorage.setItem('sdt-chpos',chPos)}catch(e){}
   salvarCfg();
+  try{aplicarPoderes()}catch(e){}
 }
 /* reflete quem está falando (usado também pelo teste) */
 function refletirFala(){
@@ -1512,6 +1576,208 @@ function tremidaLocal(){
 }
 function nomeDe(id){const p=pessoas[id];return p&&p.nome?p.nome:'alguém'}
 
+/* ---------- PONTOS: brincadeiras que qualquer um pode usar ----------
+   Regra simples: o servidor não existe, então quem aplica o efeito manda a
+   mensagem pela sala. Todo mundo (anfitrião E convidados) recebe e desenha —
+   é isso que faz a brincadeira aparecer no computador do outro. */
+const PT={n:0};
+let ultimaBrincadeira=0;
+function pontosSalvos(){try{return +(localStorage.getItem('sdt-pontos')||0)}catch(e){return 0}}
+PT.n=pontosSalvos();
+function somarPonto(n){
+  PT.n=Math.max(0,PT.n+(n||1));
+  try{localStorage.setItem('sdt-pontos',PT.n)}catch(e){}
+  const el=$('podPontos');if(el)el.textContent=PT.n+' pts';
+  return PT.n;
+}
+function subirPonto(txt,x,y){
+  const d=document.createElement('div');d.className='ponto';d.textContent=txt;
+  d.style.left=((x||innerWidth/2)-10)+'px';d.style.top=((y||innerHeight/2)-30)+'px';
+  $('efeitos').appendChild(d);setTimeout(()=>d.remove(),1000);
+}
+/* manda a brincadeira para a sala inteira; quem recebe chama brincarLocal */
+function brincar(tipo,alvo,atraso){
+  if(TESTE.on){brincarLocal(tipo,alvo,{de:quemNome(),meu:true});return true}
+  if(!naSala)return false;
+  const msg={t:'poder',p:tipo,alvo:alvo||'',de:quemNome(),x:Math.round(lastX),y:Math.round(lastY)};
+  if(souHost)avisar(msg);
+  else if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
+  brincarLocal(tipo,alvo,{de:quemNome(),meu:true,x:lastX,y:lastY});
+  return true;
+}
+let lastX=innerWidth/2,lastY=innerHeight/2;
+/* o efeito em si: igual para quem fez e para quem recebe */
+function brincarLocal(tipo,alvo,meta){
+  meta=meta||{};
+  const ef=$('efeitos');
+  const p=(alvo&&pessoas[alvo])?pessoas[alvo]:(pessoas.eu||null);
+  const alvoNome=(p&&p.nome)?p.nome.replace(/\s*\(você\)\s*$/,''):(meta.de||'alguém');
+  const centro=(el)=>{try{const r=el.querySelector('.moldura').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}catch(e){return{x:innerWidth/2,y:innerHeight/2}}};
+  const c=p?centro(p.el):{x:innerWidth/2,y:innerHeight/2};
+  const txt=(t,sub)=>{const d=document.createElement('div');d.className='poder-txt';
+    d.innerHTML=esc(t)+(sub?'<small>'+esc(sub)+'</small>':'');ef.appendChild(d);setTimeout(()=>d.remove(),1800)};
+  const classe=(nome,ms)=>{if(!p||!p.el)return;const el=p.el;el.classList.add(nome);
+    if(ms)setTimeout(()=>el.classList.remove(nome),ms)};
+  if(tipo==='pulo'){
+    classe('pulando',1600);
+    txt('🐒 '+alvoNome+' pulou!',meta.de?meta.de+' brincou':'brincadeira');
+    somBrincadeira(520,0.18);
+  }else if(tipo==='zumbi'){
+    classe('zumbi',4000);
+    txt('🧟 '+alvoNome+' virou zumbi','urgh… cérebro!');
+    somBrincadeira(120,0.25);
+  }else if(tipo==='apaixonado'){
+    classe('apaixonado',4000);
+    for(let i=0;i<10;i++){
+      const e=document.createElement('div');e.className='chuva-balao';e.textContent='💖';
+      e.style.left=(Math.random()*100).toFixed(1)+'vw';
+      e.style.animationDelay=(Math.random()*0.8).toFixed(2)+'s';
+      ef.appendChild(e);setTimeout(()=>e.remove(),3400);
+    }
+    txt('💘 '+alvoNome+' está apaixonado','ai ai…');
+    somBrincadeira(880,0.15);
+  }else if(tipo==='chuva'){
+    /* toma chuva no personagem escolhido */
+    for(let i=0;i<26;i++){
+      const e=document.createElement('div');e.className='chuva-balao';
+      e.textContent='💧';e.style.left=(Math.random()*100).toFixed(1)+'vw';
+      e.style.animationDelay=(Math.random()*1.1).toFixed(2)+'s';
+      e.style.fontSize=(14+Math.random()*16).toFixed(0)+'px';
+      ef.appendChild(e);setTimeout(()=>e.remove(),3600);
+    }
+    classe('sentindo',600);
+    txt('🌧️ '+alvoNome+' tomou chuva','todo molhado');
+    somBrincadeira(300,0.2);
+  }else if(tipo==='emoji'){
+    const lista=['🎉','⭐','🍌','🦆','🍕','🪇','👽','🧀','🐸','🎈'];
+    const q=lista[Math.floor(Math.random()*lista.length)];
+    for(let i=0;i<24;i++){
+      const e=document.createElement('div');e.className='chuva-balao';e.textContent=q;
+      e.style.left=(Math.random()*100).toFixed(1)+'vw';
+      e.style.animationDelay=(Math.random()*1).toFixed(2)+'s';
+      ef.appendChild(e);setTimeout(()=>e.remove(),3400);
+    }
+    txt('🎲 Caiu '+q+' na sala!','sorte de quem olhar');
+    somBrincadeira(660,0.16);
+  }else if(tipo==='bolhas'){
+    for(let i=0;i<22;i++){
+      const e=document.createElement('div');e.className='chuva-balao';e.textContent='🫧';
+      e.style.left=(Math.random()*100).toFixed(1)+'vw';
+      e.style.top=(60+Math.random()*40).toFixed(0)+'vh';
+      e.style.animation='cair 2.6s linear forwards';
+      e.style.animationDirection='reverse';
+      e.style.animationDelay=(Math.random()*1).toFixed(2)+'s';
+      ef.appendChild(e);setTimeout(()=>e.remove(),3600);
+    }
+    txt('🫧 Bolhas na sala','olha a bolha!');
+    somBrincadeira(990,0.12);
+  }else if(tipo==='cutucar'){
+    classe('sentindo',600);
+    const d=document.createElement('div');d.className='poca-splash';d.textContent='👆';
+    d.style.left=(c.x-14)+'px';d.style.top=(c.y-14)+'px';ef.appendChild(d);setTimeout(()=>d.remove(),720);
+    txt('👉 '+alvoNome+' foi cutucado',(meta.de?meta.de+' cutucou':'cutucada'));
+    somBrincadeira(700,0.14);
+  }else if(tipo==='derrubar'){
+    /* raio cai no ponto clicado — é o poder de admin "faça chover fogo" */
+    const x=+(meta.x||innerWidth/2),y=+(meta.y||innerHeight/2);
+    const l=document.createElement('div');l.className='anel-choque';
+    l.style.left=x+'px';l.style.top=y+'px';ef.appendChild(l);setTimeout(()=>l.remove(),950);
+    const f=document.createElement('div');f.className='bonk-flash';ef.appendChild(f);setTimeout(()=>f.remove(),420);
+    const sp=document.createElement('div');sp.className='poca-splash';sp.textContent='🔥';
+    sp.style.left=(x-14)+'px';sp.style.top=(y-14)+'px';ef.appendChild(sp);setTimeout(()=>sp.remove(),720);
+    for(let i=0;i<14;i++){
+      const e=document.createElement('div');e.className='chuva-balao';e.textContent='🔥';
+      e.style.left=(x-60+Math.random()*120)+'px';e.style.top=(y-40+Math.random()*80)+'px';
+      e.style.animationDelay=(Math.random()*.3).toFixed(2)+'s';
+      ef.appendChild(e);setTimeout(()=>e.remove(),2800);
+    }
+    txt('⚡ Raio caiu aqui!',meta.de?meta.de+' mirou':'poder de admin');
+    somBrincadeira(140,0.3);
+  }else if(tipo==='rei'){
+    classe('sentindo',900);
+    const d=document.createElement('div');d.className='chuva-balao';d.textContent='👑';
+    d.style.left=(c.x-15)+'px';d.style.top=(c.y-70)+'px';d.style.animation='sobePonto 1.6s ease-out forwards';
+    ef.appendChild(d);setTimeout(()=>d.remove(),1700);
+    txt('👑 '+alvoNome+' é o rei da sala','coroa entregue');
+    somBrincadeira(760,0.16);
+  }
+}
+/* o combo de 5 golpes chegando do admin, em todo mundo */
+function comboRecebido(){
+  const d=document.createElement('div');d.className='poder-txt';
+  d.innerHTML='🔨 Combo do admin<small>'+COMBO.limite+' golpes na sua cabeça</small>';
+  $('efeitos').appendChild(d);setTimeout(()=>d.remove(),1800);
+  for(let i=1;i<=COMBO.limite;i++){
+    setTimeout(()=>bonk(pessoas.eu?'eu':Object.keys(pessoas)[0],'🔨','admin',false,i,i>=COMBO.limite),420*i);
+  }
+}
+function somBrincadeira(freq,vol){
+  if(ganhoBonk()<=0)return;
+  try{
+    const c=ctx||(ctx=new AudioContext());
+    if(c.state==='suspended')c.resume().catch(()=>{});
+    const o=c.createOscillator(),g=c.createGain();
+    o.type='triangle';o.frequency.value=freq||500;
+    g.gain.setValueAtTime(0.0001,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.001,(vol||0.15)*ganhoBonk()),c.currentTime+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+0.35);
+    o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+0.4);
+  }catch(e){}
+}
+/* cutucar um personagem: manda para a sala e soma ponto */
+function cutucar(id){
+  const agora=Date.now();
+  if(agora-ultimaBrincadeira<350)return false;
+  ultimaBrincadeira=agora;
+  brincar('cutucar',id);
+  somarPonto(1);
+  const p=pessoas[id];
+  if(p&&p.el)subirPonto('+1',null,null);
+  status('Você cutucou '+nomeDe(id)+'. Pontos: '+PT.n);
+  return true;
+}
+/* a barra de poderes aparece quando alguém está na sala */
+function aplicarPoderes(){
+  const b=$('poderes');if(!b)return;
+  b.classList.toggle('on',!!(naSala&&CFG.on));
+  const el=$('podPontos');if(el)el.textContent=PT.n+' pts';
+  let adm=false;try{adm=!!ADMIN.on}catch(e){}
+  b.querySelectorAll('.so-admin').forEach(x=>{x.classList.toggle('travado',!adm)});
+}
+function armarMira(){
+  if(!ADMIN.on){status('O raio no ponto é poder do administrador 🔨.',true);return}
+  const m=$('mira');m.classList.toggle('on');
+  status(m.classList.contains('on')?'Clique em qualquer lugar da tela: o raio cai ali (e todo mundo vê).':'Mira desligada.');
+}
+document.addEventListener('click',ev=>{
+  const m=$('mira');if(!m||!m.classList.contains('on'))return;
+  if(!ev.target||!ev.target.closest)return;
+  if(ev.target.closest('#poderes')||ev.target.closest('#mira'))return;
+  lastX=ev.clientX;lastY=ev.clientY;
+  m.classList.remove('on');
+  brincar('derrubar','',null);
+  somarPonto(2);
+  status('Raio caiu no ponto! Pontos: '+PT.n);
+},true);
+document.addEventListener('pointerdown',ev=>{lastX=ev.clientX;lastY=ev.clientY},true);
+document.querySelectorAll('#poderes .pod-btn').forEach(b=>{
+  b.onclick=ev=>{
+    ev.preventDefault();ev.stopPropagation();
+    const tipo=b.getAttribute('data-pod');
+    if(tipo==='derrubar'){armarMira();return}
+    const agora=Date.now();
+    if(agora-ultimaBrincadeira<250)return;
+    ultimaBrincadeira=agora;
+    /* a brincadeira cai em alguém: o "alvo da vez" ou eu mesmo */
+    const outros=Object.keys(pessoas).filter(k=>k!=='eu');
+    const alvo=(outros.length&&Math.random()<0.6)?outros[Math.floor(Math.random()*outros.length)]:'eu';
+    brincar(tipo,alvo);
+    somarPonto(1);
+    subirPonto('+1',null,null);
+    status('Brincadeira "'+tipo+'" enviada para a sala. Pontos: '+PT.n);
+  };
+});
+
 /* clique num personagem: no modo bonk, bonca; fora dele, nada */
 function cliquePalco(ev){
   const el=ev.target.closest('.pers');
@@ -1535,6 +1801,9 @@ function encerrarTudo(motivo){
   Object.keys(pessoas).forEach(id=>remover(id));
   Object.keys(telasConv).forEach(k=>{removeExtra(k);delete telasConv[k]});
   $('efeitos').innerHTML='';$('hemorragia').classList.remove('on');
+  try{$('poderes').classList.remove('on')}catch(e){}
+  try{$('mira').classList.remove('on')}catch(e){}
+  document.body.classList.remove('tela-embaralhada');
   HEMO.on=false;clearInterval(HEMO.gotejando);HEMO.gotejando=null;clearTimeout(HEMO.fim);
   naSala=false;souHost=false;codigoSala='';mudo=false;
   try{if(ctx&&ctx.state!=='closed')ctx.close()}catch(e){}
@@ -1572,13 +1841,14 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-2';
+const VERSAO='2026.11.30-3';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 const NOVIDADES=[
-  'Área do administrador agora é secreta: só abre com a sequência de teclas.',
-  'Aviso de versão nova: aparece um botão "Atualizar agora" quando eu publico algo.',
-  'A página se atualiza sozinha quando está aberta em outra aba (sem atrapalhar quem está na sala).'
+  'Barra "Brincar" na sala: chuva, pulo, zumbi, paixão, emoji, bolhas e cutucão.',
+  'Agora as brincadeiras aparecem na tela de todo mundo — não só na sua.',
+  'Clique num personagem para cutucar e ganhar pontos.',
+  'Poderes do admin (confete, chuva de macacos, relâmpago, raio no ponto) chegam na sala inteira.'
 ];
 function $nov(){return document.getElementById('novidades')}
 function mostrarNovidades(){
@@ -1702,32 +1972,83 @@ function marcarAdmin(){
   $('loginAdmin').hidden=true;
   $('chaveAdmin').value='';
   montarAdminZona();
+  aplicarPoderes();
   status('Modo administrador ativo. Área 👑 no topo da página.');
 }
 function montarAdminZona(){
   const z=$('adminZona');if(!z)return;
   z.innerHTML='';
   const mk=(txt,fn,on)=>{const b=document.createElement('button');b.className='chip-op'+(on?' on':'');b.textContent=txt;b.onclick=fn;return b};
-  z.appendChild(mk('🔨 Golpe em todos',()=>{Object.keys(pessoas).forEach(id=>{if(id!=='eu'&&pessoas[id].el)setTimeout(()=>golpe(id,'🔨',true),200*Object.keys(pessoas).indexOf(id))});status('Administrador: martelada em todo mundo.')}));
-  z.appendChild(mk('🩸 Hemorragia global',()=>{hemorragia(Object.keys(pessoas).find(k=>k!=='eu')||'eu');status('Administrador: hemorragia na sala.')}));
-  z.appendChild(mk('⚡ Relâmpago',()=>efeitoAdmin('relampago')));
-  z.appendChild(mk('🎉 Confete',()=>efeitoAdmin('festinha')));
-  z.appendChild(mk('🐵 Chuva de macacos',()=>efeitoAdmin('chuva')));
-  z.appendChild(mk('🌀 Embaralhar tela',()=>efeitoAdmin('embaralha')));
-  const z2=mk((ADMIN.mods.zoiudo?'😵 Zoiudo: ON':'😵 Personagens zoiudos'),()=>{efeitoAdmin('zoiudo');montarAdminZona()},ADMIN.mods.zoiudo);
+  z.appendChild(mk('🔨 Golpe em todos',()=>{poderAdmin('golpetodos');status('Administrador: martelada em todo mundo.')}));
+  z.appendChild(mk('🩸 Hemorragia global',()=>{poderAdmin('hemorragia');status('Administrador: hemorragia na sala.')}));
+  z.appendChild(mk('⚡ Relâmpago',()=>poderAdmin('relampago')));
+  z.appendChild(mk('🎉 Confete',()=>poderAdmin('festinha')));
+  z.appendChild(mk('🐵 Chuva de macacos',()=>poderAdmin('chuva')));
+  z.appendChild(mk('🌀 Embaralhar tela',()=>poderAdmin('embaralha')));
+  z.appendChild(mk('⚡ Raio no ponto',()=>armarMira()));
+  z.appendChild(mk('⏱️ Combo de teste',()=>{
+    const o=Object.keys(pessoas).find(k=>k!=='eu');
+    for(let i=1;i<=COMBO.limite;i++)setTimeout(()=>o?golpe(o,'🔨',true):bonk('eu','🔨','admin',false,i,i>=COMBO.limite),420*i);
+    if(naSala&&!TESTE.on){
+      const msg={t:'admin',p:'golpetodoscombo',de:'admin'};
+      if(souHost)avisar(msg);else if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
+    }
+    status('Combo de teste: '+COMBO.limite+' golpes.');
+  }));
+  const z2=mk((ADMIN.mods.zoiudo?'😵 Zoiudo: ON':'😵 Personagens zoiudos'),()=>{
+    if(ADMIN.mods.zoiudo)desligarZoiudo();else ligarZoiudo();
+    poderAdmin('zoiudo');
+    montarAdminZona();
+  },ADMIN.mods.zoiudo);
   z.appendChild(z2);
   const nota=document.createElement('div');nota.className='nota';nota.style.flexBasis='100%';
-  nota.textContent='Os efeitos aparecem para todo mundo que está na sala (e no teste local).';
+  nota.textContent='Todos os poderes agora chegam na sala inteira: quem está assistindo vê o efeito na hora.';
   z.appendChild(nota);
+  aplicarPoderes();
 }
-function efeitoAdmin(tipo){
-  if(!ADMIN.on)return;
-  const c=()=>Math.floor(Math.random()*255);
-  const ef=$('efeitos'),t0=Date.now();
+/* poderes de ADMIN que viajam pela sala (todo mundo vê) */
+const ADMIN_EFEITOS={festinha:1,chuva:1,relampago:1,embaralha:1,zoiudo:1,hemorragia:1,golpetodos:1,derrubar:1};
+/* dispara um poder de admin e manda para a sala inteira */
+function poderAdmin(tipo,extra){
+  if(!ADMIN.on){status('Esse poder é do administrador.',true);return}
+  if(ADMIN_EFEITOS[tipo])efeitoAdmin(tipo,true);
+  else brincarLocal(tipo,'eu',{de:'admin'});
+  if(naSala&&!TESTE.on){
+    const msg=Object.assign({t:'admin',p:tipo,de:'admin'},extra||{});
+    if(tipo==='zoiudo')msg.on=!!ADMIN.mods.zoiudo;
+    if(souHost)avisar(msg);
+    else if(connAviso&&connAviso.open)try{connAviso.send(msg)}catch(e){}
+  }
+  seloPoder(tipo);
+}
+function seloPoder(tipo){
+  const nomes={festinha:'🎉 Confete na sala',chuva:'🐵 Chuva de macacos',relampago:'⚡ Relâmpago',
+    embaralha:'🌀 Tela embaralhada',zoiudo:'😵 Personagens zoiudos',hemorragia:'🩸 Hemorragia global',
+    golpetodos:'🔨 Golpe em todos',derrubar:'⚡ Raio no ponto'};
+  const d=document.createElement('div');d.className='selo-admin';
+  d.innerHTML=esc(nomes[tipo]||('👑 '+tipo))+'<small>poder do administrador</small>';
+  $('efeitos').appendChild(d);setTimeout(()=>d.remove(),2000);
+  somBrincadeira(420,0.22);
+}
+function ligarZoiudo(){
+  ADMIN.mods.zoiudo=true;
+  document.documentElement.classList.add('modo-zoiudo');
+  status('Efeitos zoiudos ligados.');
+}
+function desligarZoiudo(){
+  ADMIN.mods.zoiudo=false;
+  document.documentElement.classList.remove('modo-zoiudo');
+  status('Efeitos zoiudos desligados.');
+}
+function aplicarZoiudoRemoto(on){
+  document.documentElement.classList.toggle('modo-zoiudo',!!on);
+  if(on!==ADMIN.mods.zoiudo)status(on?'O admin ligou os personagens zoiudos 😵':'O admin desligou os personagens zoiudos.');
+  ADMIN.mods.zoiudo=!!on;
+}
+function efeitoAdmin(tipo,local,deQuem){
+  const ef=$('efeitos');
   if(tipo==='zoiudo'){
-    ADMIN.mods.zoiudo=!ADMIN.mods.zoiudo;
-    document.documentElement.classList.toggle('modo-zoiudo',ADMIN.mods.zoiudo);
-    status('Efeitos zoiudos '+(ADMIN.mods.zoiudo?'ligados':'desligados')+'.');
+    if(ADMIN.mods.zoiudo)desligarZoiudo();else ligarZoiudo();
     return;
   }
   if(tipo==='embaralha'){
@@ -1737,12 +2058,24 @@ function efeitoAdmin(tipo){
     return;
   }
   if(tipo==='relampago'){
-    const l=document.createElement('div');l.className='bonk-flash';
-    l.style.background='rgba(200,240,255,.85)';ef.appendChild(l);
-    setTimeout(()=>l.remove(),300);
-    const b=document.createElement('div');b.className='bonk-flash';
-    b.style.background='rgba(255,255,255,.5)';ef.appendChild(b);setTimeout(()=>b.remove(),180);
+    for(const cor of ['rgba(200,240,255,.85)','rgba(255,255,255,.5)']){
+      const l=document.createElement('div');l.className='bonk-flash';
+      l.style.background=cor;ef.appendChild(l);setTimeout(()=>l.remove(),300);
+    }
     status('Administrador: relâmpago ⚡');
+    return;
+  }
+  if(tipo==='hemorragia'){
+    hemorragia(Object.keys(pessoas).find(k=>k!=='eu')||'eu');
+    return;
+  }
+  if(tipo==='golpetodos'){
+    const ids=Object.keys(pessoas).filter(k=>k!=='eu');
+    ids.forEach((id,i)=>setTimeout(()=>golpe(id,'🔨',true),220*i));
+    return;
+  }
+  if(tipo==='derrubar'){
+    brincarLocal('derrubar','',{de:'admin',x:lastX,y:lastY});
     return;
   }
   if(tipo==='festinha'||tipo==='chuva'){
@@ -1755,7 +2088,6 @@ function efeitoAdmin(tipo){
       e.style.fontSize=(16+Math.random()*22).toFixed(0)+'px';
       ef.appendChild(e);setTimeout(()=>e.remove(),3600);
     }
-    status('Administrador: chuva de '+(tipo==='festinha'?'confete':'macacos')+'!');
     return;
   }
 }
@@ -1822,6 +2154,7 @@ if($('btnSairAdmin'))$('btnSairAdmin').onclick=()=>{
   ADMIN.mods.zoiudo=false;
   ['tagAdmin','cardAdmin','cardTeste'].forEach(id=>{const el=$(id);if(el)el.hidden=true});
   const l=$('loginAdmin');if(l)l.hidden=true;
+  aplicarPoderes();
   status('Modo administrador desligado neste navegador.');
 };
 $('btnEntrarAdmin').onclick=async()=>{
@@ -1848,6 +2181,7 @@ function entrarTeste(){
   $('inicio').style.display='none';$('sala').style.display='block';
   $('audio').style.display='block';
   $('codeBig').textContent='TESTE';$('codeLbl').textContent='Sala de teste (local)';
+  aplicarPoderes();
   $('codeTop').querySelector('#btnCopiar').hidden=true;
   $('qualSala').value='2';$('qualSalaBox').hidden=false;
   $('painelHost').hidden=false;$('souHostTag').hidden=false;
@@ -2062,6 +2396,7 @@ $('btnHost').onclick=async()=>{
   codigoSala=codigo;$('codeBig').textContent=codigo;$('codeLbl').textContent='Código da sala (ou escolha a sala em Salas abertas)';
   mostrarSala(true);
   lembrarSala(codigo);
+  aplicarPoderes();
   seloAdmin();
   montarPainel(true);
   $('semAudioTela').hidden=temAudioTela;
@@ -2110,6 +2445,28 @@ $('btnHost').onclick=async()=>{
         /* se eu tinha silenciado esse aparelho, aplico de novo ao áudio que já está tocando */
         if(MUDO[p.chave])aplicarMudoRemoto(conn.peer,true);
         renderHost();
+      }
+      if(d.t==='admin'){
+        /* um convidado admin disparou um poder: aplica aqui e repassa */
+        if(d.p==='golpetodoscombo'){comboRecebido();}
+        else if(d.p==='zoiudo'){aplicarZoiudoRemoto(!!d.on);}
+        else if(ADMIN_EFEITOS[d.p]){efeitoAdmin(d.p,true,d.de);}
+        else if(d.p==='derrubar'){brincarLocal('derrubar','',{de:d.de||'admin',x:d.x,y:d.y});}
+        conns.forEach(c=>{if(c!==conn&&c.open)try{c.send(d)}catch(e){}});
+        return;
+      }
+      if(d.t==='poder'){
+        /* convidado fez uma brincadeira: aplica aqui e repassa para os outros */
+        let alvo='eu';
+        if(d.alvo){
+          const k=Object.keys(pessoas).find(x=>x!=='eu'&&chaveDe(x)===d.alvo);
+          if(k)alvo=k;
+        }
+        if(d.p==='zoiudo')aplicarZoiudoRemoto(!!d.on);
+        else if(ADMIN_EFEITOS[d.p])efeitoAdmin(d.p,true,d.de);
+        else brincarLocal(d.p,alvo,{de:d.de,x:d.x,y:d.y});
+        conns.forEach(c=>{if(c!==conn&&c.open)try{c.send(d)}catch(e){}});
+        return;
       }
       if(d.t==='bonk'){
         /* convidado deu bonk: o alvo é o anfitrião ou outro convidado (chega pela chave) */
@@ -2196,6 +2553,7 @@ $('btnJoin').onclick=async()=>{
 
   const eu=garantir('eu',nome+' (você)',CFG.tipo);
   if(cad){eu.an=cad.an;eu.buf=new Float32Array(cad.an.fftSize)}
+  aplicarPoderes();
 
   const cv=document.createElement('canvas');cv.width=cv.height=2;
   const vFalso=cv.captureStream(1).getVideoTracks()[0];vFalso.enabled=false;
@@ -2252,6 +2610,24 @@ $('btnJoin').onclick=async()=>{
       if(d.t==='remover'&&d.k===chaveAparelho()){
         status('Você foi removido da sala pelo anfitrião.',true);
         setTimeout(()=>{tracksToStop.forEach(t=>t.stop());if(peer)peer.destroy();location.reload()},1500);
+        return;
+      }
+      if(d.t==='admin'){
+        if(d.p==='golpetodoscombo')comboRecebido();
+        else if(d.p==='zoiudo')aplicarZoiudoRemoto(!!d.on);
+        else if(ADMIN_EFEITOS[d.p])efeitoAdmin(d.p,true,d.de);
+        else if(d.p==='derrubar')brincarLocal('derrubar','',{de:d.de||'admin',x:d.x,y:d.y});
+        return;
+      }
+      if(d.t==='poder'){
+        let alvo='host';
+        if(d.alvo&&d.alvo!==chaveAparelho()){
+          const k=Object.keys(pessoas).find(id=>id!=='eu'&&chaveDe(id)===d.alvo);
+          if(k)alvo=k;
+        }
+        if(d.p==='zoiudo')aplicarZoiudoRemoto(!!d.on);
+        else if(ADMIN_EFEITOS[d.p])efeitoAdmin(d.p,true,d.de);
+        else brincarLocal(d.p,alvo,{de:d.de,x:d.x,y:d.y});
         return;
       }
       if(d.t==='bonk'){
