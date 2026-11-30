@@ -1,10 +1,14 @@
-Ponha aqui o audio do "FAAH" do bonk.
+Som do bonk ("FAAH")
+====================
+
+Coloque o arquivo aqui como:  sons/faaah.mp3
+(também aceito: faaah.ogg / faaah.wav / faaah.m4a, ou o nome faah.)
 
 O app procura, nesta ordem:
-  sons/faah.mp3
-  sons/faah.ogg
-  faah.mp3, faah.ogg
-  sons/faah.wav, sons/faah.m4a
+  sons/faaah.mp3, faaah.mp3, sons/faaah.ogg, faaah.ogg,
+  sons/faah.mp3, faah.mp3, sons/faah.ogg, faah.ogg,
+  sons/faaah.wav, sons/faaah.m4a
 
-Se nao achar nenhum, ele usa o FAAH sintetizado no proprio navegador.
-O painel "Som" mostra qual esta em uso (linha "Som do bonk: ...").
+Se achar, toca o arquivo. Se não achar, usa o FAAH sintetizado no navegador.
+Para conferir: painel "Som" -> linha "Som do bonk: ..." e o botão "Ouvir o faaah.mp3".
+O volume fica na barra "Som do bonk (interação)".

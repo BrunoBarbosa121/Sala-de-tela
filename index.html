@@ -488,7 +488,7 @@ details.avancado h3{margin-top:12px}
 
     <div class="row" style="margin-top:10px">
       <button class="sec mini" id="btnMudo" style="margin:0">Silenciar meu microfone</button>
-      <button class="sec mini" id="btnTeste" style="margin:0">Não estou sendo ouvido?</button>
+      <button class="sec mini" id="btnOuvido" style="margin:0">Não estou sendo ouvido?</button>
     </div>
   </div>
 
@@ -511,6 +511,14 @@ details.avancado h3{margin-top:12px}
     <div class="dica">Ajuste separado: dá para abaixar o jogo e deixar a voz alta, ou o contrário.</div>
   </div>
 
+  <div class="fx-rot" style="margin-top:18px"><span><b>Som do bonk (interação)</b></span><b id="rotBonk">100%</b></div>
+  <div class="barra verde" id="barraBonk" tabindex="0" role="slider" aria-label="Volume do som do bonk"
+       aria-valuemin="0" aria-valuemax="200" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
+  <div class="row" style="margin-top:8px">
+    <button class="sec mini" id="btnTestarBonk" style="margin:0">▶ Ouvir o bonk</button>
+  </div>
+  <div class="nota" id="fxStatus" style="margin-top:8px">Som do bonk: usando o FAAH sintetizado.</div>
+
   <div class="fx-rot" style="margin-top:16px"><span><b>Minha tela quando eu compartilho</b></span></div>
   <div class="qual-linha">
     <select id="qualConv" aria-label="Qualidade da minha tela ao compartilhar">
@@ -522,7 +530,6 @@ details.avancado h3{margin-top:12px}
       <option value="5">Ultra: 4K, 30 fps</option>
     </select>
   </div>
-  <div class="nota" id="fxStatus" style="margin-top:12px">Som do bonk: usando o FAAH sintetizado.</div>
   <div class="dica" id="dicaQualConv">Vale para a tela que <b>você</b> manda para a sala. 4K pede uns 15 Mbps de envio e PC/internet bons — se travar para quem assiste, desça uma opção.</div>
 
   <details class="avancado">
@@ -561,7 +568,7 @@ const QS=[{w:960,h:540,fps:15,kbps:800},{w:1280,h:720,fps:30,kbps:2000},
           {w:2560,h:1440,fps:30,kbps:8000},{w:3840,h:2160,fps:30,kbps:15000}];
 
 /* ---------- configurações de áudio ---------- */
-const DEF={vol:120,bass:-3,pres:4,air:3,comp:true,gate:false,thr:-55,tela:100,fx:'nenhum',qConv:1};
+const DEF={vol:120,bass:-3,pres:4,air:3,comp:true,gate:false,thr:-55,tela:100,fx:'nenhum',qConv:1,bonkVol:100};
 const PRESETS={
   clara:{vol:120,bass:-3,pres:4,air:3,comp:true},
   abafado:{vol:140,bass:-5,pres:7,air:6,comp:true},
@@ -598,6 +605,7 @@ function aplicar(){
   $('marcaNivel').hidden=!S.gate;
   pintarBarra('barraVol',S.vol,200);
   pintarBarra('barraTela',S.tela,200);
+  if($('barraBonk'))pintarBarra('barraBonk',S.bonkVol==null?100:S.bonkVol,200);
   $('btnMudo').textContent=mudo?'Ativar meu microfone':'Silenciar meu microfone';
   if($('qualConv'))$('qualConv').value=String(S.qConv||0);
   Object.values(binds).forEach(f=>f());
@@ -640,6 +648,8 @@ function montarPainel(host){
   /* ---- fácil: volume do meu microfone ---- */
   barra('barraVol',v=>{S.vol=v;aplicar()});
   barra('barraTela',v=>{S.tela=v;aplicar()});
+  barra('barraBonk',v=>{S.bonkVol=v;aplicar()});
+  if($('btnTestarBonk'))$('btnTestarBonk').onclick=()=>{comboTeste();};
   /* ---- fácil: microfone ---- */
   $('comp').onchange=e=>{S.comp=e.target.checked;aplicar()};
   $('gate').onchange=e=>{S.gate=e.target.checked;aplicar()};
@@ -648,7 +658,7 @@ function montarPainel(host){
     if(!cad){status('Microfone não disponível.',true);return}
     mudo=!mudo;aplicar();
   };
-  $('btnTeste').onclick=()=>{
+  $('btnOuvido').onclick=()=>{
     const d=$('dicaNivel');
     d.className='dica';
     if(!cad){d.textContent='Sem microfone: não dá para testar. Confira a permissão do navegador.';d.classList.add('ruim');return}
@@ -1098,6 +1108,20 @@ function avisar(msg){
   conns.forEach(c=>{if(c.open)try{c.send(msg)}catch(e){}});
 }
 
+/* ---------- teste do som/golpe sem precisar de outra pessoa ---------- */
+function comboTeste(){
+  let n=0;
+  const passo=()=>{
+    n++;
+    somMartelada(n);
+    tremidaLocal();
+    if(n>=2)mostrarCombo(n,false);
+    if(n<3)setTimeout(passo,420);
+    else status('Esse é o som do bonk, no volume de '+((S.bonkVol==null?100:S.bonkVol))+'%. Fica em Som → Som do bonk.');
+  };
+  passo();
+}
+
 /* ---------- combos, martelada e hemorragia ---------- */
 const COMBO={n:0,ultimo:0,timer:null,alvo:null,limite:6,tempoLimite:2400};
 const HEMO={on:false,gotejando:null,desde:0,ciclos:0,fim:null};
@@ -1105,6 +1129,7 @@ const MARTELADAS=['🔨','🪓','🍳','🐟','🥖','🦆','🧸','🪄'];
 const FRASES=['FAAH!','BONK!','PÁ!','TOMA!','OLHA A MARTELADA!','É ISSO!','MAIS UM!'];
 function somMartelada(combo){
   /* o FAAH com uma "martelada" seca em cima, ficando mais agudo conforme o combo */
+  if(ganhoBonk()<=0)return;
   try{
     const c=ctx||(ctx=new AudioContext());
     if(c.state==='suspended')c.resume().catch(()=>{});
@@ -1112,7 +1137,7 @@ function somMartelada(combo){
     const n=Math.floor(c.sampleRate*.12),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
     for(let i=0;i<n;i++){d[i]=(Math.random()*2-1)*Math.pow(1-i/n,6)}
     bang.buffer=b;bang.playbackRate.value=1+combo*.03;
-    const g=c.createGain();g.gain.value=.5;
+    const g=c.createGain();g.gain.value=.5*ganhoBonk();
     const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900+combo*120;bp.Q.value=1.2;
     bang.connect(bp);bp.connect(g);g.connect(c.destination);bang.start(t);
     tocarFaah(1+combo*.05);   /* faah junto, subindo de tom no combo */
@@ -1256,7 +1281,11 @@ function centroDe(id){
 /* "FAAH" sintetizado na hora (sem arquivo): um sopro de vogal A com ataque chiado
    + um golpe grave de impacto. Se você tiver um faah.mp3 na pasta, ele tem prioridade. */
 let faahBuf=null,faahPedido=false;
-const FAAH_CAMINHOS=['faah.mp3','sons/faah.mp3','sons/faah.ogg','faah.ogg','sons/faah.wav','sons/faah.m4a'];
+const FAAH_CAMINHOS=[
+  'sons/faaah.mp3','faaah.mp3','sons/faaah.ogg','faaah.ogg',
+  'sons/faah.mp3','faah.mp3','sons/faah.ogg','faah.ogg',
+  'sons/faaah.wav','sons/faaah.m4a'
+];
 let faahCaminho=null;
 function prepararFaah(c){
   if(faahPedido)return;
@@ -1277,27 +1306,40 @@ function prepararFaah(c){
     }).then(b=>c.decodeAudioData(b)).then(ab=>{
       faahBuf=ab;faahCaminho=url;
       marcar('Som do bonk: usando '+url+' ✔');
+      const b=$('btnTestarBonk');if(b)b.textContent='▶ Ouvir o '+url.split('/').pop();
     }).catch(()=>tentar(i+1));
   };
   tentar(0);
 }
+/* volume do som de interação (bonk): 0 a 200% */
+function ganhoBonk(){
+  const v=S.bonkVol==null?100:S.bonkVol;
+  return Math.max(0,Math.min(2,v/100));
+}
+let faahSrc=null;
 function tocarFaah(pitch){
   let c;
   try{c=ctx||(ctx=new AudioContext())}catch(e){return}
   prepararFaah(c);
   if(c.state==='suspended')c.resume().catch(()=>{});
   const t=c.currentTime;
+  const vol=ganhoBonk();
+  if(vol<=0)return;                       /* mudo: nem tenta tocar */
   if(faahBuf){
     try{
+      if(faahSrc){try{faahSrc.stop()}catch(e){}}   /* não empilha: o novo corta o anterior */
       const src=c.createBufferSource();src.buffer=faahBuf;
-      const g=c.createGain();g.gain.value=.9;
-      src.connect(g);g.connect(c.destination);src.start(t);return;
+      src.playbackRate.value=Math.min(1.6,Math.max(.8,pitch||1));
+      const g=c.createGain();g.gain.value=.9*vol;
+      src.connect(g);g.connect(c.destination);src.start(t);
+      faahSrc=src;src.onended=()=>{if(faahSrc===src)faahSrc=null};
+      return;
     }catch(e){}
   }
   /* --- FAAH de síntese --- */
   const dur=.42*(pitch&&pitch>1?1/Math.sqrt(pitch):1);
   const pr=pitch||1;
-  const out=c.createGain();out.gain.value=.9;out.connect(c.destination);
+  const out=c.createGain();out.gain.value=.9*vol;out.connect(c.destination);
   /* 1) golpe grave (a "pancada" que arranca o faah) */
   const th=c.createOscillator(),tg=c.createGain();
   th.type='sine';th.frequency.setValueAtTime(180,t);
@@ -1397,7 +1439,8 @@ function entrarTeste(){
   $('qualSala').value='2';$('qualSalaBox').hidden=false;
   $('painelHost').hidden=false;$('souHostTag').hidden=false;
   document.documentElement.classList.add('souHost');
-  montarPainelFake();
+  montarPainel(true);            /* painel completo, inclusive volume do bonk */
+  montarPainelFake();            /* ajustes próprios do teste (sem exigir microfone) */
   $('btnTesteSair').hidden=false;
   $('btnTeste').disabled=true;
   status('Sala de teste: os personagens são de mentira. Brinque com o 🔨 Bonk, mutar e remover à vontade.');
@@ -1426,10 +1469,11 @@ function sairTeste(){location.reload()}
 function montarPainelFake(){
   /* painel de som sem exigir microfone/áudio de verdade */
   $('grpMic').hidden=false;$('semMic').hidden=true;
-  barra('barraVol',v=>{S.vol=v;aplicar()});
-  $('fx').onchange=e=>{S.fx=e.target.value};
   $('btnMudo').onclick=()=>{mudo=!mudo;aplicar();status(mudo?'Microfone (fake) silenciado.':'Microfone (fake) ativado.');};
-  $('btnTeste').onclick=()=>{};
+  $('btnOuvido').onclick=()=>{
+    const d=$('dicaNivel');d.className='dica ok';
+    d.textContent='Sala de teste: o som do bonk você ouve no botão "Ouvir o bonk" acima.';
+  };
   $('qualConv').onchange=e=>{S.qConv=+e.target.value;aplicar()};
   $('chkFalarFake').onchange=e=>{TESTE.falar=e.target.checked;
     if(!TESTE.falar)Object.keys(pessoas).forEach(k=>{pessoas[k].fala=false;atualizarLegenda()})};
@@ -1471,6 +1515,14 @@ $('selPersMini').onchange=e=>{CFG.tipo=e.target.value;salvarCfg();if(pessoas.eu)
 $('chkPers').checked=CFG.on;
 $('chkPers').onchange=e=>{CFG.on=e.target.checked;aplicarChamada()};
 $('btnTeste').onclick=entrarTeste;
+/* tenta descobrir o arquivo do FAAH cedo, para o primeiro bonk já sair com ele */
+setTimeout(()=>{
+  try{
+    const c0=ctx||(ctx=new AudioContext());
+    if(c0.state==='suspended')c0.resume().catch(()=>{});
+    prepararFaah(c0);
+  }catch(e){}
+},200);
 $('btnBonkModo').onclick=()=>alternarModoBonk();
 $('palco').addEventListener('click',cliquePalco);
 $('palco').addEventListener('dblclick',ev=>{   /* duplo clique continua funcionando */
