@@ -137,6 +137,16 @@ details.avancado h3{margin-top:12px}
   display:none;padding:2px 8px;font-size:.8rem;font-weight:700;border-radius:999px;cursor:pointer;
   background:#ff5a3c;color:#fff;border:1px solid rgba(255,255,255,.4);box-shadow:0 3px 10px rgba(0,0,0,.5)}
 .pers:hover .botao-bonk,.pers:focus-within .botao-bonk{display:block}
+#btnBonkModo{background:rgba(255,90,60,.16);border-color:rgba(255,90,60,.55);color:#ffb9a8}
+#btnBonkModo.ativo{background:#ff5a3c;color:#fff;box-shadow:0 0 14px rgba(255,90,60,.8);animation:pulsaBonk 1s infinite}
+#chamada.min #btnBonkModo{padding:0 6px;font-size:.72rem}
+#chamada.modo-bonk .pers{cursor:crosshair}
+#chamada.modo-bonk .pers .moldura{outline:2px dashed rgba(255,90,60,.65);outline-offset:2px}
+#chamada.modo-bonk .pers:hover .moldura{outline-style:solid;box-shadow:0 0 18px rgba(255,90,60,.6)}
+#chamada.modo-bonk .pers .botao-bonk{display:none}
+@keyframes pulsaBonk{0%,100%{box-shadow:0 0 10px rgba(255,90,60,.5)}50%{box-shadow:0 0 22px rgba(255,90,60,.95)}}
+.souHost .pers .botao-bonk{display:block;opacity:.9}
+@media(hover:none){.pers .botao-bonk{display:block}}
 #souHostTag{display:inline-flex;align-items:center;gap:5px;font-size:.7rem;letter-spacing:.06em;
   padding:2px 8px;border-radius:999px;background:rgba(90,209,168,.15);color:var(--acc);
   border:1px solid rgba(90,209,168,.5);text-transform:none;margin-left:4px}
@@ -366,7 +376,7 @@ details.avancado h3{margin-top:12px}
   </details>
 
   <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="chkPers" checked> Mostrar personagens fixos na tela</label>
-  <div class="nota">Os personagens ficam presos no canto da tela (como as chamadas do RE4) e não atrapalham o vídeo. No painel: <b>⤡</b> troca de canto, <b>–</b> recolhe e o seletor 🐵/⚔️/🤖 troca seu personagem.</div>
+  <div class="nota">Os personagens ficam presos no canto da tela (como as chamadas do RE4). No painel: <b>🔨 Bonk</b> liga o modo bonk (aí é só clicar em quem quiser boncar), <b>⤡</b> troca de canto, <b>–</b> recolhe e o seletor 🐵/⚔️/🤖 troca seu personagem. Também dá duplo clique no personagem.</div>
 
 <div id="efeitos" class="efeitos" aria-hidden="true"></div>
 <div id="chamada" aria-label="Personagens da sala">
@@ -379,6 +389,7 @@ details.avancado h3{margin-top:12px}
         <option value="barbaro">⚔️</option>
         <option value="robo">🤖</option>
       </select>
+      <button class="ch-btn bonk" id="btnBonkModo" title="Modo bonk: depois clique num personagem">🔨 Bonk</button>
       <button class="ch-btn" id="chMov" title="Mudar de canto" aria-label="Mudar de canto">⤡</button>
       <button class="ch-btn" id="chMin" title="Recolher" aria-label="Recolher">–</button>
     </div>
@@ -743,7 +754,7 @@ function garantir(id,nome,tipo){
       '<span class="batida"></span><span class="estrelas">✨✨✨</span><span class="susto">!</span>'+
       '<button class="botao-bonk" title="Dar um bonk">🔨</button></div>'+
       '<div class="nome"></div><div class="eq"><b></b><b></b><b></b><b></b></div>';
-    el.querySelector('.botao-bonk').onclick=ev=>{ev.stopPropagation();souHost?darBonk(id):0};
+    el.querySelector('.botao-bonk').onclick=ev=>{ev.stopPropagation();darBonk(id)};
     $('palco').appendChild(el);
     const chip=document.createElement('span');chip.className='chip';
     chip.innerHTML='<span class="dot"></span><span class="n"></span>';
@@ -922,11 +933,48 @@ function renderHost(){
     linha.append(nm,bk,mu,pe,rm);
     box.appendChild(linha);
   });
+  if(box.children.length&&!$('painelHost').open){$('painelHost').open=true}   /* abre sozinho na 1ª pessoa */
   if(!box.children.length){
     const v=document.createElement('div');v.className='nota';
     v.textContent='Ninguém entrou ainda — quando alguém entrar, os controles aparecem aqui.';
     box.appendChild(v);
   }
+}
+
+let modoBonk=false,ultimoAlvo=0,ultimoAlvoId='',connAviso=null;
+function darBonk(id){
+  const p=pessoas[id];if(!p)return false;
+  if(p===pessoas.eu){status('Você não pode boncar você mesmo 😄');return false}
+  const agora=Date.now();
+  if(id===ultimoAlvoId&&agora-ultimoAlvo<700)return false;   /* evita bonk duplo no duplo clique */
+  ultimoAlvo=agora;ultimoAlvoId=id;
+  marteloEscolhido=Math.floor(Math.random()*BONK_EMOJI.length);
+  const emoji=BONK_EMOJI[marteloEscolhido];
+  const meuNome=pessoas.eu&&pessoas.eu.nome?pessoas.eu.nome:'alguém';
+  if(souHost){                     /* o anfitrião pode boncar qualquer um (bonk() avisa a sala) */
+    bonk(id,emoji,meuNome);
+    status('Você deu um bonk em '+nomeDe(id)+'! 💥');
+    return true;
+  }
+  if(id==='host'){                 /* convidado só bonca o anfitrião */
+    bonk('host',emoji,meuNome);
+    if(connAviso&&connAviso.open)try{connAviso.send({t:'bonk',alvo:'host',nome:meuNome})}catch(e){}
+    status('Você deu um bonk no anfitrião! 💥');
+    return true;
+  }
+  status('Só o anfitrião pode dar bonk nos outros. Você pode boncar o anfitrião 🔨.',true);
+  return false;
+}
+function alternarModoBonk(){
+  modoBonk=!modoBonk;
+  const c=$('chamada'),b=$('btnBonkModo');
+  c.classList.toggle('modo-bonk',modoBonk);
+  b.classList.toggle('ativo',modoBonk);
+  b.textContent=modoBonk?'🔨 escolha quem':'🔨 Bonk';
+  if(modoBonk)status('Modo bonk ligado: clique no personagem de quem você quer boncar.');
+  else status('Modo bonk desligado.');
+  document.documentElement.classList.toggle('souHost',!!souHost);
+  return modoBonk;
 }
 
 /* ---------- canal de avisos do anfitrião (mudo, bonk, remover) ---------- */
@@ -999,6 +1047,15 @@ function bonk(id,emoji,quem,local){
 }
 function nomeDe(id){const p=pessoas[id];return p&&p.nome?p.nome:'alguém'}
 
+/* clique num personagem: no modo bonk, bonca; fora dele, nada */
+function cliquePalco(ev){
+  const el=ev.target.closest('.pers');
+  if(!el)return;
+  const id=Object.keys(pessoas).find(k=>pessoas[k].el===el);
+  if(!id)return;
+  if(modoBonk){ev.preventDefault();darBonk(id);return}
+}
+
 /* ---------- utilidades ---------- */
 function status(t,err){const s=$('status');s.textContent=t;s.className=err?'erro':''}
 function mostrarSala(host){
@@ -1017,6 +1074,13 @@ $('selPersMini').onchange=e=>{CFG.tipo=e.target.value;salvarCfg();if(pessoas.eu)
 
 $('chkPers').checked=CFG.on;
 $('chkPers').onchange=e=>{CFG.on=e.target.checked;aplicarChamada()};
+$('btnBonkModo').onclick=()=>alternarModoBonk();
+$('palco').addEventListener('click',cliquePalco);
+$('palco').addEventListener('dblclick',ev=>{   /* duplo clique continua funcionando */
+  const el=ev.target.closest('.pers');if(!el)return;
+  const id=Object.keys(pessoas).find(k=>pessoas[k].el===el);
+  if(id)darBonk(id);
+});
 $('chMin').onclick=()=>{CFG.min=!CFG.min;aplicarChamada()};
 $('chMov').onclick=()=>{chPos=(chPos+1)%CH_POS.length;aplicarChamada();
   $('chMov').title='Canto '+['inferior esquerdo','inferior direito','superior esquerdo','superior direito'][chPos]};
@@ -1134,7 +1198,9 @@ $('btnHost').onclick=async()=>{
   const qInicial=String(+$('qual').value);
   $('qualSala').value=['0','1','2','3','4','5'].includes(qInicial)?qInicial:'0';
   $('qualSalaBox').hidden=false;
-  $('painelHost').hidden=false;$('souHostTag').hidden=false;renderHost();
+  $('painelHost').hidden=false;$('souHostTag').hidden=false;
+  document.documentElement.classList.add('souHost');
+  renderHost();
   let qAtual=$('qualSala').value;
   $('qualSala').onchange=()=>{
     const q=Q[+$('qualSala').value];
@@ -1273,6 +1339,7 @@ $('btnJoin').onclick=async()=>{
 
   peer.on('open',()=>{
     const conn=peer.connect('tela-'+codigo,{reliable:true});
+    connAviso=conn;
     const perfil=()=>{if(conn.open)conn.send({t:'perfil',n:nome,c:CFG.tipo,k:chaveAparelho()})};
     conn.on('open',perfil);
     aoMudarPers=perfil;
@@ -1324,18 +1391,6 @@ $('btnJoin').onclick=async()=>{
       if(callTela)try{callTela.close()}catch(e){}
       telaProp=callTela=null;$('btnTela').textContent='Compartilhar minha tela';
     };
-    /* interação engraçada: duplo clique no anfitrião dá um bonk (todo mundo vê) */
-    const bonkHost=()=>{
-      bonk('host','🔨',nome);
-      if(conn.open)try{conn.send({t:'bonk',alvo:'host',nome})}catch(e){}
-      status('Você deu um bonk no anfitrião! 💥');
-    };
-    $('palco').addEventListener('dblclick',ev=>{
-      const el=ev.target.closest('.pers');if(!el)return;
-      if(el===pessoas.eu?.el)return;
-      bonkHost();
-    });
-
     $('btnTela').hidden=false;
     $('btnTela').onclick=async()=>{
       if(callTela){pararTela();status('Você parou de compartilhar a tela.');return}
