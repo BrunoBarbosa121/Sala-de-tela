@@ -217,6 +217,9 @@ details.avancado h3{margin-top:12px}
 #selPersMini{pointer-events:auto;width:auto;padding:0 2px;height:22px;border-radius:3px;font-size:.85rem;
   background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:var(--text);margin:0;letter-spacing:0}
 #palco{display:flex;gap:12px;align-items:flex-end;position:relative;z-index:2}
+/* o painel não bloqueia o vídeo, mas os personagens precisam receber o clique do bonk */
+.pers{pointer-events:auto;cursor:pointer}
+.pers:active{transform:scale(.97)}
 .pers{width:92px;text-align:center;filter:saturate(.45) brightness(.72);opacity:.85;
   transition:width .22s ease,filter .3s ease,opacity .3s ease}
 .pers.fala{width:124px;filter:none;opacity:1}
@@ -287,6 +290,16 @@ details.avancado h3{margin-top:12px}
     <label for="nome" style="margin-top:0">Seu nome (aparece para todo mundo na sala)</label>
     <input id="nome" type="text" maxlength="16" autocomplete="off" placeholder="Ex.: Pedro">
   </div>
+  <section class="card" style="margin-bottom:16px">
+    <h2>🧪 Testar sem ninguém</h2>
+    <div class="nota">Entra numa sala de teste com 3 personagens de mentira (que falam sozinhos) para conferir os botões: bonk, mutar, trocar personagem, mover o painel. Não usa rede nem microfone.</div>
+    <div class="row" style="margin-top:10px">
+      <button id="btnTeste" class="sec" style="margin:0">Entrar na sala de teste</button>
+      <button id="btnTesteSair" class="sec" style="margin:0" hidden>Sair do teste</button>
+      <label class="chk" style="margin:0"><input type="checkbox" id="chkFalarFake" checked> personagens falam sozinhos</label>
+    </div>
+  </section>
+
   <div class="cols">
     <section class="card">
       <h2>Transmitir minha tela</h2>
@@ -707,7 +720,7 @@ function criarCadeia(c,stream){
 }
 const buf=new Float32Array(1024);let aberto=Date.now();
 setInterval(()=>{
-  if(!cad)return;
+  if(!cad||TESTE.on)return;
   cad.an.getFloatTimeDomainData(buf);
   let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
   const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-8);
@@ -813,8 +826,18 @@ function aplicarChamada(){
   try{localStorage.setItem('sdt-chpos',chPos)}catch(e){}
   salvarCfg();
 }
+/* reflete quem está falando (usado também pelo teste) */
+function refletirFala(){
+  Object.keys(pessoas).forEach(id=>{
+    const p=pessoas[id];
+    p.el.classList.toggle('fala',!!p.fala);
+    p.chip.classList.toggle('fala',!!p.fala);
+  });
+  atualizarLegenda();
+}
 setInterval(()=>{
   if(!CFG.on)return;
+  if(TESTE.on)return;            /* na sala de teste quem manda é o simulador */
   let gr=null;
   const agoraFalantes=new Set();
   for(const id in pessoas){
@@ -1056,6 +1079,74 @@ function cliquePalco(ev){
   if(modoBonk){ev.preventDefault();darBonk(id);return}
 }
 
+/* ---------- sala de teste (local, sem rede) ---------- */
+const TESTE={on:false,timer:null,falar:true};
+function entrarTeste(){
+  if(TESTE.on)return;
+  TESTE.on=true;souHost=true;naSala=true;codigoSala='TESTE';
+  CFG.on=true;$('chkPers').checked=true;
+  $('inicio').style.display='none';$('sala').style.display='block';
+  $('audio').style.display='block';
+  $('codeBig').textContent='TESTE';$('codeLbl').textContent='Sala de teste (local)';
+  $('codeTop').querySelector('#btnCopiar').hidden=true;
+  $('qualSala').value='2';$('qualSalaBox').hidden=false;
+  $('painelHost').hidden=false;$('souHostTag').hidden=false;
+  document.documentElement.classList.add('souHost');
+  montarPainelFake();
+  $('btnTesteSair').hidden=false;
+  $('btnTeste').disabled=true;
+  status('Sala de teste: os personagens são de mentira. Brinque com o 🔨 Bonk, mutar e remover à vontade.');
+  aplicarChamada();
+  garantir('eu',(lerNome('Você'))+' (você)',CFG.tipo);
+  garantir('f1','Mono Darios','macaco');
+  garantir('f2','Nina','barbaro');
+  garantir('f3','Téo Robô','robo');
+  pessoas.f2.chave='fake-2';pessoas.f3.chave='fake-3';
+  renderHost();
+  clearInterval(TESTE.timer);
+  let i=0;
+  TESTE.timer=setInterval(()=>{
+    if(!TESTE.on)return;
+    i++;
+    if(TESTE.falar){
+      const ids=['eu','f1','f2','f3'];
+      const id=ids[(i*3)%4];
+      Object.keys(pessoas).forEach(k=>{pessoas[k].fala=(k===id&&TESTE.falar)});
+      if(i%3===0)reagir(id);
+      atualizarLegenda();
+    }
+  },1400);
+}
+function sairTeste(){location.reload()}
+function montarPainelFake(){
+  /* painel de som sem exigir microfone/áudio de verdade */
+  $('grpMic').hidden=false;$('semMic').hidden=true;
+  barra('barraVol',v=>{S.vol=v;aplicar()});
+  $('fx').onchange=e=>{S.fx=e.target.value};
+  $('btnMudo').onclick=()=>{mudo=!mudo;aplicar();status(mudo?'Microfone (fake) silenciado.':'Microfone (fake) ativado.');};
+  $('btnTeste').onclick=()=>{};
+  $('qualConv').onchange=e=>{S.qConv=+e.target.value;aplicar()};
+  $('chkFalarFake').onchange=e=>{TESTE.falar=e.target.checked;
+    if(!TESTE.falar)Object.keys(pessoas).forEach(k=>{pessoas[k].fala=false;atualizarLegenda()})};
+  $('btnTesteSair').onclick=sairTeste;
+  S.vol=S.vol||120;aplicar();
+}
+/* legenda do painel de chamada (usada também no teste) */
+function atualizarLegenda(){
+  const txt=$('chTxt'),ch=$('chamada');
+  if(!txt)return;
+  const quem=Object.keys(pessoas).filter(id=>pessoas[id].fala);
+  Object.keys(pessoas).forEach(id=>{
+    const p=pessoas[id];
+    p.el.classList.toggle('fala',!!p.fala);
+    p.el.style.setProperty('--lvl',p.fala?'0.8':'0.05');
+  });
+  let html;
+  if(quem.length)html='<em>'+esc(pessoas[quem[0]].nome||'Alguém')+'</em> está falando';
+  else html='Silêncio na sala…';
+  if(html!==ch.dataset.txt){ch.dataset.txt=html;txt.innerHTML=html}
+}
+
 /* ---------- utilidades ---------- */
 function status(t,err){const s=$('status');s.textContent=t;s.className=err?'erro':''}
 function mostrarSala(host){
@@ -1074,6 +1165,7 @@ $('selPersMini').onchange=e=>{CFG.tipo=e.target.value;salvarCfg();if(pessoas.eu)
 
 $('chkPers').checked=CFG.on;
 $('chkPers').onchange=e=>{CFG.on=e.target.checked;aplicarChamada()};
+$('btnTeste').onclick=entrarTeste;
 $('btnBonkModo').onclick=()=>alternarModoBonk();
 $('palco').addEventListener('click',cliquePalco);
 $('palco').addEventListener('dblclick',ev=>{   /* duplo clique continua funcionando */
@@ -1198,6 +1290,7 @@ $('btnHost').onclick=async()=>{
   const qInicial=String(+$('qual').value);
   $('qualSala').value=['0','1','2','3','4','5'].includes(qInicial)?qInicial:'0';
   $('qualSalaBox').hidden=false;
+  $('btnTesteSair').hidden=true;
   $('painelHost').hidden=false;$('souHostTag').hidden=false;
   document.documentElement.classList.add('souHost');
   renderHost();
@@ -1752,7 +1845,7 @@ if('BroadcastChannel' in window)try{
   };
 }catch(e){}
 setInterval(()=>{
-  if(!lobby.usar)return;
+  if(!lobby.usar||TESTE.on)return;
   if(naSala)publicarSala();
   if(!lobby.dentro)conectarLista();else pedirLista();
   atualizarCarimbo();
