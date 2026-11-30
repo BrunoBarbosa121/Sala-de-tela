@@ -225,7 +225,7 @@ html.clarão::after{content:"";position:fixed;inset:0;z-index:150;pointer-events
 #chamada.tremor{animation:tremor .4s linear}
 .efeitos.tremor{animation:tremor .4s linear}
 .efeitos.tremor>*{animation-name:none}
-.pers .botao-bonk{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);z-index:5;
+.pers .botao-bonk{display:none;position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);z-index:5;
   display:none;padding:2px 8px;font-size:.8rem;font-weight:700;border-radius:999px;cursor:pointer;
   background:#ff5a3c;color:#fff;border:1px solid rgba(255,255,255,.4);box-shadow:0 3px 10px rgba(0,0,0,.5)}
 .pers:hover .botao-bonk,.pers:focus-within .botao-bonk{display:block}
@@ -610,7 +610,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
 
 /* ---- personagens fixos na tela: painel de "chamada" (estilo RE4) ---- */
 #chamada{position:fixed;left:16px;bottom:16px;z-index:60;display:none;pointer-events:none;
-  max-width:min(94vw,620px);transition:opacity .25s ease,transform .25s ease}
+  width:min(94vw,372px);max-width:min(94vw,372px);transition:opacity .25s ease,transform .25s ease}
 /* os botões da barra Brincar precisam receber o clique (o cartão é só "atravessável") */
 #chamada .ch-frame{pointer-events:auto}
 #chamada.on{display:block}
@@ -628,23 +628,42 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
   opacity:.45;mix-blend-mode:overlay}
 .ch-frame::after{content:"";position:absolute;left:-1px;top:-1px;width:26px;height:26px;pointer-events:none;
   border-left:2px solid var(--acc);border-top:2px solid var(--acc);opacity:.75}
-.ch-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;position:relative;z-index:2;
-  font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
+.ch-top{display:flex;align-items:center;gap:7px;margin-bottom:7px;position:relative;z-index:2;
+  font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
 .ch-top .pt{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);animation:pt 1.6s infinite}
-.ch-cnt{margin-left:auto;color:var(--mute);letter-spacing:.08em}
+.ch-top .ch-tit{font-weight:800}
+#souHostTag{font-size:.9rem;letter-spacing:0}
+.ch-cnt{color:var(--mute);letter-spacing:.06em;font-weight:700}
+.ch-acoes{margin-left:auto;display:flex;gap:3px}
+.ch-ic{pointer-events:auto;margin:0;padding:0;width:24px;height:22px;line-height:1;font-size:.82rem;
+  border-radius:4px;background:rgba(255,255,255,.06);color:var(--text);
+  border:1px solid rgba(255,255,255,.12);cursor:pointer}
+.ch-ic:hover{background:rgba(90,209,168,.18);border-color:rgba(90,209,168,.5)}
+.ch-ic.on{background:rgba(90,209,168,.28);border-color:var(--acc);color:#d8fff1}
+/* barra de brincadeiras em ícones, uma linha só */
+#chBar{display:flex;gap:5px;margin-top:7px;position:relative;z-index:2}
+.ch-p{pointer-events:auto;margin:0;flex:1 1 0;height:30px;padding:0;font-size:1rem;line-height:1;
+  border-radius:6px;background:rgba(255,255,255,.05);color:var(--text);
+  border:1px solid rgba(255,255,255,.1);cursor:pointer;transition:background .15s,border-color .15s}
+.ch-p:hover{background:rgba(255,209,102,.16);border-color:rgba(255,209,102,.5)}
+.ch-p:active{transform:scale(.94)}
+.ch-p.on{background:rgba(255,209,102,.24);border-color:#ffd166}
+#poderes.poderes-na-chamada{margin-top:6px;border-color:rgba(255,255,255,.12);background:rgba(0,0,0,.25)}
+#poderes.poderes-na-chamada[hidden]{display:none}
+#poderes.poderes-na-chamada .pod-btn{padding:5px 8px;font-size:.74rem}
+#poderes[hidden]{display:none!important}
+#chamada.min #chBar,#chamada.min #poderes{display:none}
 .ch-btn{pointer-events:auto;margin:0;padding:0 8px;height:22px;line-height:1;font-size:.9rem;font-weight:700;
   border-radius:3px;background:rgba(255,255,255,.07);color:var(--text);
   border:1px solid rgba(255,255,255,.14);cursor:pointer}
 .ch-btn:hover{background:rgba(90,209,168,.18)}
-#selPersMini{pointer-events:auto;width:auto;padding:0 2px;height:22px;border-radius:3px;font-size:.85rem;
-  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:var(--text);margin:0;letter-spacing:0}
-#palco{display:flex;gap:12px;align-items:flex-end;position:relative;z-index:2}
+#palco{display:flex;gap:8px;align-items:flex-end;position:relative;z-index:2;flex-wrap:wrap}
 /* o painel não bloqueia o vídeo, mas os personagens precisam receber o clique do bonk */
 .pers{pointer-events:auto;cursor:pointer}
 .pers:active{transform:scale(.97)}
-.pers{width:92px;text-align:center;filter:saturate(.45) brightness(.72);opacity:.85;
+.pers{width:70px;text-align:center;filter:saturate(.45) brightness(.72);opacity:.85;
   transition:width .22s ease,filter .3s ease,opacity .3s ease}
-.pers.fala{width:124px;filter:none;opacity:1}
+.pers.fala{width:96px;filter:none;opacity:1}
 .pers .moldura{position:relative;padding:3px;border-radius:3px;border:1px solid rgba(255,255,255,.13);
   background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.3));transition:border-color .2s,box-shadow .2s,transform .3s}
 .pers.fala .moldura{border-color:rgba(90,209,168,.65);
@@ -657,7 +676,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
 .moldura i:nth-child(4){bottom:-1px;right:-1px;border-left:0;border-top:0}
 .pers .in{transition:transform .15s;transform-origin:50% 100%}
 .pers svg{width:100%;height:auto;display:block}
-.pers .nome{font-size:.68rem;color:var(--mute);margin-top:4px;letter-spacing:.08em;text-transform:uppercase;
+.pers .nome{font-size:.6rem;color:var(--mute);margin-top:4px;letter-spacing:.08em;text-transform:uppercase;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pers.fala .nome{color:var(--acc);font-weight:700}
 .pers .eq{display:flex;gap:2px;justify-content:center;align-items:flex-end;height:9px;margin-top:2px;opacity:0;transition:opacity .2s}
@@ -929,29 +948,35 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
 <div id="chamada" aria-label="Personagens da sala">
   <div class="ch-frame">
     <div class="ch-top">
-      <span class="pt"></span><span>Chamada</span><span id="souHostTag" hidden>👑 anfitrião</span>
+      <span class="pt"></span><span class="ch-tit">Chamada</span><span id="souHostTag" hidden>👑</span>
       <span class="ch-cnt"><b id="qtd2">0</b></span>
-      <select id="selPersMini" title="Meu personagem" aria-label="Meu personagem">
-        <option value="macaco">🐵</option>
-        <option value="barbaro">⚔️</option>
-        <option value="robo">🤖</option>
-      </select>
-      <button class="ch-btn bonk" id="btnBonkModo" title="Modo bonk: depois clique num personagem">🔨 Bonk</button>
-      <button class="ch-btn" id="chMov" title="Mudar de canto" aria-label="Mudar de canto">⤡</button>
-      <button class="ch-btn" id="chMin" title="Recolher" aria-label="Recolher">–</button>
+      <span class="ch-acoes">
+        <button class="ch-ic" id="chPers" title="Trocar meu personagem">🐵</button>
+        <button class="ch-ic" id="btnBonkModo" title="Modo bonk: clique num personagem">🔨</button>
+        <button class="ch-ic" id="chMov" title="Mudar de canto">⤡</button>
+        <button class="ch-ic" id="chMin" title="Recolher">–</button>
+      </span>
     </div>
     <div id="palco"></div>
     <div class="ch-sub"><span id="chTxt">Silêncio na sala…</span></div>
-<div id="poderes" class="poderes-na-chamada" aria-label="Brincadeiras da sala">
-  <span class="pod-tag">Brincar:</span>
-  <button class="pod-btn" id="podGrito" title="Ouvir o grito (ay ayy ayy)">😱 Grito</button>
-  <button class="pod-btn" id="podFaah" title="Ouvir o faah">💥 Faah</button>
-  <button class="pod-btn" id="podHonra" title="Tocar o Song of Honor na sala (5 segundos)">🎵 Song of Honor</button>
-  <button class="pod-btn" data-pod="lol" title="Duelo 1v1 contra alguém da sala">⚔️ Duelo 1v1</button>
-  <button class="pod-btn" id="podIA" title="Conversar com a IA do site (aperte / no teclado)">🤖 IA</button>
-  <span class="pod-tag" id="podPontos">0</span>
-  <div id="adminPoderes" hidden aria-label="Poderes do administrador"></div>
-</div>
+    <div id="chBar">
+      <button class="ch-p" id="chMais" title="Mais brincadeiras">⋯</button>
+      <button class="ch-p" id="podGrito" title="Grito (ay ayy ayy)">😱</button>
+      <button class="ch-p" id="podFaah" title="Faah">💥</button>
+      <button class="ch-p" id="podHonra" title="Song of Honor (5 s)">🎵</button>
+      <button class="ch-p" data-pod="lol" title="Duelo 1v1">⚔️</button>
+      <button class="ch-p" id="podIA" title="Conversar com a IA">🤖</button>
+    </div>
+    <div id="poderes" class="poderes-na-chamada" aria-label="Brincadeiras da sala">
+      <span class="pod-tag" id="podPontos">0</span>
+      <span class="pod-tag">Mais:</span>
+      <button class="pod-btn" data-pod="chuva" title="Chuva no personagem">🌧️ Chuva</button>
+      <button class="pod-btn" data-pod="pulo" title="Pulo">🐒 Pulo</button>
+      <button class="pod-btn" data-pod="zumbi" title="Vira zumbi">🧟 Zumbi</button>
+      <button class="pod-btn" data-pod="apaixonado" title="Apaixonado">💘 Paixão</button>
+      <button class="pod-btn" data-pod="bolhas" title="Bolhas">🫧 Bolhas</button>
+      <div id="adminPoderes" hidden aria-label="Poderes do administrador"></div>
+    </div>
   </div>
 </div>
 </section>
@@ -1107,6 +1132,7 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
         <button class="sec mini" id="btnAutoAnalisar" style="margin:0">🔍 Analisar agora</button>
         <button class="sec mini" id="btnAutoCorrigir" style="margin:0">🛠️ Corrigir sozinho</button>
       </div>
+      <div class="dica-curta" id="autoRevisao">Revisando sozinho…</div>
     </div>
     <div class="cartao">
       <div class="cartao-topo"><b>Volume automático</b><span class="sep" id="autoNivel">—</span></div>
@@ -2739,6 +2765,14 @@ function cutucar(id){
 function aplicarPoderes(){
   const b=$('poderes');if(!b)return;
   b.classList.toggle('on',!!naSala);
+  /* a fileira "Mais" nasce fechada; o ⋯ abre. Com admin ligado, ela abre
+     sozinha para os poderes ficarem à mão. */
+  try{
+    const admAgora=!!ADMIN.on;
+    const abrir=admAgora?true:(b.dataset.iniciada?b.hidden:false);
+    b.dataset.iniciada='1';
+    alternarMais(abrir);
+  }catch(e){}
   ligarBotoesBrincar();
   const el=$('podPontos');if(el)el.textContent=PT.n+' pts';
   let adm=false;try{adm=!!ADMIN.on}catch(e){}
@@ -2890,11 +2924,12 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-18';
+const VERSAO='2026.11.30-19';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
+  ['2026.11.30-19','📐 a chamada ficou compacta (372 px): cabeçalho em ícones, brincadeiras numa linha só e o resto no ⋯ · 🧹 painel do dono sem fila de testes (só online, analisar, mural e encerrar) · 🤖 o teste do site agora roda SOZINHO de tempos em tempos, conserta o que acha e mostra o resultado na aba Auto · 🐵 o personagem troca no botão do cabeçalho · versão 2026.11.30-19'],
   ['2026.11.30-18','🎨 layout novo: o painel Som virou 4 abas (Voz · Sons · Quem está online · Auto) com cartões e muito menos texto · 🔊 volume automático: cada voz é medida e nivelada na hora (e um limitador impede grito estourado) · 🟢 aba "Quem está online" só para o dono, com IP público, aparelho e salas · 🤖 auto analisador do site: acha o defeito, conserta o que dá e revisa a cada minuto · 🗣️ a IA fala certo (voz pt-BR, sem ler emoji, com pausa) · ⚡ efeitos agora aparecem na frente de tudo e o botão Grito não dispara mais brincadeira aleatória'],
   ['2026.11.30-17','🕒 a sala continua na lista por 3 MINUTOS depois que o anfitrião sai — quem não responde fica como "online, sem resposta" com o tempo que falta · 🤖 IA que conversa (Zé da Sala): roda no próprio navegador, sem chave e sem internet, entende o assunto, conta piada, faz conta e responde em voz alta · 🔁 botão "Testar 50x seguidas" roda o teste do site inteiro 50 vezes'],
   ['2026.11.30-16','🧩 uma lista só: poderes do admin mesclados na barra Brincar, sem opção repetida · 🔒 entrar na sala não dá admin (só xdxd ou quem foi coroado — vale até para o "MONO DARIUS") · 😵‍💫 chapado agora mexe na VOZ de quem fala (eco + tremido + abafado), não é mais zumbido de fundo'],
@@ -3136,7 +3171,8 @@ function montarPainelTecnico(){
   const bt=(txt,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;
     b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();try{fn()}catch(e){registrar('erro: '+e.message)}};
     acoes.appendChild(b);return b};
-  bt('📊 Atualizar',()=>{atualizarPainelTecnico();registrar('números atualizados')});
+  /* o painel é do dia a dia: nada de fila de botões de teste.
+     Os testes rodam sozinhos (ver revisarSozinho) e ficam na aba 🤖 Auto. */
   bt('🟢 Quem está online',()=>{
     try{irParaAba('online');montarOnline();onlinePreparar(true)}catch(e){registrar('online: '+e.message)}
   });
@@ -3147,31 +3183,12 @@ function montarPainelTecnico(){
     try{pararLobby()}catch(e){}
     setTimeout(()=>{try{ligarLobby();registrar('mural reiniciado')}catch(e){}},400);
   });
-  bt('🧪 Entrar na sala de teste',()=>{try{$('btnTeste').click();registrar('sala de teste')}catch(e){}});
-  bt('🚪 Forçar todo mundo a sair',()=>{
+  bt('🚪 Encerrar a sala',()=>{
     if(!naSala)return registrar('você não está numa sala');
     try{avisar({t:'morreu',motivo:'O dono do site encerrou a sala.'})}catch(e){}
     registrar('aviso de encerramento enviado');
     setTimeout(()=>{try{encerrarTudo('Sala encerrada pelo admin.')}catch(e){}},700);
   });
-  bt('💥 Testar todos os áudios',()=>{
-    try{somPronto()}catch(e){}
-    ['grito','faaah','honra'].forEach(n=>carregarAudio(n));
-    tocarInteracao('grito',{vol:.9,pitch:1.04,dur:1.4});
-    setTimeout(()=>tocarInteracao('faaah',{vol:.85,dur:1}),1200);
-    setTimeout(()=>tocarInteracao('honra',{dur:5,pitch:1.35,vol:.85,bus:'tema'}),2100);
-    setTimeout(()=>{try{lolSom(520,.15)}catch(e){}},7300);
-    registrar('teste dos 4 áudios (grito, faah, tema, duelo)');
-  });
-  bt('🎬 Testar o site inteiro',()=>{
-    registrar('rodando o teste automático…');
-    try{rodarTesteSite().catch(e=>registrar('teste falhou: '+e.message))}catch(e){registrar('teste falhou: '+e.message)}
-  });
-  bt('🔁 Testar 50x seguidas',()=>{
-    registrar('rodando '+50+' rodadas do teste do site…');
-    try{rodarTesteRepeticoes(50).catch(e=>registrar('teste 50x falhou: '+e.message))}catch(e){registrar('teste 50x falhou: '+e.message)}
-  });
-  bt('🗑️ Limpar registro',()=>{REG.length=0;const el=document.getElementById('regAdmin');if(el)el.textContent=''});
   atualizarPainelTecnico();
   registrar('painel aberto');
   clearInterval(window.__ptTimer);
@@ -3208,7 +3225,7 @@ function atualizarPainelTecnico(){
   g.innerHTML=itens.map(([k,v])=>'<span class="pt-item">'+k+' <b>'+esc(String(v))+'</b></span>').join('');
 }
 /* ---------- TESTE AUTOMÁTICO DO SITE (roda no navegador) ----------
-   Abre o painel do admin e clica em "🎬 Testar o site inteiro": ele exercita
+   Roda sozinho (ver REVISAO) e também na aba 🤖 Auto: ele exercita
    as partes (interface, áudio, mural, duelo, poderes) e mostra o resultado.
    Nada é enviado para fora — é só para você ver o que está de pé. */
 const CASOS=[
@@ -3462,10 +3479,10 @@ function analisarSite(){
     medida?(somOk?('medido: pico '+(Math.round((medida.pico||0)*100)/100)+' em '+(medida.ctx||'?')):(medida.motivo||'nada audível')):
       'medindo o som do site…',
     somOk?null:()=>{if(!somOk)medirSomAgora();return 'medi de novo agora (veja o resultado na próxima análise)'});
-  const autook=AUTO.canal.size>=0&&typeof medirAuto==='function';
-  add('auto','Volume automático','áudio',!!AUTO.ligado||!naSala,
-    AUTO.ligado?('nivelando '+AUTO.canal.size+' voz(es)'):'desligado (você desmarcou)',
-    (!AUTO.ligado&&naSala)?()=>{AUTO.ligado=true;const c=document.getElementById('chkAutoVol');if(c)c.checked=true;return 'volume automático religado'}:null);
+  /* o volume automático é do site: se estiver desligado, é defeito a corrigir */
+  add('auto','Volume automático','áudio',!!AUTO.ligado,
+    AUTO.ligado?('nivelando '+AUTO.canal.size+' voz(es)'):'desligado',
+    !AUTO.ligado?()=>{AUTO.ligado=true;const c=document.getElementById('chkAutoVol');if(c)c.checked=true;return 'volume automático religado'}:null);
   /* --- 3) rede / sala --- */
   const semPeer=!window.Peer;
   add('peer','Canal das chamadas','rede',!semPeer,semPeer?'a biblioteca de chamadas não carregou':'PeerJS carregado',null);
@@ -3516,6 +3533,18 @@ function analisarSite(){
   AUTO_SITE.rodando=false;
   return {itens,ruins,avisos};
 }
+function desenharRevisao(){
+  const el=document.getElementById('autoRevisao');if(!el)return;
+  const falta=Math.max(0,REVISAO.ritmo-(Date.now()-(REVISAO.ultima||0)));
+  const min=Math.ceil(falta/60000);
+  const u=REVISAO.ultimo||{};
+  el.textContent=((u.total&&u.ok===u.total)?'✅ ':'· ')+
+    'revisão sozinha: '+(REVISAO.voltas?REVISAO.voltas+' volta(s)':'começando')+
+    (u.total?(' · última '+u.ok+'/'+u.total):'')+
+    (REVISAO.falhas.length?(' · '+REVISAO.falhas.length+' com falha'):'')+
+    ' · próxima em '+(min<=1?'1 min':min+' min');
+  el.style.color=REVISAO.falhas.length?'#ffd166':'#8aa0b5';
+}
 function desenharAutoSite(){
   const box=document.getElementById('autoTecnico');if(!box)return;
   const itens=AUTO_SITE.itens;
@@ -3526,6 +3555,7 @@ function desenharAutoSite(){
     return '<div class="au-item '+i.estado+'"><span class="estado">'+ic+'</span><span><b>'+esc(i.titulo)+'</b>'+
       (i.detalhe?'<br><span style="color:#8aa0b5">'+esc(i.detalhe)+'</span>':'')+'</span></div>';
   }).join('');
+  try{desenharRevisao()}catch(e){}
   const q=document.getElementById('autoQuando');
   if(q){
     const ruins=itens.filter(i=>i.estado==='ruim').length;
@@ -3561,6 +3591,7 @@ try{setTimeout(()=>{try{medirSomAgora()}catch(e){}},6000)}catch(e){}
 try{
   setTimeout(()=>{try{analisarSite()}catch(e){}},1800);
   setInterval(()=>{try{analisarSite()}catch(e){}},60000);
+  setInterval(()=>{try{desenharRevisao()}catch(e){}},20000);
   const b1=document.getElementById('btnAutoAnalisar');
   if(b1)b1.onclick=e=>{e.preventDefault();analisarSite();status('🤖 análise atualizada.');};
   const b2=document.getElementById('btnAutoCorrigir');
@@ -3941,7 +3972,7 @@ try{
   if('speechSynthesis' in window)try{speechSynthesis.getVoices()}catch(e){}
 }catch(e){}
 
-/* ---------- TESTE REPETIDO (o pedido: "testa o 50x") ----------
+/* ---------- TESTE REPETIDO (50x, usado pela revisão sozinha) ----------
    Roda o teste do site 50 vezes seguidas, de verdade, e vai somando. Mostra
    cada rodada, o total e a lista de falhas; no fim dá o veredito. */
 const TESTE_REP={ativo:false,n:50,i:0,soma:0,falhas:[],cancelar:false};
@@ -4135,6 +4166,71 @@ async function onlinePreparar(forcar){
   try{montarOnline()}catch(e){}
   return ONL.ip;
 }
+
+/* ======================================================================
+   REVISÃO SOZINHA — o teste do site roda por conta própria
+   Ninguém precisa apertar "testar 50x": de tempos em tempos o próprio site
+   roda a bateria curta (CASOS), confere o som de verdade, conserta o que dá
+   e guarda o resultado. Se algo falhar, ele avisa e tenta de novo.
+   Só o dono vê esses números (aba 🤖 Auto); os outros nem percebem.
+   ====================================================================== */
+const REVISAO={
+  ativa:true,
+  ritmo:6*60*1000,        /* revisão leve a cada 6 min */
+  ritmoPesado:25*60*1000, /* bateria completa (50x) a cada 25 min */
+  ultima:0,ultimaPesada:0,rodando:false,
+  ok:0,total:0,falhas:[],voltas:0,ultimo:{ok:0,total:0}
+};
+function revisarSozinho(pesado){
+  if(REVISAO.rodando)return;
+  if(document.hidden&&!pesado)return;      /* aba escondida: não gasta à toa */
+  REVISAO.rodando=true;
+  const hora=new Date().toLocaleTimeString('pt-BR');
+  try{
+    if(pesado){
+      rodarTesteRepeticoes(50).then(r=>{
+        REVISAO.ultimaPesada=Date.now();REVISAO.voltas++;
+        REVISAO.ultimo={ok:r.ok,total:r.total};
+        REVISAO.ok+=r.ok;REVISAO.total+=r.total;
+        if(r.falhas.length)REVISAO.falhas.push({quando:hora,falhas:r.falhas.slice(0,3)});
+        REVISAO.falhas=REVISAO.falhas.slice(-5);
+        try{dicaAdmin(r.ok===r.total?('🤖 revisão completa: tudo certo ('+r.total+' checagens)'):('🤖 revisão achou '+(r.total-r.ok)+' falha(s)'),4000)}catch(e){}
+        REVISAO.rodando=false;
+        try{analisarSite()}catch(e){}
+      }).catch(()=>{REVISAO.rodando=false});
+    }else{
+      rodarTesteSite().then(ok=>{
+        const total=(typeof CASOS!=='undefined')?CASOS.length:0;
+        REVISAO.ultima=Date.now();REVISAO.voltas++;
+        REVISAO.ultimo={ok,total};
+        REVISAO.ok+=ok;REVISAO.total+=total;
+        if(ok<total)REVISAO.falhas.push({quando:hora,falhas:[ok+'/'+total]});
+        REVISAO.falhas=REVISAO.falhas.slice(-5);
+        REVISAO.rodando=false;
+        /* achou defeito? tenta o conserto automático na hora */
+        if(ok<total)try{corrigirSite()}catch(e){}
+        try{analisarSite()}catch(e){}
+      }).catch(()=>{REVISAO.rodando=false});
+    }
+  }catch(e){REVISAO.rodando=false}
+}
+/* liga: primeira revisão 40 s depois de abrir, depois no ritmo */
+try{
+  setTimeout(()=>{try{revisarSozinho(false)}catch(e){}},40000);
+  setInterval(()=>{try{revisarSozinho(false)}catch(e){}},REVISAO.ritmo);
+  setInterval(()=>{try{revisarSozinho(true)}catch(e){}},REVISAO.ritmoPesado);
+  /* a bateria completa só começa com admin ligado: os testes internos mexem
+     em poder, aba e painel do dono */
+  setInterval(()=>{
+    try{
+      if(!ADMIN.on)return;
+      if(Date.now()-(REVISAO.ultimaPesada||0)>REVISAO.ritmoPesado)revisarSozinho(true);
+    }catch(e){}
+  },60000);
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&Date.now()-(REVISAO.ultima||0)>REVISAO.ritmo)try{revisarSozinho(false)}catch(e){}
+  });
+}catch(e){}
 
 /* ======================================================================
    GRAVADOR DE SOM PARA OS TESTES (mede o que o site realmente toca)
@@ -4769,8 +4865,24 @@ function lerNome(padrao){
 }
 if(!CHARS[CFG.tipo])CFG.tipo='macaco';
 let aoMudarPers=()=>{},aoMudarQual=()=>{};
-$('selPersMini').value=CFG.tipo;
-$('selPersMini').onchange=e=>{CFG.tipo=e.target.value;salvarCfg();if(pessoas.eu)garantir('eu',null,CFG.tipo);aoMudarPers()};
+/* o personagem agora é o botão 🐵 do cabeçalho: cada toque troca o bicho
+   (mouse → machado → robô), sem seletor ocupando espaço */
+const PERS_EMOJI={macaco:'🐵',barbaro:'⚔️',robo:'🤖'};
+const PERS_ORDEM=['macaco','barbaro','robo'];
+function pintarBotaoPers(){
+  const b=$('chPers');
+  if(b){b.textContent=PERS_EMOJI[CFG.tipo]||'🐵';b.title='Meu personagem: '+(CFG.tipo==='macaco'?'macaco':CFG.tipo==='barbaro'?'bárbaro':'robô')+' (clique para trocar)'}
+}
+if($('chPers'))$('chPers').onclick=ev=>{
+  ev.stopPropagation();
+  const i=PERS_ORDEM.indexOf(CFG.tipo);
+  CFG.tipo=PERS_ORDEM[(i+1)%PERS_ORDEM.length];
+  salvarCfg();pintarBotaoPers();
+  if(pessoas.eu)garantir('eu',null,CFG.tipo);
+  try{aoMudarPers()}catch(e){}
+  status('Seu personagem agora é '+CFG.tipo+'.');
+};
+pintarBotaoPers();
 
 $('chkPers').checked=CFG.on;
 $('chkPers').onchange=e=>{CFG.on=e.target.checked;aplicarChamada()};
@@ -4801,6 +4913,17 @@ $('palco').addEventListener('dblclick',ev=>{   /* duplo clique continua funciona
   if(id&&Date.now()-ultimoAlvo>200)darBonk(id);
 });
 $('chMin').onclick=()=>{CFG.min=!CFG.min;aplicarChamada()};
+/* o botão ⋯ abre/fecha a fileira "Mais" (brincadeiras extras) */
+function alternarMais(forcar){
+  const b=$('poderes'),m=$('chMais');
+  if(!b)return;
+  const abrir=(forcar===undefined)?b.hidden:!!forcar;
+  b.hidden=!abrir;
+  b.style.display=abrir?'':'none';   /* a fileira .on não pode vencer o escondido */
+  if(m){m.classList.toggle('on',abrir);m.title=abrir?'Fechar as brincadeiras extras':'Mais brincadeiras'}
+}
+if($('chMais'))$('chMais').onclick=ev=>{ev.stopPropagation();alternarMais()};
+try{alternarMais(false)}catch(e){}
 $('chMov').onclick=()=>{chPos=(chPos+1)%CH_POS.length;aplicarChamada();
   $('chMov').title='Canto '+['inferior esquerdo','inferior direito','superior esquerdo','superior direito'][chPos]};
 aplicarChamada();
@@ -6084,7 +6207,7 @@ $('btnJoin').onclick=async()=>{
         return;
       }
       if(d.t==='pers'&&d.k===chaveAparelho()&&CHARS[d.tipo]){
-        CFG.tipo=d.tipo;salvarCfg();$('selPersMini').value=d.tipo;
+        CFG.tipo=d.tipo;salvarCfg();try{pintarBotaoPers()}catch(e){}
         if(pessoas.eu)garantir('eu',null,d.tipo);
         status('O anfitrião mudou seu personagem para '+d.tipo+'.');
         return;
