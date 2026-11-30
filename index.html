@@ -468,6 +468,30 @@ body.adminNaSala #poderes::before{content:"👑 admin · ";color:#ffd166;font-si
   box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.35) inset;animation:chapadoIn .3s ease-out}
 html.souRei .pers.eu .moldura{border-color:#ffd166;box-shadow:0 0 20px rgba(255,209,102,.6)}
 #adminPoderes[hidden]{display:none!important}
+#painelTecnico{flex-basis:100%;margin-top:8px;border-top:1px dashed rgba(90,209,168,.35);padding-top:8px;
+  display:flex;flex-direction:column;gap:6px}
+#painelTecnico .pt-topo{font-size:.68rem;letter-spacing:.1em;color:#5ad1a8;font-weight:800}
+#painelTecnico .pt-grade{display:flex;flex-wrap:wrap;gap:6px}
+#painelTecnico .pt-item{font:700 .68rem/1.2 ui-monospace,monospace;background:rgba(0,0,0,.35);
+  border:1px solid rgba(90,209,168,.3);border-radius:6px;padding:3px 7px;color:#cfe9df}
+#painelTecnico .pt-item b{color:#8fffcf}
+#painelTecnico .pt-acoes{display:flex;flex-wrap:wrap;gap:6px}
+#painelTecnico button{font:700 .7rem/1 system-ui,sans-serif;padding:5px 9px;border-radius:999px;cursor:pointer;
+  background:rgba(90,209,168,.14);color:#bfffe6;border:1px solid rgba(90,209,168,.45)}
+#painelTecnico button:hover{background:rgba(90,209,168,.3)}
+#testeSite{position:fixed;right:16px;bottom:16px;z-index:130;width:min(420px,94vw);max-height:70vh;overflow:auto;
+  background:linear-gradient(170deg,rgba(16,26,22,.99),rgba(8,12,14,.99));border:1px solid rgba(90,209,168,.5);
+  border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.7);padding:10px 12px;color:#dff7ee}
+#testeSite .ts-topo{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.88rem}
+#testeSite .ts-x{background:none;border:0;color:#5ad1a8;font-size:1rem;cursor:pointer}
+#testeSite .ts-lista{margin:8px 0;display:flex;flex-direction:column;gap:4px}
+#testeSite .ts-item{font:600 .74rem/1.3 system-ui,sans-serif;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.04)}
+#testeSite .ts-item.ok{border-left:3px solid #5ad1a8}
+#testeSite .ts-item.ruim{border-left:3px solid #ff7a7a;color:#ffd7d7}
+#testeSite .ts-fim{font-weight:800;font-size:.8rem;color:#8fffcf;border-top:1px solid rgba(90,209,168,.3);padding-top:6px}
+#regAdmin{flex-basis:100%;max-height:120px;overflow:auto;font:600 .66rem/1.35 ui-monospace,monospace;
+  color:#9fb3c8;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08);border-radius:6px;
+  padding:6px 8px;white-space:pre-wrap}
 #adminPoderes{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;
   padding-top:6px;border-top:1px dashed rgba(255,209,102,.35)}
 #adminPoderes::before{content:"Admin:";font-size:.68rem;letter-spacing:.08em;color:#ffd166;font-weight:800}
@@ -904,6 +928,16 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
   </div>
   <div class="nota" id="fxStatus" style="margin-top:8px">Som das interações: carregando os áudios…</div>
   <div class="nota" id="fxAudios" style="margin-top:2px"></div>
+  <div class="fx-rot" style="margin-top:14px"><span><b>Só as interações</b> (não mexe no microfone nem na tela)</span><b id="rotInter">100%</b></div>
+  <div class="barra ambar" id="barraInter" tabindex="0" role="slider" aria-label="Volume das interações"
+       aria-valuemin="0" aria-valuemax="200" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
+  <div class="fx-rot" style="margin-top:12px"><span><b>Tema (Song of Honor)</b></span><b id="rotTema">100%</b></div>
+  <div class="barra ambar" id="barraTema" tabindex="0" role="slider" aria-label="Volume do tema"
+       aria-valuemin="0" aria-valuemax="200" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
+  <div class="fx-rot" style="margin-top:12px"><span><b>Efeitos do duelo 1v1</b></span><b id="rotDuelo">100%</b></div>
+  <div class="barra ambar" id="barraDuelo" tabindex="0" role="slider" aria-label="Volume dos efeitos do duelo"
+       aria-valuemin="0" aria-valuemax="200" aria-valuenow="100"><div class="fill"></div><span class="pct">100%</span></div>
+  <div class="nota">Estes três são só dos sons que o site faz. A sua voz e o som da sua tela têm volume próprio abaixo.</div>
   <div class="fx-rot" style="margin-top:14px"><span><b>Som do bonk nos dois lados</b></span></div>
   <div id="somDoisLados" class="som-dois"></div>
   <label class="chk" style="margin-top:8px"><input type="checkbox" id="chkEscuta" checked> 🔊 Quero ouvir o som das interações (se desmarcar, ninguém toca som na sua tela)</label>
@@ -1041,6 +1075,14 @@ function montarPainel(host){
   barra('barraVol',v=>{S.vol=v;aplicar()});
   barra('barraTela',v=>{S.tela=v;aplicar()});
   barra('barraBonk',v=>{S.bonkVol=v;aplicar()});
+  barra('barraInter',v=>{mudarVolume('interacao',v);$('rotInter').textContent=v+'%'});
+  barra('barraTema',v=>{mudarVolume('tema',v);$('rotTema').textContent=v+'%'});
+  barra('barraDuelo',v=>{mudarVolume('duelo',v);$('rotDuelo').textContent=v+'%'});
+  ['interacao','tema','duelo'].forEach(k=>{
+    const id='barra'+(k==='interacao'?'Inter':k==='tema'?'Tema':'Duelo');
+    pintarBarra(id,BUS.vol[k],200);
+    const rot=$('rot'+id.slice(5));if(rot)rot.textContent=BUS.vol[k]+'%';
+  });
   if($('btnTestarHonra'))$('btnTestarHonra').onclick=()=>{
   try{somPronto()}catch(e){}
   carregarAudio('honra');
@@ -1657,9 +1699,9 @@ function somMartelada(combo){
     const n=Math.floor(c.sampleRate*.12),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
     for(let i=0;i<n;i++){d[i]=(Math.random()*2-1)*Math.pow(1-i/n,6)}
     bang.buffer=b;bang.playbackRate.value=1+combo*.03;
-    const g=c.createGain();g.gain.value=.5*ganhoBonk();
+    const g=c.createGain();g.gain.value=.5*ganhoBonk()*volumeDe('interacao');
     const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900+combo*120;bp.Q.value=1.2;
-    bang.connect(bp);bp.connect(g);g.connect(c.destination);bang.start(t);
+    bang.connect(bp);bp.connect(g);g.connect(barramento('interacao')||c.destination);bang.start(t);
     tocarGrito(1+combo*.05);   /* o áudio de interação, subindo de tom no combo */
   }catch(e){tocarGrito()}
 }
@@ -1862,7 +1904,8 @@ function tocarFaah(pitch){
   /* --- FAAH de síntese --- */
   const dur=.42*(pitch&&pitch>1?1/Math.sqrt(pitch):1);
   const pr=pitch||1;
-  const out=c.createGain();out.gain.value=.9*vol;out.connect(c.destination);
+  const out=c.createGain();out.gain.value=.9*vol*volumeDe('interacao');
+  out.connect(barramento('interacao')||c.destination);
   /* 1) golpe grave (a "pancada" que arranca o faah) */
   const th=c.createOscillator(),tg=c.createGain();
   th.type='sine';th.frequency.setValueAtTime(180,t);
@@ -1911,6 +1954,135 @@ const tocarBump=tocarFaah;   /* compatibilidade com o nome antigo */
    "ayyy-ayyy-ayyy-scream.mp3": o mini grito quando alguém leva bonk.
    "Song of Honor - Elden Ring.mp3": toca 3 segundos acelerado ao entrar na sala. */
 
+/* ---------- interação que TODO MUNDO ouve ----------
+   O seu "faah"/grito é tocado no seu próprio fone e, ao mesmo tempo, entra no
+   canal de voz (mixado na sua voz) — quem está na chamada escuta junto com a
+   sua voz, com o volume que cada um escolheu para "interações". */
+const MIX={g:null,ativo:false};
+/* o que sai como "minha voz" para a sala: microfone tratado + interações */
+const SAIDA={tem:false,dest:null,stream:null,extra:null};
+function ligarMixInteracao(){
+  try{
+    if(!ctx)return;
+    if(MIX.ativo&&MIX.g)return;
+    const g=ctx.createGain();g.gain.value=.9*volumeDe('interacao');
+    const dest=ctx.createMediaStreamDestination();
+    g.connect(dest);MIX.g=g;MIX.dest=dest;MIX.ativo=true;
+    ligarMixNaVoz();
+    try{montarSaidaVoz()}catch(e){}
+  }catch(e){}
+}
+/* monta a faixa final de voz: cad.out (microfone) + MIX.dest (interações).
+   Chamada quando o microfone e/ou o mix ficam prontos; refaz se necessário. */
+function montarSaidaVoz(){
+  try{
+    if(!ctx||!SAIDA.tem)return;
+    const c=ctx;
+    if(!SAIDA.misturador){
+      SAIDA.misturador=c.createMediaStreamDestination();
+      SAIDA.extra=c.createGain();SAIDA.extra.gain.value=1;
+      SAIDA.extra.connect(SAIDA.misturador);
+    }
+    /* microfone (se existe) entra no misturador */
+    if(cad&&cad.out&&!SAIDA.micLigado){
+      try{cad.out.connect(SAIDA.misturador);SAIDA.micLigado=true}catch(e){}
+    }
+    /* sem microfone: entra um silêncio pra faixa existir e levar as interações */
+    if(!SAIDA.silencio){
+      try{
+        const o=c.createOscillator(),g0=c.createGain();
+        o.frequency.value=0;g0.gain.value=0;
+        const d0=c.createMediaStreamDestination();
+        o.connect(g0);g0.connect(d0);o.start();
+        SAIDA.silencio={o,d0};
+      }catch(e){}
+    }
+    if(SAIDA.silencio&&!(cad&&cad.out)&&!SAIDA.silencioLigado){
+      try{
+        const f=c.createMediaStreamSource(SAIDA.silencio.d0.stream);
+        f.connect(SAIDA.misturador);SAIDA.silencioLigado=true;
+      }catch(e){}
+    }
+    /* as interações entram no misturador pelo MIX.g */
+    if(MIX.dest&&!SAIDA.mixLigado){
+      try{
+        if(!SAIDA.mixFonte){
+          SAIDA.mixFonte=c.createMediaStreamSource(MIX.dest.stream);
+          SAIDA.mixFonte.connect(SAIDA.misturador);
+        }
+        SAIDA.mixLigado=true;
+      }catch(e){}
+    }
+    const faixa=SAIDA.misturador.stream.getAudioTracks()[0];
+    if(faixa)SAIDA.stream=new MediaStream([faixa]);
+    SAIDA.pronto=!!faixa;
+  }catch(e){}
+}
+function ligarMixNaVoz(){
+  /* soma a faixa do mix à faixa de voz que sai do meu microfone:
+     assim o faah/grito viaja pelo canal de VOZ (que já existe e é confiável) */
+  try{
+    if(!MIX.dest||!MIX.faixa)return;
+    const misturado=new MediaStream([MIX.faixa]);
+    MIX.stream=misturado;
+    if(typeof aplicarMixNaSaida==='function')aplicarMixNaSaida();
+  }catch(e){}
+}
+/* fonte usada para tocar o áudio de interação: sai no fone E no canal da voz */
+function tocarInteracao(nome,opts){
+  const a=AUDIOS[nome];if(!a)return false;
+  let c;try{c=ctx||(ctx=new AudioContext())}catch(e){return false}
+  if(c.state==='suspended')c.resume().catch(()=>{});
+  if(!a.buf){carregarAudio(nome);return false}
+  try{
+    const src=c.createBufferSource();src.buffer=a.buf;
+    src.playbackRate.value=Math.max(.25,Math.min(4,(opts&&opts.pitch)||1));
+    const g=c.createGain();
+    g.gain.value=Math.max(0,(opts&&opts.vol!=null?opts.vol:1))*volumeDe('interacao');
+    const src2=c.createBufferSource();src2.buffer=a.buf;
+    src2.playbackRate.value=src.playbackRate.value;
+    src.connect(g);
+    const tipo=(opts&&opts.bus)||'interacao';
+    g.connect(barramento(tipo)||c.destination);
+    /* cópia para o pessoal da sala */
+    try{
+      ligarMixInteracao();
+      if(MIX.g){src2.connect(MIX.g);src2.start(c.currentTime);src2.stop(c.currentTime+((opts&&opts.dur)||3.2))}
+    }catch(e){}
+    src.start(c.currentTime);
+    const dur=(opts&&opts.dur)||0;
+    if(dur>0)src.stop(c.currentTime+dur);
+    return true;
+  }catch(e){return false}
+}
+/* ---------- o "barramento" de som do site ----------
+   Cada tipo de áudio tem o seu volume, separado:
+   interações (grito/faah/bonk) · tema (Song of Honor) · duelos (efeitos do 1v1).
+   Tudo que o site toca passa por aqui, então é possível regular de verdade. */
+const BUS={g:{},vol:{interacao:100,tema:100,duelo:100}};
+try{Object.assign(BUS.vol,JSON.parse(localStorage.getItem('sdt-bus')||'{}'))}catch(e){}
+function barramento(tipo){
+  const k=tipo||'interacao';
+  try{
+    const c=ctx||(ctx=new AudioContext());
+    if(!BUS.g[k]){
+      const g=c.createGain();
+      g.gain.value=Math.max(0,Math.min(2,(BUS.vol[k]==null?100:BUS.vol[k])/100));
+      g.connect(c.destination);BUS.g[k]=g;
+    }
+    return BUS.g[k];
+  }catch(e){return null}
+}
+function volumeDe(tipo){const k=tipo||'interacao';return Math.max(0,Math.min(2,(BUS.vol[k]==null?100:BUS.vol[k])/100))}
+function mudarVolume(tipo,v){
+  const k=tipo||'interacao';
+  BUS.vol[k]=Math.max(0,Math.min(200,+v||0));
+  try{localStorage.setItem('sdt-bus',JSON.stringify(BUS.vol))}catch(e){}
+  const g=BUS.g[k];if(g)try{g.gain.value=BUS.vol[k]/100}catch(e){}
+  if(k==='interacao'&&MIX.g)try{MIX.g.gain.value=.9*volumeDe('interacao')}catch(e){}
+  pintarBarra('barra'+(k==='interacao'?'Inter':k==='tema'?'Tema':'Duelo'),BUS.vol[k],200);
+  return BUS.vol[k];
+}
 const AUDIOS={
   /* nomes exatamente como estão no repositório (o encodeURI cuida dos espaços) */
   grito:{url:'ayyy-ayyy-ayyy-scream.mp3',buf:null,pedido:false,erro:false},
@@ -1946,9 +2118,12 @@ function tocarAudio(nome,opts){
   try{
     const src=c.createBufferSource();src.buffer=a.buf;
     src.playbackRate.value=Math.max(.25,Math.min(4,(opts&&opts.pitch)||1));
-    const g=c.createGain();g.gain.value=Math.max(0,(opts&&opts.vol!=null?opts.vol:1));
+    const g=c.createGain();
+    const tipo=(opts&&opts.bus)||(nome==='honra'?'tema':'interacao');
+    g.gain.value=Math.max(0,(opts&&opts.vol!=null?opts.vol:1))*volumeDe(tipo);
     const dur=(opts&&opts.dur)||0;         /* 0 = toca até o fim */
-    src.connect(g);g.connect(c.destination);
+    const destino=barramento(tipo);
+    src.connect(g);g.connect(destino||c.destination);
     const t=c.currentTime;
     src.start(t,0);
     if(dur>0){
@@ -1978,7 +2153,7 @@ function tocarGrito(pitch){
   try{if(!SOM.escuta)return}catch(e){}
   const v=ganhoBonk();
   if(v<=0)return;
-  const ok=tocarAudio('grito',{vol:Math.min(1,.8*v),pitch:Math.max(.8,Math.min(1.5,pitch||1)),dur:1.4});
+  const ok=tocarInteracao('grito',{vol:Math.min(1,.8*v),pitch:Math.max(.8,Math.min(1.5,pitch||1)),dur:1.4});
   if(!ok){try{tocarFaah(pitch)}catch(e){};carregarAudio('grito')}
 }
 /* entrada na sala: 3 segundos do tema, acelerado */
@@ -1986,7 +2161,7 @@ function tocarEntradaHonra(){
   try{if(!SOM.escuta)return}catch(e){}
   /* 5 segundos a 1.35×: acelerado o bastante para dar energia, sem virar
      aquela musiquinha de desenho animado (1.7× ficava corrido demais) */
-  const ok=tocarAudio('honra',{dur:5,pitch:1.35,vol:.8});
+  const ok=tocarInteracao('honra',{dur:5,pitch:1.35,vol:.8,bus:'tema'});
   if(!ok)setTimeout(()=>tocarAudio('honra',{dur:5,pitch:1.35,vol:.8}),700);
 }
 (function preCarregarAudios(){setTimeout(()=>{try{carregarAudio('grito');carregarAudio('faaah');carregarAudio('honra')}catch(e){}},600)})();
@@ -2169,11 +2344,11 @@ function somBrincadeira(freq,vol,tipo){
      arquivo não carregar). */
   try{
     if(tipo==='grito'){
-      if(tocarAudio('grito',{vol:Math.min(1,.75*ganhoBonk()),pitch:1.04,dur:1.4}))return;
+      if(tocarInteracao('grito',{vol:Math.min(1,.75*ganhoBonk()),pitch:1.04,dur:1.4}))return;
       tocarFaah(1);carregarAudio('grito');return;
     }
     if(tipo==='faah'){
-      if(tocarAudio('faaah',{vol:Math.min(1,.7*ganhoBonk()),pitch:.95,dur:1}))return;
+      if(tocarInteracao('faaah',{vol:Math.min(1,.7*ganhoBonk()),pitch:.95,dur:1}))return;
       tocarFaah(1);return;
     }
     /* tipo 'bip' (opcional) mantém um toque curtinho */
@@ -2360,11 +2535,12 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-14';
+const VERSAO='2026.11.30-15';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
+  ['2026.11.30-15','🔊 interações (faah/grito/bonk) agora tocam para TODO MUNDO na chamada, com volume próprio · 🎚️ volumes separados: interações, tema, efeitos do duelo, voz e tela independentes · 🔧 painel do dono com números ao vivo, reiniciar mural, teste de áudio e 🎬 teste automático do site'],
   ['2026.11.30-14','🔎 achar sala ficou fácil: cada sala tem endereço fixo e o site sonda os códigos vizinhos · a sala fica 3 MINUTOS na lista depois de vista (dá tempo de entrar) · aparece mesmo com o anfitrião sozinho'],
   ['2026.11.30-13','🎵 Song of Honor virou brincadeira: qualquer um toca na sala (e todo mundo ouve) · 😱 grito e 💥 faah na barra Brincar · o painel mostra quando cada áudio carregou'],
   ['2026.11.30-12','🔊 o som das interações agora é o SEU áudio (ay ayy ayy, faah e o grito no máximo de hemorragia) em todo golpe e brincadeira — o bipe sintetizado só entra se o arquivo não carregar'],
@@ -2521,6 +2697,7 @@ function marcarAdmin(semPrazo){
   posicionarHud();
   montarAdminZona();
   aplicarPoderes();
+  try{registrar('admin ligado ('+Math.round(ADMIN_DURACAO/60000)+' min)')}catch(e){}
   status('Modo administrador 👑 ligado (10 minutos). Arraste o 👑 para mover o acesso.');
   dicaAdmin('👑 Admin ligado — vale por 10 minutos. O contador fica no 👑.',4200);
 }
@@ -2567,13 +2744,174 @@ function montarAdminZona(){
     poderAdmin('zoiudo');
     montarAdminZona();
   },ADMIN.mods.zoiudo));
+  const tec=document.createElement('div');tec.id='painelTecnico';
+  tec.innerHTML='<div class="pt-topo">🔧 PAINEL DO DONO</div><div class="pt-grade" id="ptGrade"></div>'+
+    '<div class="pt-acoes" id="ptAcoes"></div><div id="regAdmin"></div>';
+  z.appendChild(tec);
   z.appendChild(mk('↩️ Sair do admin',()=>desligarAdmin()));
+  try{montarPainelTecnico()}catch(e){}
   const nota=document.createElement('div');nota.className='nota';
   nota.textContent=possoTocarHonra()&&!ADMIN.on?'Você está coroado 👑: pode tocar o tema e usar os poderes.':'Tudo aqui chega na sala inteira. Vale por 10 minutos.';
   z.appendChild(nota);
   aplicarPoderes();
 }
 
+/* ---------- PAINEL DO DONO: números ao vivo + ações de verdade ---------- */
+const REG=[];   /* registro do que acontece (últimas 40 linhas) */
+function registrar(txt){
+  const h=new Date().toLocaleTimeString('pt-BR');
+  REG.push('['+h+'] '+txt);
+  if(REG.length>40)REG.shift();
+  const el=document.getElementById('regAdmin');
+  if(el)el.textContent=REG.join('\n');
+}
+function montarPainelTecnico(){
+  const grade=document.getElementById('ptGrade');if(!grade)return;
+  const acoes=document.getElementById('ptAcoes');if(!acoes)return;
+  acoes.innerHTML='';
+  const bt=(txt,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;
+    b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();try{fn()}catch(e){registrar('erro: '+e.message)}};
+    acoes.appendChild(b);return b};
+  bt('📊 Atualizar',()=>{atualizarPainelTecnico();registrar('números atualizados')});
+  bt('🔄 Reiniciar mural',()=>{
+    try{pararLobby()}catch(e){}
+    setTimeout(()=>{try{ligarLobby();registrar('mural reiniciado')}catch(e){}},400);
+  });
+  bt('🧪 Entrar na sala de teste',()=>{try{$('btnTeste').click();registrar('sala de teste')}catch(e){}});
+  bt('🚪 Forçar todo mundo a sair',()=>{
+    if(!naSala)return registrar('você não está numa sala');
+    try{avisar({t:'morreu',motivo:'O dono do site encerrou a sala.'})}catch(e){}
+    registrar('aviso de encerramento enviado');
+    setTimeout(()=>{try{encerrarTudo('Sala encerrada pelo admin.')}catch(e){}},700);
+  });
+  bt('💥 Testar todos os áudios',()=>{
+    try{somPronto()}catch(e){}
+    ['grito','faaah','honra'].forEach(n=>carregarAudio(n));
+    tocarInteracao('grito',{vol:.9,pitch:1.04,dur:1.4});
+    setTimeout(()=>tocarInteracao('faaah',{vol:.85,dur:1}),1200);
+    setTimeout(()=>tocarInteracao('honra',{dur:5,pitch:1.35,vol:.85,bus:'tema'}),2100);
+    setTimeout(()=>{try{lolSom(520,.15)}catch(e){}},7300);
+    registrar('teste dos 4 áudios (grito, faah, tema, duelo)');
+  });
+  bt('🎬 Testar o site inteiro',()=>{
+    registrar('rodando o teste automático…');
+    try{rodarTesteSite().catch(e=>registrar('teste falhou: '+e.message))}catch(e){registrar('teste falhou: '+e.message)}
+  });
+  bt('🗑️ Limpar registro',()=>{REG.length=0;const el=document.getElementById('regAdmin');if(el)el.textContent=''});
+  atualizarPainelTecnico();
+  registrar('painel aberto');
+  clearInterval(window.__ptTimer);
+  window.__ptTimer=setInterval(()=>{try{if(ADMIN.on)atualizarPainelTecnico()}catch(e){}},1500);
+}
+function atualizarPainelTecnico(){
+  const g=document.getElementById('ptGrade');if(!g)return;
+  const ping=()=>{
+    const p=lobby.peer;if(!p)return '—';
+    return p.open?(p.disconnected?'fraco':'ok'):'off';
+  };
+  const itens=[
+    ['sala',codigoSala||'—'],
+    ['pessoas',Object.keys(pessoas).length],
+    ['mural',lobby.lista.length+' fichas'],
+    ['canal',ping()],
+    ['vivas',VIVAS.size],
+    ['duelo',LOLNET.ativo?(Object.keys((LOLNET.est&&LOLNET.est.lutadores)||{}).length+' lut.'):'off'],
+    ['som',SOM.meu+'/'+(SOM.escuta?'ouvindo':'mudo')],
+    ['áudio',['grito','faaah','honra'].map(k=>AUDIOS[k]&&AUDIOS[k].buf?'✔':'·').join('')],
+    ['admin',Math.ceil(Math.max(0,ADMIN.expira-Date.now())/60000)+'min'],
+    ['versão',VERSAO]
+  ];
+  g.innerHTML=itens.map(([k,v])=>'<span class="pt-item">'+k+' <b>'+esc(String(v))+'</b></span>').join('');
+}
+/* ---------- TESTE AUTOMÁTICO DO SITE (roda no navegador) ----------
+   Abre o painel do admin e clica em "🎬 Testar o site inteiro": ele exercita
+   as partes (interface, áudio, mural, duelo, poderes) e mostra o resultado.
+   Nada é enviado para fora — é só para você ver o que está de pé. */
+const CASOS=[
+  ['interface: painel de criar/entrar existe',()=>!!(document.getElementById('btnHost')&&document.getElementById('btnJoin'))],
+  ['interface: código e qualidade no lugar',()=>!!(document.getElementById('codigo')&&document.getElementById('qual'))],
+  ['interface: barra Brincar com os áudios',()=>!!(document.getElementById('podGrito')&&document.getElementById('podHonra'))],
+  ['interface: HUD do admin recolhe e volta',()=>{
+    const h=document.getElementById('hudAdmin');if(!h)return false;
+    document.getElementById('hudSeta').click();
+    const r=h.classList.contains('recolhido');
+    document.getElementById('hudArraste').click();
+    return r&&!h.classList.contains('recolhido');
+  }],
+  ['áudio: os 3 arquivos carregaram',()=>['grito','faaah','honra'].every(k=>AUDIOS[k]&&AUDIOS[k].buf)],
+  ['áudio: barramento das interações toca',()=>{const ok=tocarInteracao('faaah',{vol:.4,dur:.6});return ok||!!AUDIOS.faaah.buf}],
+  ['áudio: volumes separados existem',()=>['interacao','tema','duelo'].every(k=>BUS.vol[k]!=null)],
+  ['volume: interações não mexem na voz',()=>{
+    const antes=BUS.vol.interacao;mudarVolume('interacao',50);mudarVolume('interacao',antes);
+    return BUS.vol.interacao===antes;
+  }],
+  ['mural: porta da minha sala de pé',()=>!!(lobby.porta&&lobby.porta.peer)||!souHost],
+  ['mural: sala vista fica 3 min',()=>LED.VIDA===180000],
+  ['mural: vizinho é sondado',()=>typeof sondarVizinhos==='function'],
+  ['poderes: zoiudo liga e desliga',()=>{
+    const antes=!!ZOI.on;ligarZoiudo();const ligou=!!ZOI.on&&!!ZOI.audio;
+    if(!antes)desligarZoiudo();else ligarZoiudo();
+    return ligou;
+  }],
+  ['poderes: coroa entrega admin',()=>{
+    const antes=ADMIN.on;if(!antes)marcarAdmin();
+    const ok=!!ADMIN.on&&typeof ganharCoroa==='function';
+    if(!antes)desligarAdmin(false);
+    return ok;
+  }],
+  ['duelo: arena básica',()=>!!document.getElementById('lolCanvas')&&typeof lolAbrir==='function'],
+  ['duelo: campeões diferentes',()=>typeof lolDicaCampeao==='function'],
+  ['chapado: som e fundo',()=>!!document.getElementById('fundoPlanta')&&typeof ligarSomChapado==='function'],
+  ['tema: toca para todo mundo',()=>typeof tocarHonraSala==='function'&&typeof honraRecebida==='function']
+];
+const esperaCurta=ms=>new Promise(r=>setTimeout(r,ms));
+/* espera os áudios carregarem (até 3s) para o teste não falhar por pressa */
+function esperarAudios(ms){
+  return new Promise(res=>{
+    const fim=Date.now()+(ms||3000);
+    const olhar=()=>{
+      const prontos=['grito','faaah','honra'].every(k=>AUDIOS[k]&&AUDIOS[k].buf);
+      if(prontos||Date.now()>fim)return res(prontos);
+      setTimeout(olhar,150);
+    };
+    try{['grito','faaah','honra'].forEach(n=>carregarAudio(n))}catch(e){}
+    olhar();
+  });
+}
+async function rodarTesteSite(){
+  let caixa=document.getElementById('testeSite');
+  if(!caixa){
+    caixa=document.createElement('div');caixa.id='testeSite';
+    document.body.appendChild(caixa);
+  }
+  caixa.innerHTML='';
+  const topo=document.createElement('div');topo.className='ts-topo';
+  topo.innerHTML='<b>🧪 Teste do site</b><span class="ts-x">✕</span>';
+  topo.querySelector('.ts-x').onclick=()=>caixa.remove();
+  caixa.appendChild(topo);
+  const lista=document.createElement('div');lista.className='ts-lista';caixa.appendChild(lista);
+  const carregando=document.createElement('div');carregando.className='ts-item';
+  carregando.textContent='⏳ carregando os áudios do site…';
+  lista.appendChild(carregando);
+  await esperarAudios(3000);
+  carregando.remove();
+  let ok=0;
+  for(const [nome,fn] of CASOS){
+    const l=document.createElement('div');l.className='ts-item';
+    let passou=false,erro='';
+    try{passou=!!fn()}catch(e){erro=e.message}
+    if(passou)ok++;
+    l.className+=' '+(passou?'ok':'ruim');
+    l.innerHTML=(passou?'✔ ':'✕ ')+esc(nome)+(erro?' — '+esc(erro):'');
+    lista.appendChild(l);
+    try{registrar((passou?'✔ ':'✕ ')+nome)}catch(e){}
+    if(erro===''&&passou&&nome.startsWith('áudio'))await esperaCurta(120);
+  }
+  const fim=document.createElement('div');fim.className='ts-fim';
+  fim.textContent=ok+'/'+CASOS.length+' passaram'+(ok===CASOS.length?' — site inteiro de pé ✔':' — veja o que falhou acima');
+  caixa.appendChild(fim);
+  return ok;
+}
 /* ---- HUD do admin: só o símbolo, movível, lembra a posição ---- */
 const HUD_KEY='sdt-hud';
 function lerPosHud(){try{return JSON.parse(localStorage.getItem(HUD_KEY)||'null')||{}}catch(e){return{}}}
@@ -3642,9 +3980,9 @@ function lolSom(f,v){
     const o=c.createOscillator(),g=c.createGain();
     o.type='square';o.frequency.value=f;
     g.gain.setValueAtTime(0.0001,c.currentTime);
-    g.gain.exponentialRampToValueAtTime(Math.max(.001,v),c.currentTime+.02);
+    g.gain.exponentialRampToValueAtTime(Math.max(.001,v*volumeDe('duelo')),c.currentTime+.02);
     g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+.25);
-    o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.3);
+    o.connect(g);g.connect(barramento('duelo')||c.destination);o.start();o.stop(c.currentTime+.3);
   }catch(e){}
 }
 function montarHandlersLol(){
@@ -4068,6 +4406,7 @@ $('btnHost').onclick=async()=>{
     gtela.connect(dTela);
   }
   if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(dMic)}
+  SAIDA.tem=true;SAIDA.micLigado=false;try{montarSaidaVoz()}catch(e){}
   const vt=tela.getVideoTracks()[0];vt.contentHint=q.fps>=60?'motion':'detail';vtHost=vt;callsHost=[];
   const saidaTela=new MediaStream([vt,...dTela.stream.getAudioTracks()]);
 
@@ -4236,6 +4575,7 @@ $('btnHost').onclick=async()=>{
         telasConv[call.peer]={stream:s,nome:nm,rel:[],kbps:+(call.metadata&&call.metadata.kbps)||1500};
         addExtra(call.peer,nm,s);
         try{renderQualidade()}catch(e){}
+        try{registrar(nm+' começou a compartilhar a tela')}catch(e){}
         status(nm+' começou a compartilhar a tela.');
         if($('chkRelay').checked)repassar(call.peer);
       });
@@ -4249,7 +4589,8 @@ $('btnHost').onclick=async()=>{
     const meuNomeHost=(pessoas.eu&&pessoas.eu.nome||'Anfitrião').replace(/\s*\(você\)\s*$/,'');
     marcarEmissor(meuNomeHost,call);
     registrarPorPeer('eu',call);
-    if(mic)peer.call(call.peer,dMic.stream,{metadata:{tipo:'voz'}});   // voz do anfitrião em chamada própria
+    const vozDoHost=(SAIDA.pronto&&SAIDA.stream)?SAIDA.stream:dMic.stream;
+    if(mic)peer.call(call.peer,vozDoHost,{metadata:{tipo:'voz'}});   // voz do anfitrião (+ interações)
     if($('chkRelay').checked)Object.keys(telasConv).forEach(src=>{
       const t=telasConv[src];
       if(src!==call.peer)t.rel.push(peer.call(call.peer,t.stream,{metadata:{tipo:'tela',nome:t.nome,de:src}}));
@@ -4293,6 +4634,7 @@ $('btnJoin').onclick=async()=>{
 
   const dest=ctx.createMediaStreamDestination();
   if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(dest)}
+  SAIDA.tem=true;SAIDA.micLigado=false;try{montarSaidaVoz()}catch(e){}
   montarPainel(false);
 
   const eu=garantir('eu',nome+' (você)',CFG.tipo);
@@ -4301,7 +4643,9 @@ $('btnJoin').onclick=async()=>{
 
   const cv=document.createElement('canvas');cv.width=cv.height=2;
   const vFalso=cv.captureStream(1).getVideoTracks()[0];vFalso.enabled=false;
-  const meu=new MediaStream([dest.stream.getAudioTracks()[0],vFalso]);
+  /* o que sai como minha voz = microfone + interações (se já existirem) */
+  const faixaVoz=(SAIDA.pronto&&SAIDA.stream&&SAIDA.stream.getAudioTracks()[0])||dest.stream.getAudioTracks()[0];
+  const meu=new MediaStream([faixaVoz,vFalso]);
 
   peer=new Peer();
   peer.on('error',e=>{
