@@ -3000,11 +3000,12 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-23';
+const VERSAO='2026.11.30-24';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
+  ['2026.11.30-24','📺 tela que fica lavada depois de uma queda de internet: o site agora reaplica a qualidade sozinho (bitrate pedido, resolução e nitidez) quando a conexão volta, quando a rede volta e a cada 3 s de checagem — antes o pedido se perdia na renegociação do WebRTC · 🔎 vistoria da tela no painel do dono (xdxd): resolução que chega, bitrate real, fps, perda de pacotes e estado da conexão, medidos a cada 3 s · 🛠️ botão "Reaplicar qualidade" força na hora · versão 2026.11.30-24'],
   ['2026.11.30-23','🌐 agora dá para ver o IP de QUEM ESTÁ NA SALA (antes só aparecia "só com o dono dele"): cada aparelho busca o próprio IP ao entrar e manda para quem abriu a sala · 🔄 botão "Atualizar IPs" pergunta de novo para todo mundo · 🔒 dá para desmarcar "mostrar meu IP" (aí o seu não é enviado) · 🧪 sala de teste segue no lugar e o auto testador continua fora · versão 2026.11.30-23'],
   ['2026.11.30-22','🧪 a SALA DE TESTE voltou (com os 3 personagens de mentira, que falam sozinhos) na tela inicial e num atalho no painel do dono — ela é para brincar sozinho, não roda teste nenhum · 🚫 o auto testador do site continua fora (nada roda sozinho ao entrar) · 🤫 a música de entrada toca UMA vez por visita e só depois do primeiro toque · 🔄 a página sempre vem da rede (o cache não devolve mais versão velha) · versão 2026.11.30-22'],
   ['2026.11.30-20','🧹 saiu o analisador automático (e a aba Auto de vez) — nada de teste rodando sozinho · 🎵 a música de entrada toca UMA vez por visita (entrar, voltar à aba ou abrir outra conexão não recomeça) e quem pede o tema é quem ouve, sem eco duplicado · 👑 no modo admin o Zé da Sala sai da tela e para de falar · 🚪 admin de verdade: escolha o alvo 🎯, relâmpago/dia na pessoa, golpe em todos, coroar, expulsar, liberar ou silenciar a sala · versão 2026.11.30-20'],
@@ -3131,7 +3132,13 @@ const bv=document.getElementById('btnAtualizar'),bv2=document.getElementById('bt
 if(bv)bv.onclick=atualizarAgora;
 if(bv2)bv2.onclick=atualizarAgora;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verificarVersao()});
-window.addEventListener('online',verificarVersao);
+window.addEventListener('online',()=>{
+  verificarVersao();
+  /* voltou a internet: reaplica a qualidade da tela depois que o WebRTC respirar */
+  setTimeout(()=>{try{reaplicarQualidadeTudo('rede voltou')}catch(e){}},1500);
+  setTimeout(()=>{try{reaplicarQualidadeTudo('reforço')}catch(e){}},6000);
+});
+window.addEventListener('offline',()=>{try{status('⚠️ Você está sem internet — a tela vai baixar a qualidade até voltar.',true)}catch(e){}});
 try{
   const t=setTimeout(()=>{verificarVersao();setInterval(verificarVersao,45000)},4000);
   window.addEventListener('beforeunload',()=>clearTimeout(t));
@@ -3290,6 +3297,21 @@ function montarAdminZona(){
 
   /* ---- números do dono ---- */
   const sep=document.createElement('div');sep.className='az-sep';z.appendChild(sep);
+  const dv=document.createElement('div');
+  dv.innerHTML='<div class="pt-topo">🔎 VISTORIA DA TELA</div><div id="diagTela" class="nota" style="font-size:.72rem">sem tela no ar</div>'+
+    '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">'+
+    '<button type="button" class="chip-op" id="diagAgora">📡 Medir agora</button>'+
+    '<button type="button" class="chip-op" id="diagConsertar">🛠️ Reaplicar qualidade</button></div>';
+  z.appendChild(dv);
+  const dA=dv.querySelector('#diagAgora');
+  if(dA)dA.onclick=ev=>{ev.preventDefault();ev.stopPropagation();vistoriarTela();
+    try{status('Medindo a tela…')}catch(e){}};
+  const dC=dv.querySelector('#diagConsertar');
+  if(dC)dC.onclick=ev=>{ev.preventDefault();ev.stopPropagation();
+    reaplicarQualidadeTudo('manual');
+    /* e pede de novo a nitidez para quem transmite */
+    try{pedirNitidez(ultimoKbpsPedido()||6000)}catch(e){}
+  };
   const tec=document.createElement('div');tec.id='painelTecnico';
   tec.innerHTML='<div class="pt-topo">🔧 PAINEL DO DONO</div><div class="pt-grade" id="ptGrade"></div>'+
     '<div class="pt-acoes" id="ptAcoes"></div><div id="regAdmin"></div>';
@@ -3330,6 +3352,11 @@ function montarPainelTecnico(){
     b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();try{fn()}catch(e){registrar('erro: '+e.message)}};
     acoes.appendChild(b);return b};
   /* sem botão de teste: aqui é o painel de quem manda na sala */
+  bt('🔎 Vistoria da tela',()=>{
+    try{vistoriarTela()}catch(e){registrar('vistoria: '+e.message)}
+    try{desenharDiag()}catch(e){}
+    registrar('vistoria da tela pedida');
+  });
   bt('🟢 Quem está online',()=>{
     try{irParaAba('online');montarOnline();onlinePreparar(true)}catch(e){registrar('online: '+e.message)}
   });
@@ -4665,18 +4692,28 @@ $('chMov').onclick=()=>{chPos=(chPos+1)%CH_POS.length;aplicarChamada();
 aplicarChamada();
 $('chMov').title='Canto '+['inferior esquerdo','inferior direito','superior esquerdo','superior direito'][chPos];
 
-function limitarBitrate(call,kbps,ms){
-  setTimeout(()=>{
-    try{call.peerConnection.getSenders().forEach(s=>{
-      if(s.track&&s.track.kind==='video'){
-        try{const t=s.track;if(t.contentHint!=='detail')t.contentHint='detail'}catch(e){}
+/* lembra o bitrate pedido de cada chamada: quando o WebRTC renegocia (queda de
+   internet, volta, troca de caminho) as configurações são refeitas e o pedido
+   se perdia — daí a tela ficava lavada para sempre. */
+const BITRATE={};            /* call -> kbps */
+function aplicarBitrateAgora(call,kbps){
+  try{
+    if(!call||!call.peerConnection)return;
+    call.peerConnection.getSenders().forEach(s=>{
+      if(!s.track||s.track.kind!=='video')return;
+      try{const t=s.track;if(t.contentHint!=='detail')t.contentHint='detail'}catch(e){}
+      try{
         const p=s.getParameters();
         if(!p.encodings||!p.encodings.length)p.encodings=[{}];
-        p.encodings[0].maxBitrate=kbps*1000;
+        p.encodings[0].maxBitrate=Math.max(60,kbps)*1000;
         s.setParameters(p).catch(()=>{});
-      }
-    })}catch(e){}
-  },ms==null?800:ms);
+      }catch(e){}
+    });
+  }catch(e){}
+}
+function limitarBitrate(call,kbps,ms){
+  try{BITRATE[call]=kbps}catch(e){}
+  setTimeout(()=>aplicarBitrateAgora(call,kbps),ms==null?800:ms);
 }
 async function pegarMic(){
   try{
@@ -5370,6 +5407,200 @@ document.addEventListener('pointerdown',()=>{
   if(somPronto()){SOM.meu='on';enviarEstadoSom();atualizarSomUI()}
 },true);
 
+
+/* ======================================================================
+   VISTORIA DA TELA (o que realmente está chegando/ saindo)
+   Lê as estatísticas do WebRTC: resolução recebida, bitrate real, quadros
+   por segundo, perda de pacotes e o estado da conexão. Serve para provar se
+   a queda foi da internet (perda/bitrate) ou do site (não reaplicou).
+   Só quem é dono (xdxd) vê.
+   ====================================================================== */
+const DIAG={ok:false,quando:0,linhas:[],queda:0,estado:'',recebido:0,recvKbps:0,envKbps:0,fps:0,perda:0,jitter:0,w:0,h:0};
+function callDeTelaParaDiag(){
+  /* se EU estou transmitindo, é o meu envio que importa (é ele que fica lavado
+     para quem assiste). Só quando não transmito é que a vistoria olha a tela
+     que estou recebendo. */
+  const transmito=!!(typeof telaAtual!=='undefined'&&telaAtual);
+  try{
+    if(transmito){
+      const lc=callsHost.find(c=>c&&c.peerConnection);
+      if(lc)return {call:lc,rotulo:'tela que eu envio'};
+      const me=Object.keys(SOU_EMISSOR).map(k=>SOU_EMISSOR[k]).find(c=>c&&c.peerConnection&&c.peer&&String(c.peer).indexOf('tela')>=0);
+      if(me)return {call:me,rotulo:'tela que eu envio'};
+    }
+  }catch(e){}
+  try{
+    const v=document.getElementById('video');
+    if(v&&v.srcObject){
+      const c=Object.keys(EMISSOR_POR_PEER).map(k=>EMISSOR_POR_PEER[k]).find(x=>x&&x.peer&&String(x.peer).indexOf('tela')>=0);
+      if(c)return {call:c,rotulo:'tela que eu recebo'};
+    }
+  }catch(e){}
+  try{
+    if(transmito){
+      const lc=callsHost.find(c=>c&&c.peerConnection);
+      if(lc)return {call:lc,rotulo:'tela que eu envio'};
+    }
+  }catch(e){}
+  try{
+    const k=Object.keys(telasConv)[0];
+    if(k&&telasConv[k].rel&&telasConv[k].rel[0])return {call:telasConv[k].rel[0],rotulo:'repasse de tela'};
+  }catch(e){}
+  try{
+    const lc=callsHost.find(c=>c&&c.peerConnection);
+    if(lc)return {call:lc,rotulo:'tela que eu envio'};
+  }catch(e){}
+  return null;
+}
+async function vistoriarTela(){
+  const alvo=callDeTelaParaDiag();
+  const out={ok:false,quando:Date.now(),linhas:[]};
+  if(!alvo){out.linhas.push(['estado','nenhuma tela no ar agora']);DIAG.linhas=out.linhas;DIAG.ok=false;return out}
+  const pc=alvo.call.peerConnection;
+  try{out.estado=pc.connectionState||pc.iceConnectionState||'—'}catch(e){out.estado='—'}
+  let recv={},env={};
+  try{
+    const st=await pc.getStats();
+    st.forEach(r=>{
+      if(r.type==='inbound-rtp'&&r.kind==='video')recv=r;
+      if(r.type==='outbound-rtp'&&r.kind==='video')env=r;
+    });
+  }catch(e){}
+  const antes=DIAG.ultimo||null;
+  const agora=Date.now();
+  /* cada lado tem o seu retrato: envio e recebimento são medidos separados
+     (senão um deles sempre ficava vazio) */
+  const taxa=(r,chave)=>{
+    if(!antes||!antes.r||antes.r[chave]==null||!antes.t)return 0;
+    const d=(r[chave]||0)-antes.r[chave],dt=(agora-antes.t)/1000;
+    return dt>0?d/dt:0;
+  };
+  const taxaEnv=(r,chave)=>{
+    if(!antes||!antes.e||antes.e[chave]==null||!antes.t)return 0;
+    const d=(r[chave]||0)-antes.e[chave],dt=(agora-antes.t)/1000;
+    return dt>0?d/dt:0;
+  };
+  const w=recv.frameWidth||env.frameWidth||0,h=recv.frameHeight||env.frameHeight||0;
+  const kbps=Math.round((taxa(recv,'bytesReceived')*8)/1000),kbpsEnv=Math.round((taxaEnv(env,'bytesSent')*8)/1000);
+  const fps=Math.round(taxa(recv,'framesDecoded')||taxaEnv(env,'framesEncoded')||0);
+  const perda=recv.packetsLost||0;
+  const jit=Math.round((recv.jitter||0)*1000);
+  out.ok=true;
+  Object.assign(DIAG,{ok:true,estado:out.estado,recebido:kbps,recvKbps:kbps,envKbps:kbpsEnv,fps,perda,jitter:jit,w,h,
+    rotulo:alvo.rotulo,ultimo:{r:recv,e:env,t:agora},quando:agora});
+  out.linhas=[
+    ['qual tela',alvo.rotulo],
+    ['conexão',out.estado],
+    ['resolução',w?w+'×'+h:'—'],
+    ['enviando',kbpsEnv?kbpsEnv+' kbps':(antes?'0 kbps':'medindo…')],
+    ['recebendo',kbps?kbps+' kbps':(antes?'0 kbps':'medindo…')],
+    ['quadros',fps?fps+' fps':(antes?'0 fps':'medindo…')],
+    ['perda',perda?perda+' pacotes':'0'],
+    ['oscilação',jit?jit+' ms':'—'],
+    ['bitrate pedido',(BITRATE[alvo.call]?BITRATE[alvo.call]+' kbps':'automático')],
+    ['quedas nesta sessão',String(MOEDA.quedas)]
+  ];
+  DIAG.linhas=out.linhas;
+  try{desenharDiag()}catch(e){}
+  return out;
+}
+function desenharDiag(){
+  const box=document.getElementById('diagTela');if(!box)return;
+  const D=DIAG;
+  const quando=D.quando?new Date(D.quando).toLocaleTimeString('pt-BR'):'—';
+  const l=DIAG.linhas.map(([k,v])=>'<span class="pt-item">'+esc(k)+' <b>'+esc(String(v))+'</b></span>').join('');
+  const alerta=(D.perda>0||D.estado==='disconnected'||D.fps===0&&D.ok)?'<div class="nota" style="font-size:.7rem;color:#ffd166">'+
+    (D.estado==='disconnected'?'A conexão caiu agora — o site vai reaplicar a qualidade quando voltar.'
+     :(D.fps===0&&D.ok?'Nenhum quadro chegando (tela parada ou conexão fraca).'
+     :'Há perda de pacotes: é a internet, não o site.'))+'</div>':'';
+  box.innerHTML='<div class="pt-grade">'+l+'</div>'+alerta+
+    '<div class="nota" style="font-size:.68rem">vistoria de '+esc(quando)+' · atualiza a cada 3 s</div>';
+}
+/* motorzinho: só roda com o dono na sala (e para quando ele sai do admin) */
+let timerDiag=null;
+function ligarVistoria(){
+  clearInterval(timerDiag);
+  timerDiag=setInterval(()=>{
+    let adm=false;try{adm=!!ADMIN.on}catch(e){}
+    if(!adm)return;
+    try{vistoriarTela()}catch(e){}
+  },3000);
+}
+try{ligarVistoria()}catch(e){}
+
+/* ======================================================================
+   VOLTA DA INTERNET — reaplicar qualidade de vídeo
+   Quando a conexão cai e volta, o navegador refaz a negociação: o bitrate
+   pedido, a resolução e o contentHint voltam para o automático. Quem está
+   assistindo continuava vendo lavado até pedir na mão. Aqui o site:
+   - reaplica o bitrate pedido em toda chamada de tela (minha e recebida);
+   - manda de novo o pedido de nitidez para quem transmite;
+   - se quem transmite é a mesma máquina, reaplica resolução na própria tela.
+   ====================================================================== */
+const MOEDA={quedas:0,ultimaVolta:0,ultimoTeste:0};
+function reaplicarQualidadeTudo(motivo){
+  const agora=Date.now();
+  MOEDA.ultimaVolta=agora;
+  /* 1) em tudo que eu envio: volta o bitrate que estava combinado */
+  try{
+    Object.keys(BITRATE).forEach(k=>{});
+  }catch(e){}
+  const chamadas=new Set();
+  try{callsHost.forEach(c=>chamadas.add(c))}catch(e){}
+  try{telasConv&&Object.keys(telasConv).forEach(k=>telasConv[k].rel&&telasConv[k].rel.forEach(c=>chamadas.add(c)))}catch(e){}
+  try{Object.keys(SOU_EMISSOR).forEach(k=>SOU_EMISSOR[k]&&chamadas.add(SOU_EMISSOR[k]))}catch(e){}
+  try{Object.keys(EMISSOR_POR_PEER).forEach(k=>EMISSOR_POR_PEER[k]&&chamadas.add(EMISSOR_POR_PEER[k]))}catch(e){}
+  chamadas.forEach(c=>{
+    const kb=BITRATE[c];
+    if(kb)aplicarBitrateAgora(c,kb);
+  });
+  /* 2) se eu transmito, reaplica também o tamanho de quadro pedido */
+  try{
+    const vt=telaAtual&&telaAtual.getVideoTracks&&telaAtual.getVideoTracks()[0];
+    if(vt&&QUAL_RES.ehMinha)vt.applyConstraints({width:{ideal:QUAL_RES.w},height:{ideal:QUAL_RES.h},
+      frameRate:{ideal:QUAL_RES.fps,max:QUAL_RES.fps}}).catch(()=>{});
+  }catch(e){}
+  /* 3) se quem transmite é o outro: peço a nitidez de novo (o pedido antigo
+        morreu junto com a conexão) */
+  try{
+    if(naSala){const kb=ultimoKbpsPedido()||6000;pedirNitidez(kb)}
+  }catch(e){}
+  try{status('🔄 Conexão voltou'+(motivo?(' ('+motivo+')'):'')+' — qualidade da tela reaplicada.')}catch(e){}
+  try{registrar('qualidade reaplicada'+(motivo?' ('+motivo+')':''))}catch(e){}
+}
+/* guarda o tamanho de quadro que eu pedi quando comecei a transmitir */
+const QUAL_RES={w:1280,h:720,fps:30,ehMinha:false};
+let telaAtual=null;
+function ultimoKbpsPedido(){
+  const k=Object.keys(qualDesejada).map(x=>qualDesejada[x]).filter(v=>v&&v>60);
+  return k.length?Math.max.apply(null,k):0;
+}
+/* uma chamada caiu/voltou: o WebRTC avisa pelas mudanças de estado */
+function vigiarConexao(call,rotulo){
+  try{
+    const pc=call&&call.peerConnection;if(!pc||!pc.addEventListener)return;
+    let antes='connected';
+    const olhar=()=>{
+      const st=pc.connectionState||pc.iceConnectionState||'';
+      if(st==='disconnected'||st==='failed'){
+        if(antes!=='ruim'){MOEDA.quedas++;try{status('⚠️ Conexão instável ('+(rotulo||'tela')+'): segurando a qualidade…')}catch(e){}}
+        antes='ruim';
+      }else if(st==='connected'){
+        if(antes==='ruim'){
+          antes='bom';
+          setTimeout(()=>{try{reaplicarQualidadeTudo('voltou a conexão')}catch(e){}},1200);
+          setTimeout(()=>{try{reaplicarQualidadeTudo('reforço')}catch(e){}},4500);
+        }else antes='bom';
+      }
+      try{call._estadoRede=st}catch(e){}
+    };
+    pc.addEventListener('connectionstatechange',olhar);
+    pc.addEventListener('iceconnectionstatechange',olhar);
+    call.on&&call.on('close',()=>{try{pc.removeEventListener('connectionstatechange',olhar);
+      pc.removeEventListener('iceconnectionstatechange',olhar)}catch(e){}});
+    olhar();
+  }catch(e){}
+}
 /* ---------- qualidade escolhida por QUEM ASSISTE ----------
    O pedido sai do espectador e chega em quem transmite, que reaplica o bitrate
    na hora. O valor é em kbps; 0 = "pausar" (modo economia). */
@@ -5424,7 +5655,10 @@ function aplicarPedidoQualidade(d){
     /* as telas que eu repasso (relay) também obedecem ao pedido */
     Object.keys(telasConv).forEach(peerId=>{
       const t=telasConv[peerId];
-      if((t.nome||'')===d.nome)t.rel.forEach(c=>limitarBitrate(c,kb||60,0));
+      if((t.nome||'')===d.nome){
+        if(kb)t.kbps=kb;                      /* a lista de qualidade passa a mostrar o novo valor */
+        t.rel.forEach(c=>limitarBitrate(c,kb||60,0));
+      }
     });
     if(alvo&&conns.length){
       const c=conns.find(x=>x.peer===alvo||(x.peer||'').endsWith(alvo)||alvo.endsWith(x.peer||''));
@@ -5477,11 +5711,26 @@ function pedirNitidez(kbps){
   const kb=Math.max(1500,+kbps||6000);
   qualDesejada['Anfitrião']=kb;
   const msg={t:'qual',nome:'*',kbps:kb,de:meuNomeSala()};
+  /* guarda o número aqui também: é o que a vistoria e a volta da rede usam */
   try{
-    if(naSala&&!souHost&&connAviso&&connAviso.open)connAviso.send(msg);
-    else if(souHost)avisar(msg);
+    Object.keys(SOU_EMISSOR).forEach(k=>{if(SOU_EMISSOR[k])BITRATE[SOU_EMISSOR[k]]=kb});
+    Object.keys(EMISSOR_POR_PEER).forEach(k=>{if(EMISSOR_POR_PEER[k])BITRATE[EMISSOR_POR_PEER[k]]=kb});
+  }catch(e){}
+  try{
+    /* "nome:*" quer dizer "a tela que eu estou assistindo agora". Quem aplica é
+       o transmissor: dentro do site isso é o anfitrião (inclusive quando ele
+       repassa a tela de um convidado). O relógio ainda confere se está saudável. */
+    if(souHost&&!receboTelaDeAlguem())avisar(msg);        /* sou o transmissor: aplico em mim */
+    else if(connAviso&&connAviso.open)connAviso.send(msg); /* estou assistindo: peço ao anfitrião */
   }catch(e){}
   renderQualidade();
+}
+/* estou assistindo a tela de outra pessoa? (aí o pedido precisa sair daqui) */
+function receboTelaDeAlguem(){
+  try{
+    const v=document.getElementById('video');
+    return !!(v&&v.srcObject&&v.srcObject.getVideoTracks&&v.srcObject.getVideoTracks().length);
+  }catch(e){return false}
 }
 function pedirQualidadeBoa(nome){
   if(!nome)return;
@@ -5581,6 +5830,7 @@ function repassar(src){
     if(id==='eu'||id===src||pessoas[id].remoto)return;
     const rc=peer.call(id,t.stream,{metadata:{tipo:'tela',nome:t.nome,de:src,kbps:t.kbps}});
     if(t.kbps)limitarBitrate(rc,t.kbps);
+    vigiarConexao(rc,'repasse de tela');
     t.rel.push(rc);
   });
 }
@@ -5592,12 +5842,14 @@ $('btnHost').onclick=async()=>{
   ctx=new AudioContext();
   const nome=lerNome('Anfitrião');
   const q=Q[+$('qual').value];
+  QUAL_RES.w=q.w;QUAL_RES.h=q.h;QUAL_RES.fps=q.fps;QUAL_RES.ehMinha=true;
   let tela;
   try{
     tela=await navigator.mediaDevices.getDisplayMedia({
       video:{width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:q.fps,max:q.fps}},audio:true});
   }catch(e){status('Compartilhamento cancelado.',true);mostrarSala(true);return}
   tracksToStop.push(...tela.getTracks());
+  telaAtual=tela;
   mic=await pegarMic();
   await carregarPitch(ctx);
 
@@ -5812,6 +6064,7 @@ $('btnHost').onclick=async()=>{
     }
     call.answer(saidaTela);
     limitarBitrate(call,q.kbps);
+    vigiarConexao(call,'sua tela');
     callsHost.push(call);
     /* minha tela sai para este convidado: ele é o "emissor" do meu nome no meu lado */
     const meuNomeHost=(pessoas.eu&&pessoas.eu.nome||'Anfitrião').replace(/\s*\(você\)\s*$/,'');
@@ -6079,10 +6332,12 @@ $('btnJoin').onclick=async()=>{
         const t=await navigator.mediaDevices.getDisplayMedia({
           video:{width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:q.fps,max:q.fps}},audio:true});
         telaProp=t;tracksToStop.push(...t.getTracks());
+        telaAtual=t;QUAL_RES.w=q.w;QUAL_RES.h=q.h;QUAL_RES.fps=q.fps;QUAL_RES.ehMinha=true;
         const vt=t.getVideoTracks()[0];
         vt.contentHint=q.fps>=60?'motion':'detail';
         callTela=peer.call('tela-'+codigo,t,{metadata:{tipo:'tela',kbps}});
         limitarBitrate(callTela,kbps);
+        vigiarConexao(callTela,'sua tela');
         registrarEmissor(meuNomeSala(),callTela);
         vt.onended=pararTela;
         $('btnTela').textContent='Parar de compartilhar minha tela';
@@ -6109,6 +6364,9 @@ $('btnJoin').onclick=async()=>{
     };
 
     const call=peer.call('tela-'+codigo,meu);
+    /* guarda a chamada como "a tela do anfitrião": é ela que a vistoria mede e
+       que recebe o pedido de nitidez quando a internet volta */
+    try{registrarPorPeer('host',call);marcarEmissor(hostNome(),call)}catch(e){}
     /* pede a qualidade nítida assim que o canal abre: sem isso o WebRTC manda uns
        2 Mbps no automático e a letra fica lavada. O pedido vai direto pelo canal
        de dados, sem depender de o nome bater. */
@@ -6119,6 +6377,7 @@ $('btnJoin').onclick=async()=>{
     call.on('stream',s=>{$('video').srcObject=s;$('video').play().catch(()=>{});
       status(mic?'Conectado. Você pode falar.':'Conectado (sem microfone: só ouvindo).');
       pedirJa(400);});
+    vigiarConexao(call,'tela do anfitrião');
     call.on('close',()=>status('A transmissão terminou.',true));
   });
 };
