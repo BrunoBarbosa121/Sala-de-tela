@@ -1,5 +1,4 @@
-import {abrir,espera} from './carregar.mjs';
-import {criarRede} from './net.mjs';
+import {abrir,espera,criarRede} from './carregar.mjs';
 let ok=0,falhas=[];
 const t=(n,c)=>{if(c)ok++;else{falhas.push(n);console.log('  FALHOU',n)}};
 const net=criarRede();
@@ -28,9 +27,7 @@ t('a sala fica marcada como viva por 3 min',B.w.eval('LED.VIDA')===180000);
 const aindaTem=async(ms)=>{const fim=Date.now()+ms;while(Date.now()<fim){await espera(500);
   if(!B.w.SDT.salasAbertas().some(x=>x.c===cod))return false}return true};
 t('não desaparece em 5 s',await aindaTem(5000));
-t('sem erros no anfitrião',H.erros.length===0);
-t('sem erros no espectador',B.erros.length===0);
+t('sem erros no anfitrião',(H.w.__erros||[]).length===0);
+t('sem erros no espectador',(B.w.__erros||[]).length===0);
 console.log('\n=== RESULTADO: '+ok+' passaram, '+falhas.length+' falharam ===');
-if(H.erros.length)console.log('H',H.erros.slice(0,2));
-if(B.erros.length)console.log('B',B.erros.slice(0,2));
 process.exit(falhas.length?1:0);
