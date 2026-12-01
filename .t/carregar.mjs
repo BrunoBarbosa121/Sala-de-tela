@@ -153,7 +153,7 @@ function instalarStubs(w,net,voz,opts){
   w.Peer=net.Peer;w.alert=()=>{};w.confirm=()=>true;w.scrollTo=()=>{};
   if(voz){w.SpeechSynthesisUtterance=voz.Utterance;w.speechSynthesis=voz.inst}
   w.fetch=(url)=>{const u=String(url);
-    if(/versao\.json/.test(u))return Promise.resolve({ok:true,json:async()=>({v:opts.versaoRemota||'2026.11.30-24'}),headers:{get:()=>'application/json'},clone(){return this}});
+    if(/versao\.json/.test(u))return Promise.resolve({ok:true,json:async()=>({v:opts.versaoRemota||'2026.12.01-1'}),headers:{get:()=>'application/json'},clone(){return this}});
     if(/ipify|ipapi|ipinfo/.test(u)){const ip=(opts.ips&&opts.ips[0])||'203.0.113.77';
       return Promise.resolve({ok:true,json:async()=>({ip}),text:async()=>ip,headers:{get:()=>'application/json'},clone(){return this}})};
     return Promise.resolve({ok:true,arrayBuffer:async()=>new ArrayBuffer(64),headers:{get:()=>'audio/mpeg'},clone(){return this}})};

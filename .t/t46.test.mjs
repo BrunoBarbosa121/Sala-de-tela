@@ -16,7 +16,7 @@ H.w.eval('alternarZonaAdmin(true)');await espera(400);
 const d=H.w.document;
 const box=d.getElementById('diagTela');
 t('a vistoria aparece na caixa do admin',!!box,box&&box.textContent);
-t('versão 2026.11.30-24',H.w.SDT.versao==='2026.11.30-24');
+t('versão 2026.12.01-1',H.w.SDT.versao==='2026.12.01-1');
 /* gera tráfego no fake e mede */
 H.w.eval('(function(){var c=callsHost[0],n=0;var t=setInterval(function(){c.peerConnection.enviar(9000000);if(++n>8)clearInterval(t)},120)})()');
 await espera(1300);

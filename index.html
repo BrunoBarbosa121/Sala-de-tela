@@ -4,14 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sala de Tela</title>
+<meta name="description" content="Sala de Tela: compartilhe sua tela com os amigos, com voz, sons e brincadeiras na mesma sala.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#161b22">
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<!-- no iPhone/iPad o site também abre como app, com ícone de verdade -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sala de Tela">
+<meta name="format-detection" content="telephone=no">
+<!-- A biblioteca das chamadas fica AQUI no site (peerjs.min.js). Antes vinha só
+     de um CDN: se aquela internet bloqueasse o CDN, o site inteiro ficava sem
+     criar sala e sem entrar em nada. O CDN virou só reserva. -->
+<script src="peerjs.min.js"></script>
+<script>
+if(!window.Peer){
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+  document.head.appendChild(s);
+}
+</script>
 <style>
 :root{--bg:#161b22;--panel:#1f2630;--line:#2f3846;--text:#e8edf3;--mute:#93a0b2;--acc:#5ad1a8;--bad:#ff7a7a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,Segoe UI,sans-serif;min-height:100vh}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,Segoe UI,sans-serif;min-height:100vh;min-height:100dvh}
+/* no celular o navegador não deve dar aquele zoom de página ao tocar num campo */
+@media(max-width:640px){input,select,textarea{font-size:16px}}
 /* ---- fundo: o "background de plantinha" (mata desfocada + folhagem) ----
    são camadas fixas atrás do app; a leitura continua boa porque o conteúdo
    fica em cartões com fundo sólido */
@@ -1143,7 +1163,6 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
   </div>
 
 </section>
-</section>
 </main>
 
 <script>
@@ -1152,6 +1171,10 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
 const Q=[{w:1280,h:720,fps:30,kbps:3500},{w:960,h:540,fps:24,kbps:1800},{w:1920,h:1080,fps:30,kbps:6000},
   {w:1920,h:1080,fps:60,kbps:9000},{w:2560,h:1440,fps:30,kbps:12000},{w:3840,h:2160,fps:30,kbps:20000}];
 const $=id=>document.getElementById(id);
+/* Safari antigo só tem webkitAudioContext: sem esse apelido o som do site
+   ficava mudo (e alguns botões nem abriam a sala) nesses aparelhos. */
+const AudioCtx=window.AudioContext||window.webkitAudioContext||null;
+function novoAudioContext(){return new AudioCtx()}
 /* os dois sinais que todo o site consulta (admin e sala de teste) existem antes
    de qualquer função: assim ninguém tropeça em "undefined" durante o carregamento */
 const TESTE={on:false,timer:null,falar:true};
@@ -1911,7 +1934,7 @@ function somMartelada(combo){
      se nenhum arquivo tiver carregado. */
   if(ganhoBonk()<=0)return;
   try{
-    const c=ctx||(ctx=new AudioContext());
+    const c=ctx||(ctx=novoAudioContext());
     if(c.state==='suspended')c.resume().catch(()=>{});
     const t=c.currentTime,bang=c.createBufferSource();
     const n=Math.floor(c.sampleRate*.12),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
@@ -2101,7 +2124,7 @@ function ganhoBonk(){
 let faahSrc=null;
 function tocarFaah(pitch){
   let c;
-  try{c=ctx||(ctx=new AudioContext())}catch(e){return}
+  try{c=ctx||(ctx=novoAudioContext())}catch(e){return}
   prepararFaah(c);
   if(c.state==='suspended')c.resume().catch(()=>{});
   const t=c.currentTime;
@@ -2259,16 +2282,20 @@ function ligarMixNaVoz(){
   /* soma a faixa do mix à faixa de voz que sai do meu microfone:
      assim o faah/grito viaja pelo canal de VOZ (que já existe e é confiável) */
   try{
-    if(!MIX.dest||!MIX.faixa)return;
-    const misturado=new MediaStream([MIX.faixa]);
-    MIX.stream=misturado;
-    if(typeof aplicarMixNaSaida==='function')aplicarMixNaSaida();
+    if(!MIX.dest)return;
+    /* a faixa do mix é a do destino que já existe: assim o canal da voz
+       continua o mesmo (trocar a faixa no meio de uma chamada derrubava o som) */
+    if(!MIX.faixa){const t=MIX.dest.stream.getAudioTracks()[0];if(t)MIX.faixa=t}
+    if(MIX.faixa&&!MIX.stream)MIX.stream=new MediaStream([MIX.faixa]);
+    /* refaz a faixa final de voz (mic + interações). Antes o nome da função
+       aqui estava errado, então essa reconstrução nunca acontecia. */
+    montarSaidaVoz();
   }catch(e){}
 }
 /* fonte usada para tocar o áudio de interação: sai no fone E no canal da voz */
 function tocarInteracao(nome,opts){
   const a=AUDIOS[nome];if(!a)return false;
-  let c;try{c=ctx||(ctx=new AudioContext())}catch(e){return false}
+  let c;try{c=ctx||(ctx=novoAudioContext())}catch(e){return false}
   if(c.state==='suspended')c.resume().catch(()=>{});
   if(!a.buf){carregarAudio(nome);return false}
   try{
@@ -2303,7 +2330,7 @@ try{Object.assign(BUS.vol,JSON.parse(localStorage.getItem('sdt-bus')||'{}'))}cat
 function barramento(tipo){
   const k=tipo||'interacao';
   try{
-    const c=ctx||(ctx=new AudioContext());
+    const c=ctx||(ctx=novoAudioContext());
     if(!BUS.g[k]){
       const g=c.createGain();
       g.gain.value=Math.max(0,Math.min(2,(BUS.vol[k]==null?100:BUS.vol[k])/100));
@@ -2351,7 +2378,7 @@ function canalAuto(id,el){
   if(!el)return null;
   let ch=AUTO.canal.get(id);
   if(ch&&ch.el===el)return ch;
-  let c;try{c=ctx||(ctx=new AudioContext())}catch(e){return null}
+  let c;try{c=ctx||(ctx=novoAudioContext())}catch(e){return null}
   if(elemFonte.has(el)){
     /* esse áudio já está no grafo (ex.: modo chapado): reaproveita a fonte */
     ch=AUTO.canal.get(id);
@@ -2493,7 +2520,7 @@ const AUDIOS={
 function carregarAudio(nome){
   const a=AUDIOS[nome];if(!a||a.pedido)return;
   a.pedido=true;
-  let c;try{c=ctx||(ctx=new AudioContext())}catch(e){a.pedido=false;return}
+  let c;try{c=ctx||(ctx=novoAudioContext())}catch(e){a.pedido=false;return}
   /* tenta o caminho principal e, se ele não existir, o alternativo */
   const urls=[a.url,a.alt].filter(Boolean);
   const ir=(i)=>{
@@ -2513,7 +2540,7 @@ function carregarAudio(nome){
 }
 function tocarAudio(nome,opts){
   const a=AUDIOS[nome];if(!a)return false;
-  let c;try{c=ctx||(ctx=new AudioContext())}catch(e){return false}
+  let c;try{c=ctx||(ctx=novoAudioContext())}catch(e){return false}
   if(c.state==='suspended')c.resume().catch(()=>{});
   if(!a.buf){carregarAudio(nome);return false}
   try{
@@ -2791,7 +2818,7 @@ function somBrincadeira(freq,vol,tipo){
   }catch(e){}
   if(tipo&&tipo!=='bip')return;
   try{
-    const c=ctx||(ctx=new AudioContext());
+    const c=ctx||(ctx=novoAudioContext());
     if(c.state==='suspended')c.resume().catch(()=>{});
     const o=c.createOscillator(),g=c.createGain();
     o.type='triangle';o.frequency.value=freq||500;
@@ -3000,11 +3027,12 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-24';
+const VERSAO='2026.12.01-1';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
+  ['2026.12.01-1','🔧 consertos: o IP de quem entra na sala agora chega mesmo ao dono (a função que reenviava o perfil estava com nome errado e estourava calado) · 🧩 erro silencioso do “mostrar meu IP” corrigido (o site chamava .then numa resposta que não é promessa) · 🎚️ a mistura das interações volta a entrar na faixa de voz (o nome da função estava errado e a reconstrução nunca acontecia) · 📴 a biblioteca das chamadas agora fica no próprio site (peerjs.min.js): sem depender de CDN, criar/entrar em sala funciona mesmo com o CDN bloqueado e offline · 🍎 Safari antigo com áudio (webkitAudioContext) e aviso claro quando o canal das chamadas não carrega · 🧹 HTML com uma tag de seção sobrando, corrigido · ⚡ o site guarda no cache a página, a biblioteca e os sons · versão 2026.12.01-1'],
   ['2026.11.30-24','📺 tela que fica lavada depois de uma queda de internet: o site agora reaplica a qualidade sozinho (bitrate pedido, resolução e nitidez) quando a conexão volta, quando a rede volta e a cada 3 s de checagem — antes o pedido se perdia na renegociação do WebRTC · 🔎 vistoria da tela no painel do dono (xdxd): resolução que chega, bitrate real, fps, perda de pacotes e estado da conexão, medidos a cada 3 s · 🛠️ botão "Reaplicar qualidade" força na hora · versão 2026.11.30-24'],
   ['2026.11.30-23','🌐 agora dá para ver o IP de QUEM ESTÁ NA SALA (antes só aparecia "só com o dono dele"): cada aparelho busca o próprio IP ao entrar e manda para quem abriu a sala · 🔄 botão "Atualizar IPs" pergunta de novo para todo mundo · 🔒 dá para desmarcar "mostrar meu IP" (aí o seu não é enviado) · 🧪 sala de teste segue no lugar e o auto testador continua fora · versão 2026.11.30-23'],
   ['2026.11.30-22','🧪 a SALA DE TESTE voltou (com os 3 personagens de mentira, que falam sozinhos) na tela inicial e num atalho no painel do dono — ela é para brincar sozinho, não roda teste nenhum · 🚫 o auto testador do site continua fora (nada roda sozinho ao entrar) · 🤫 a música de entrada toca UMA vez por visita e só depois do primeiro toque · 🔄 a página sempre vem da rede (o cache não devolve mais versão velha) · versão 2026.11.30-22'],
@@ -3858,11 +3886,14 @@ function podeCompartilharIP(){
 /* o site busca o próprio IP uma vez, em silêncio, e manda para o anfitrião
    quando entra na sala. Não faz diferença para quem não é o dono: só ele vê. */
 function peloNaSalaEnviarIP(){
-  podeCompartilharIP().then(ok=>{
-    if(!ok)return;
-    const ip=ONL.ip||ONL.ip6||'';
-    if(ip)enviarPerfil();
-  });
+  /* podeCompartilharIP() responde na hora — não é promessa (antes o site
+     chamava .then num true/false e estourava calado, então o IP nunca era
+     reenviado). Quem sabe mandar o perfil de novo é o aoMudarPers(), que cada
+     aparelho define quando entra na sala. */
+  try{if(!podeCompartilharIP())return}catch(e){return}
+  const ip=ONL.ip||ONL.ip6||'';
+  if(!ip)return;
+  try{if(typeof aoMudarPers==='function')aoMudarPers()}catch(e){}
 }
 /* pega o IP de dois serviços diferentes (o primeiro que responder) */
 async function pegarIP(forcar){
@@ -4284,7 +4315,7 @@ function falarChapado(id,txt){
    respira) e uma leve desafinação. Nada de ruído contínuo atrás. */
 function cadeiaVoz(nome,tipo){
   try{
-    const c=ctx||(ctx=new AudioContext());
+    const c=ctx||(ctx=novoAudioContext());
     if(!ZOI.modo)return null;
     const k=(nome||'x')+':'+(tipo||'v');
     if(ZOI.cadeias[k])return ZOI.cadeias[k];
@@ -4330,7 +4361,7 @@ function aplicarChapadoNaMinhaVoz(){
    áudio passa por um MediaElementSource -> cadeia do chapado -> saída. */
 function reprocessarVozes(){
   try{
-    const c=ctx||(ctx=new AudioContext());
+    const c=ctx||(ctx=novoAudioContext());
     const fontes=[];
     Object.keys(auditRemoto||{}).forEach(k=>fontes.push([k,auditRemoto[k]]));
     (audioVozHost||[]).forEach((a,i)=>fontes.push(['host'+i,a]));
@@ -4663,7 +4694,7 @@ $('btnEntrarRapido').onclick=()=>{
 /* tenta descobrir o arquivo do FAAH cedo, para o primeiro bonk já sair com ele */
 setTimeout(()=>{
   try{
-    const c0=ctx||(ctx=new AudioContext());
+    const c0=ctx||(ctx=novoAudioContext());
     if(c0.state==='suspended')c0.resume().catch(()=>{});
     prepararFaah(c0);
   }catch(e){}
@@ -5216,7 +5247,7 @@ function lolDicaCampeao(){
 }
 function lolSom(f,v){
   try{
-    const c=ctx||(ctx=new AudioContext());
+    const c=ctx||(ctx=novoAudioContext());
     const o=c.createOscillator(),g=c.createGain();
     o.type='square';o.frequency.value=f;
     g.gain.setValueAtTime(0.0001,c.currentTime);
@@ -5319,7 +5350,7 @@ const SOM={meu:'off',outro:'off',escuta:true};
 try{SOM.escuta=localStorage.getItem('sdt-escuta')!=='0'}catch(e){}
 function somPronto(){
   try{
-    const c=ctx||(ctx=new AudioContext());
+    const c=ctx||(ctx=novoAudioContext());
     if(c.state==='suspended')c.resume().catch(()=>{});
     return c.state!=='suspended';
   }catch(e){return false}
@@ -5838,8 +5869,11 @@ $('chkRelay').onchange=()=>{Object.keys(telasConv).forEach(s=>{fecharRel(s);if($
 
 /* ---------- ANFITRIÃO ---------- */
 $('btnHost').onclick=async()=>{
+  /* sem a biblioteca das chamadas não adianta pedir a tela: avisa claro */
+  if(!window.Peer){status('O canal das chamadas ainda não carregou. Confira a internet e recarregue a página.',true);return}
+  if(!AudioCtx){status('Este navegador não deixa o site usar áudio (tente Chrome, Edge ou Firefox).',true);return}
   souHost=true;$('lblRelay').hidden=false;
-  ctx=new AudioContext();
+  ctx=novoAudioContext();
   const nome=lerNome('Anfitrião');
   const q=Q[+$('qual').value];
   QUAL_RES.w=q.w;QUAL_RES.h=q.h;QUAL_RES.fps=q.fps;QUAL_RES.ehMinha=true;
@@ -6106,7 +6140,9 @@ $('btnHost').onclick=async()=>{
 
 /* ---------- ESPECTADOR ---------- */
 $('btnJoin').onclick=async()=>{
-  ctx=new AudioContext();
+  if(!window.Peer){alert('O canal das chamadas ainda não carregou. Confira a internet e recarregue a página.');return}
+  if(!AudioCtx){alert('Este navegador não deixa o site usar áudio (tente Chrome, Edge ou Firefox).');return}
+  ctx=novoAudioContext();
   const codigo=$('codigo').value.trim().toUpperCase();
   if(codigo.length<4){alert('Digite o código da sala ou escolha uma em "Salas abertas".');return}
   /* se a sala não responder, a mensagem vem do peer.on('error') logo abaixo */
