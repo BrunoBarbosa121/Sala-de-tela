@@ -2,7 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="format-detection" content="telephone=no">
 <title>Sala de Tela</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -525,6 +529,12 @@ html.souRei .pers.eu .moldura{border-color:#ffd166;box-shadow:0 0 20px rgba(255,
 #painelTecnico .pt-item{font:700 .68rem/1.2 ui-monospace,monospace;background:rgba(0,0,0,.35);
   border:1px solid rgba(90,209,168,.3);border-radius:6px;padding:3px 7px;color:#cfe9df}
 #painelTecnico .pt-item b{color:#8fffcf}
+#diagTela .pt-grade{display:flex;flex-wrap:wrap;gap:5px}
+#diagTela .pt-item{font:700 .72rem/1.2 ui-monospace,monospace;background:rgba(0,0,0,.35);
+  padding:3px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.07)}
+#diagTela .pt-item b{color:#8fffcf}
+button.sem-tela{background:var(--line);color:var(--text);opacity:.8}
+*{-webkit-tap-highlight-color:rgba(90,209,168,.16)}
 #painelTecnico .pt-acoes{display:flex;flex-wrap:wrap;gap:6px}
 #painelTecnico button{font:700 .7rem/1 system-ui,sans-serif;padding:5px 9px;border-radius:999px;cursor:pointer;
   background:rgba(90,209,168,.14);color:#bfffe6;border:1px solid rgba(90,209,168,.45)}
@@ -731,6 +741,91 @@ body.tela-embaralhada{animation:embaralha .6s steps(6) 3}
 }
 @media(prefers-reduced-motion:reduce){
   .pers.fala .in,.pers.reage .in,.pers:not(.fala):not(.reage) .in,.pers .eq b,.olho,.ch-top .pt{animation:none}
+}
+
+/* ======================================================================
+   CELULAR / TABLET (toque)
+   O site nasceu pensado no mouse. Aqui ele fica usável no dedo:
+   nada de zoom involuntário, nada de campo com 16px que o iPhone amplia,
+   alvos de 44px, a área segura do iPhone respeitada, vídeo em pé no
+   celular, HUD/painéis viram folhas que cabem na tela e a chamada
+   recolhida não tapa o vídeo.
+   ====================================================================== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100dvh;overscroll-behavior-y:contain}
+input,select,textarea,button{font-family:inherit}
+/* no iPhone, campo com fonte menor que 16px faz o Safari dar zoom e não voltar */
+@media(max-width:700px), (hover:none){
+  input,select,textarea{font-size:16px!important}
+  .pi-nome input,#codigo,#iaTexto,#lolCamp{font-size:16px!important}
+  button,.abas .aba,.ch-p,.ch-ic,.chip-op,.pod-btn{min-height:44px;min-width:44px}
+  .ch-ic{min-height:34px;min-width:38px}
+  .ch-p{padding:0 4px}
+  .abas .aba{padding:9px 13px}
+  main{padding:14px 10px calc(18px + env(safe-area-inset-bottom))}
+  h1{font-size:1.3rem}
+  .card{padding:13px;border-radius:12px}
+  .barra-sessao{gap:6px;padding:7px 9px}
+  .sessao-acoes{flex:1 1 100%;justify-content:flex-start}
+  .painel-inicio .pi-lado{padding:13px}
+  .pi-entrar-linha{flex-wrap:nowrap}
+  #salas .sala-item,.sala-item{padding:9px 10px}
+  .salas-top{gap:6px}
+  /* vídeo: aproveita a altura do celular e não abre o menu nativo do iOS no toque */
+  #video{max-height:82dvh;object-fit:contain}
+  /* a chamada sai do canto do vídeo: recolhida vira uma faixa fina no rodapé */
+  #chamada{left:calc(6px + env(safe-area-inset-left));right:calc(6px + env(safe-area-inset-right));
+    bottom:calc(6px + env(safe-area-inset-bottom));width:auto;max-width:none;max-height:70dvh}
+  .ch-frame{padding:7px 9px 6px;overflow:auto;max-height:70dvh}
+  #chamada.min .ch-frame{padding:4px 8px}
+  #chamada.min #chTxt{display:none}
+  #palco{gap:6px}
+  .barra{height:20px}
+  .barra .marca{width:3px}
+  .pers{width:58px}
+  .pers.fala{width:74px}
+  .ch-p{height:34px;flex:1 1 0}
+  /* painéis do administrador: folha que rola, sem sair da tela */
+  #hudAdmin{left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top))}
+  #adminZona{left:calc(6px + env(safe-area-inset-left));right:calc(6px + env(safe-area-inset-right));
+    top:auto;bottom:calc(6px + env(safe-area-inset-bottom));max-width:none;max-height:64dvh}
+  .novidades-admin{right:calc(6px + env(safe-area-inset-right));left:calc(6px + env(safe-area-inset-left));
+    top:calc(6px + env(safe-area-inset-top));width:auto;max-height:80dvh;overflow:auto}
+  #iaChat{right:calc(6px + env(safe-area-inset-right));left:calc(6px + env(safe-area-inset-left));
+    bottom:calc(6px + env(safe-area-inset-bottom));width:auto}
+  #iaChat .ia-msgs{max-height:min(38dvh,300px)}
+  .mini-lol{padding:calc(4px + env(safe-area-inset-top)) 6px calc(4px + env(safe-area-inset-bottom))}
+  .lol-box{width:100%;max-height:96dvh;overflow:auto}
+  .lol-acoes .mini{min-height:40px}
+  .toast-nov{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));
+    bottom:calc(8px + env(safe-area-inset-bottom));transform:none;max-width:none}
+  #dicaAdmin{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));
+    bottom:auto;top:calc(8px + env(safe-area-inset-top));transform:none;max-width:none}
+  .efeitos,.bonk-txt{pointer-events:none}
+}
+/* celular em pé: o vídeo pode ocupar mais altura; a sessão fica compacta */
+@media(max-width:520px){
+  .pi-topo{padding:12px 13px 10px}
+  .pi-nome{flex-wrap:wrap}
+  #codeBig{font-size:1.7rem}
+  #codeTop{gap:6px}
+  .qual-linha select{min-width:0}
+  #extras{grid-template-columns:1fr}
+  #lista .chip{font-size:.82rem}
+  .ph-pessoa .nome{min-width:70px}
+}
+/* celular deitado (jogando a tela): o vídeo manda, o resto encolhe */
+@media(max-height:520px) and (orientation:landscape){
+  h1,.sub,#barraSessao{display:none}
+  main{padding:6px 8px}
+  #video{max-height:88dvh}
+  #sala{padding:8px}
+  #chamada{max-height:80dvh}
+}
+/* quem usa o dedo não tem hover: o martelo fica sempre visível e os alvos crescem */
+@media(hover:none){
+  .pers .botao-bonk{display:block;opacity:.95}
+  .ch-ic:hover,.ch-p:hover,.pers:hover .moldura{box-shadow:none}
 }
 </style>
 </head>
@@ -1461,7 +1556,9 @@ const CHARS={
   barbaro:`<svg viewBox="0 0 100 100"><path d="M22 40Q6 32 4 8Q22 12 32 30Z" fill="#f2ead3"/><path d="M78 40Q94 32 96 8Q78 12 68 30Z" fill="#f2ead3"/><circle cx="50" cy="50" r="30" fill="#e0a77c"/><path d="M20 46A30 30 0 0 1 80 46Z" fill="#7b8794"/><path d="M32 46L44 40M68 46L56 40" stroke="#3a2415" stroke-width="3" stroke-linecap="round"/><circle cx="39" cy="50" r="3" fill="#222"/><circle cx="61" cy="50" r="3" fill="#222"/><path d="M20 58Q22 96 50 96Q78 96 80 58Q50 68 20 58Z" fill="#b5451b"/><ellipse class="boca" cx="50" cy="76" rx="9" ry="6" fill="#3a0d0d"/><path d="M34 66Q50 60 66 66Q50 72 34 66Z" fill="#b5451b"/></svg>`,
   robo:`<svg viewBox="0 0 100 100"><line x1="50" y1="8" x2="50" y2="20" stroke="#9fb3c8" stroke-width="3"/><circle cx="50" cy="8" r="5" fill="#ff7a7a"/><rect x="14" y="20" width="72" height="64" rx="10" fill="#9fb3c8"/><rect x="22" y="30" width="56" height="44" rx="6" fill="#10202b"/><rect x="31" y="38" width="12" height="12" rx="2" fill="#5ad1a8"/><rect x="57" y="38" width="12" height="12" rx="2" fill="#5ad1a8"/><rect class="boca" x="38" y="58" width="24" height="9" rx="2" fill="#5ad1a8"/><rect x="8" y="42" width="6" height="18" rx="2" fill="#7e93a8"/><rect x="86" y="42" width="6" height="18" rx="2" fill="#7e93a8"/></svg>`
 };
-let CFG={tipo:'macaco',on:true,min:false};
+/* no celular a chamada já nasce recolhida: o vídeo é o que importa na tela pequena */
+const TELA_ESTREITA=()=>{try{return window.matchMedia('(max-width:700px)').matches||innerWidth<700}catch(e){return innerWidth<700}};
+let CFG={tipo:'macaco',on:true,min:TELA_ESTREITA()};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('sdt-pers')||'{}'))}catch(e){}
 function salvarCfg(){try{localStorage.setItem('sdt-pers',JSON.stringify(CFG))}catch(e){}}
 function chaveAparelho(){
@@ -3000,11 +3097,12 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-24';
+const VERSAO='2026.11.30-25';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
+  ['2026.11.30-25','📱 o site agora é usável no CELULAR: a chamada nasce recolhida e não tapa mais o vídeo · campos com 16px (o iPhone não dá mais aquele zoom que não volta) · botões com 44 px para o dedo · a área segura do iPhone (notch/barra de baixo) é respeitada · tela cheia funciona no iPhone (no vídeo) · entrar numa sala já rola até o vídeo · HUD do admin e vistoria não saem mais da tela · o vídeo não abre o menu nativo do iOS no toque · celular deitado fica só o vídeo · "Compartilhar minha tela" avisa no celular que isso é coisa de computador · versão 2026.11.30-25'],
   ['2026.11.30-24','📺 tela que fica lavada depois de uma queda de internet: o site agora reaplica a qualidade sozinho (bitrate pedido, resolução e nitidez) quando a conexão volta, quando a rede volta e a cada 3 s de checagem — antes o pedido se perdia na renegociação do WebRTC · 🔎 vistoria da tela no painel do dono (xdxd): resolução que chega, bitrate real, fps, perda de pacotes e estado da conexão, medidos a cada 3 s · 🛠️ botão "Reaplicar qualidade" força na hora · versão 2026.11.30-24'],
   ['2026.11.30-23','🌐 agora dá para ver o IP de QUEM ESTÁ NA SALA (antes só aparecia "só com o dono dele"): cada aparelho busca o próprio IP ao entrar e manda para quem abriu a sala · 🔄 botão "Atualizar IPs" pergunta de novo para todo mundo · 🔒 dá para desmarcar "mostrar meu IP" (aí o seu não é enviado) · 🧪 sala de teste segue no lugar e o auto testador continua fora · versão 2026.11.30-23'],
   ['2026.11.30-22','🧪 a SALA DE TESTE voltou (com os 3 personagens de mentira, que falam sozinhos) na tela inicial e num atalho no painel do dono — ela é para brincar sozinho, não roda teste nenhum · 🚫 o auto testador do site continua fora (nada roda sozinho ao entrar) · 🤫 a música de entrada toca UMA vez por visita e só depois do primeiro toque · 🔄 a página sempre vem da rede (o cache não devolve mais versão velha) · versão 2026.11.30-22'],
@@ -4009,8 +4107,11 @@ function posicionarHud(){
   const hud=$('hudAdmin');if(!hud)return;
   const p=lerPosHud();
   if(typeof p.x==='number'){
-    hud.style.left=Math.max(4,Math.min(Math.max(4,innerWidth-70),p.x))+'px';
-    hud.style.top=Math.max(4,Math.min(Math.max(4,innerHeight-70),p.y))+'px';
+    /* usa a largura/altura reais: no celular o HUD aberto é bem maior que 70px
+       e antes ele saía pela borda da tela */
+    const larg=hud.offsetWidth||Math.min(320,innerWidth-16),alt=hud.offsetHeight||70;
+    hud.style.left=Math.max(4,Math.min(Math.max(4,innerWidth-larg-4),p.x))+'px';
+    hud.style.top=Math.max(4,Math.min(Math.max(4,innerHeight-alt-4),p.y))+'px';
     hud.style.right='auto';hud.style.bottom='auto';
   }
 }
@@ -4619,6 +4720,8 @@ function status(t,err){const s=$('status');s.textContent=t;s.className=err?'erro
 function mostrarSala(host){
   $('inicio').style.display='none';$('sala').style.display='block';
   naSala=true;aplicarChamada();
+  /* celular: leva a pessoa até o vídeo (antes ela entrava e continuava vendo o topo) */
+  try{if(TELA_ESTREITA())setTimeout(()=>{try{document.getElementById('sala').scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}},60)}catch(e){}
   /* já na sala, o analisador do site passa a olhar as partes de verdade */
 }
 function lerNome(padrao){
@@ -4728,8 +4831,18 @@ $('btnMic').onclick=()=>{
   $('btnMic').textContent=mudo?'Ativar microfone':'Silenciar microfone';
 };
 $('btnCheio').onclick=()=>{
-  if(document.fullscreenElement)document.exitFullscreen();
-  else if($('sala').requestFullscreen)$('sala').requestFullscreen().catch(()=>status('Este navegador não liberou a tela cheia.',true));
+  const v=$('video');
+  if(document.fullscreenElement){document.exitFullscreen();return}
+  if(document.webkitFullscreenElement){document.webkitExitFullscreen();return}
+  if(!v.srcObject){status('Entre numa sala para ver a tela cheia.',true);return}
+  /* iPhone: só o <video> entra em tela cheia; Android/PC aceitam o cartão inteiro */
+  if($('sala').requestFullscreen){
+    $('sala').requestFullscreen().catch(()=>{
+      if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
+      else status('Este navegador não liberou a tela cheia.',true);
+    });
+  }else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
+  else status('Este navegador não liberou a tela cheia.',true);
 };
 document.addEventListener('fullscreenchange',()=>{
   $('btnCheio').textContent=document.fullscreenElement?'Sair da tela cheia':'Tela cheia';
@@ -6324,7 +6437,19 @@ $('btnJoin').onclick=async()=>{
       telaProp=callTela=null;$('btnTela').textContent='Compartilhar minha tela';
     };
     $('btnTela').hidden=false;
-    $('btnTela').onclick=async()=>{
+    /* no celular o navegador não oferece "compartilhar a tela": em vez de dar erro
+       seco no toque, o botão já diz o que dá para fazer */
+    (function(){
+      const pode=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
+      const b=$('btnTela');
+      if(!pode){
+        b.textContent='📱 Compartilhar a tela (só no computador)';
+        b.title='Celulares não deixam o navegador transmitir a tela. Entre pelo computador para mostrar a tela — do celular você assiste, fala e brinca.';
+        b.classList.add('sem-tela');
+        b.setAttribute('aria-disabled','true');
+      }
+      b.onclick=async()=>{
+        if(!pode){status('Para mostrar a tela, entre pelo computador. Do celular você assiste, fala e brinca normalmente.',true);return}
       if(callTela){pararTela();status('Você parou de compartilhar a tela.');return}
       if(!navigator.mediaDevices.getDisplayMedia){status('Este aparelho não permite compartilhar a tela (celulares em geral não).',true);return}
       const q=QS[+S.qConv]||QS[1],kbps=q.kbps;
@@ -6351,7 +6476,8 @@ $('btnJoin').onclick=async()=>{
         }
         status('Compartilhando em '+q.w+'×'+q.h+' a '+q.fps+' fps ('+(q.kbps/1000)+' Mbps).'+aviso+' Dá para mudar em Som → Minha tela.');
       }catch(e){status('Compartilhamento cancelado.',true)}
-    };
+      };
+    })();
 
     /* se eu já estiver compartilhando, a qualidade escolhida em Som vale na hora */
     aoMudarQual = ()=>{
@@ -6374,7 +6500,9 @@ $('btnJoin').onclick=async()=>{
     const pedirJa=(ms)=>{if(pediuNitidez)return;setTimeout(()=>{try{pedirNitidez(6000);pediuNitidez=true}catch(e){}},ms)};
     try{call.on('open',()=>pedirJa(50))}catch(e){}
     pedirJa(1200);
-    call.on('stream',s=>{$('video').srcObject=s;$('video').play().catch(()=>{});
+    call.on('stream',s=>{$('video').srcObject=s;
+      $('video').playsInline=true;$('video').setAttribute('playsinline','');
+      $('video').controls=false;$('video').play().catch(()=>{});
       status(mic?'Conectado. Você pode falar.':'Conectado (sem microfone: só ouvindo).');
       pedirJa(400);});
     vigiarConexao(call,'tela do anfitrião');
