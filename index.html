@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#161b22">
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'"></script>
 <style>
 :root{--bg:#161b22;--panel:#1f2630;--line:#2f3846;--text:#e8edf3;--mute:#93a0b2;--acc:#5ad1a8;--bad:#ff7a7a}
 *{box-sizing:border-box}
@@ -827,6 +827,68 @@ input,select,textarea,button{font-family:inherit}
   .pers .botao-bonk{display:block;opacity:.95}
   .ch-ic:hover,.ch-p:hover,.pers:hover .moldura{box-shadow:none}
 }
+
+/* ======================================================================
+   CELULAR — reforço (o bloco acima não bastava em telas pequenas):
+   - nada de rolagem sideways: nenhum elemento pode passar da largura
+   - sliders de volume arrastáveis com o dedo (touch-action:none e área maior)
+   - alvos de toque de verdade (44px): recolher, bonk, resumos, checkbox
+   - textos animados grandes não estouram a tela
+   - longa pressão no vídeo/personagem não abre menu nativo do iOS
+   ====================================================================== */
+html,body{overflow-x:hidden}
+@supports(overflow:clip){html,body{overflow-x:clip}}
+/* grade de vídeos extras: em tela de 280-320px o mínimo fixo empurrava tudo */
+#extras{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+/* sliders são arrasto, não rolagem: sem isto o dedo virava scroll no meio do ajuste */
+.barra{touch-action:none}
+.combo,.bonk-txt,.hemo-txt,.selo-admin,.poder-txt,.honra-aviso,.selo-eco{max-width:94vw}
+video,.pers,.pers svg,.ch-frame{-webkit-touch-callout:none}
+@media(max-width:700px), (hover:none){
+  input,select{min-width:0}
+  .pi-entrar-linha input{min-width:0}
+  /* sliders com área de dedo decente */
+  .barra{height:26px}
+  .ph-pessoa .vol{height:26px}
+  .voz-linha .barra{height:26px}
+  /* recolher/expandir a chamada e afins: 44px de verdade (antes eram 34px) */
+  .ch-ic{min-height:44px;min-width:44px}
+  button.ch-ic{width:44px;height:44px}
+  /* o martelo do bonk é o alvo principal do dedo: antes era uma pílula de ~24px */
+  .pers .botao-bonk{min-height:40px;padding:9px 16px;font-size:1rem}
+  /* resumos de painel e linhas de opção: alvo alto para tocar sem errar */
+  details>summary{min-height:44px;display:flex;align-items:center}
+  .chk{min-height:40px}
+  .chk input[type=checkbox]{width:22px;height:22px;flex:0 0 auto}
+  /* textos de efeito com nowrap não podem abrir a página na horizontal */
+  .bonk-txt,.hemo-txt,.combo{white-space:normal;text-align:center}
+  /* canto escolhido da chamada respeita a área segura também no celular */
+  #chamada.dir{left:calc(6px + env(safe-area-inset-left));right:calc(6px + env(safe-area-inset-right))}
+  #chamada.top{top:calc(6px + env(safe-area-inset-top));bottom:auto}
+}
+@media(max-height:520px) and (orientation:landscape){
+  /* celular deitado: a chamada vira painel lateral estreito, sem tapar o vídeo */
+  #chamada{left:auto;right:calc(6px + env(safe-area-inset-right));width:min(44vw,400px);max-width:44vw}
+}
+/* ---- celular (rodada 2): sem IA na busca, sala clicável, vídeo visível ----
+   - toque sem atraso/zoom duplo nos alvos
+   - botão Entrar da lista desce inteiro (44px) em vez de ficar espremido
+   - chamada aberta ocupa no máximo metade da tela: o vídeo aparece por cima
+   - some o parágrafo de apresentação em tela pequena (ganha-se o dedo) */
+button,a,summary,label,.pers,.sala-item,.chip-op{touch-action:manipulation}
+.sala-item button{min-height:44px}
+@media(max-width:700px), (hover:none){
+  #chamada{max-height:52dvh}
+  .ch-frame{max-height:52dvh}
+  .sala-item{flex-wrap:wrap}
+  .sala-item button{flex:1 1 100%;width:100%}
+  p.sub{display:none}
+  h1{margin-bottom:2px}
+}
+@media(max-width:380px){
+  .si-meta{display:none}
+  #codeBig{letter-spacing:.18em}
+}
 </style>
 </head>
 <body>
@@ -911,7 +973,7 @@ input,select,textarea,button{font-family:inherit}
         <div class="pi-tit">Entrar numa sala</div>
         <label for="codigo" style="margin-top:0">Código da sala</label>
         <div class="pi-entrar-linha">
-          <input id="codigo" maxlength="6" autocomplete="off" placeholder="ABC123" aria-label="Código da sala">
+          <input id="codigo" maxlength="6" autocomplete="off" enterkeyhint="go" placeholder="ABC123" aria-label="Código da sala">
           <button id="btnJoin" class="sec">Entrar</button>
         </div>
         <input id="codigoFixo" type="hidden" value="">
@@ -922,7 +984,6 @@ input,select,textarea,button{font-family:inherit}
       <div class="pi-salas-top">
         <b>Salas abertas</b>
         <span class="pi-salas-acoes">
-          <button class="sec mini" id="btnIA" style="margin:0" title="Conversar com a IA do site">🤖 IA</button>
           <button class="sec mini" id="btnSalas" style="margin:0">Atualizar</button>
           <label class="chk" style="margin:0"><input type="checkbox" id="chkLobby"> Mostrar a minha</label>
         </span>
@@ -1044,7 +1105,7 @@ input,select,textarea,button{font-family:inherit}
     <div class="ia-msgs" id="iaMsgs"></div>
     <div class="ia-chips" id="iaChips"></div>
     <div class="ia-linha">
-      <input id="iaTexto" autocomplete="off" placeholder="Escreva aqui… (ou aperte / no teclado)" aria-label="Mensagem para a IA">
+      <input id="iaTexto" autocomplete="off" enterkeyhint="send" placeholder="Escreva aqui…" aria-label="Mensagem para a IA">
       <button id="iaEnviar" class="sec mini" style="margin:0">Enviar</button>
       <button id="iaFalar" class="sec mini" style="margin:0" title="Falar no microfone e a IA responde">🎤 Falar</button>
     </div>
@@ -1074,6 +1135,7 @@ input,select,textarea,button{font-family:inherit}
       <button class="ch-p" id="podFaah" title="Faah">💥</button>
       <button class="ch-p" id="podHonra" title="Song of Honor (5 s)">🎵</button>
       <button class="ch-p" data-pod="lol" title="Duelo 1v1">⚔️</button>
+      <button class="ch-p" id="btnIAChamada" title="Conversar com a IA (Zé da Sala)">🤖</button>
       <button class="ch-p" id="chAdmin" title="Admin (só o dono)" hidden>👑</button>
     </div>
     <div id="poderes" class="poderes-na-chamada" aria-label="Brincadeiras da sala">
@@ -1247,6 +1309,9 @@ input,select,textarea,button{font-family:inherit}
 const Q=[{w:1280,h:720,fps:30,kbps:3500},{w:960,h:540,fps:24,kbps:1800},{w:1920,h:1080,fps:30,kbps:6000},
   {w:1920,h:1080,fps:60,kbps:9000},{w:2560,h:1440,fps:30,kbps:12000},{w:3840,h:2160,fps:30,kbps:20000}];
 const $=id=>document.getElementById(id);
+/* celular/webview antigo: o nome do AudioContext vem com prefixo — sem isto
+   o botão de entrar/criar morria no clique sem nenhum aviso */
+if(typeof window!=='undefined'&&typeof AudioContext==='undefined'&&window.webkitAudioContext)window.AudioContext=window.webkitAudioContext;
 /* os dois sinais que todo o site consulta (admin e sala de teste) existem antes
    de qualquer função: assim ninguém tropeça em "undefined" durante o carregamento */
 const TESTE={on:false,timer:null,falar:true};
@@ -3097,11 +3162,13 @@ function lembrarSala(cod){ultimaSala=cod||'';atualizarSessao('Na sala <b>'+cod+'
    Como o site é estático (GitHub Pages), não existe servidor para "empurrar"
    atualização. Então a página pergunta sozinha, de tempos em tempos, se
    publicou versão nova (versao.json) e avisa com um botão. Nada de F5. */
-const VERSAO='2026.11.30-25';
+const VERSAO='2026.12.26-2';
 const VERSAO_KEY='sdt-versao-vista';
 let versaoNova='';
 /* Painel de novidades: escondido de todo mundo, só o admin abre (pelo HUD ⋯). */
 const NOTAS=[
+  ['2026.12.26-2','📱 MOBILE MELHOR E SEM IA NA BUSCA DE SALAS: o botão 🤖 IA saiu da tela “Salas abertas” (lá ficou só Atualizar + mostrar a minha) — a IA agora abre dentro da sala, no botão 🤖 da barra da chamada · na lista de salas o botão Entrar desce inteiro e vira um botãozão de 44px de largura total (antes ficava espremido e podia sair da tela em celular pequeno) · a chamada aberta no celular ocupa no máximo metade da tela (52dvh): o vídeo continua visível por cima · toque sem atraso de zoom duplo nos botões · o áudio destrava já no toque de entrar/criar (celular antigo ficava mudo até tocar de novo) · teclado do celular com “ir/enviar” no código e na IA · versão 2026.12.26-2'],
+  ['2026.12.26-1','📱 CRIAR SALA NO CELULAR FUNCIONA: antes "Criar sala e escolher tela" morria no celular porque o navegador não tem compartilhar tela — agora a sala nasce só de voz (falar/ouvir/brincar), o botão se explica na tela inicial, "Qualidade de transmissão" some para quem não transmite, a sala aparece na lista como "📱 só voz" e quem entra vê o aviso (sem retângulo preto) · sliders de volume arrastam com o dedo de verdade (área maior, sem virar rolagem) · alvos de 44px no recolher da chamada, no 🔨 bonk, nos resumos de painel e nos checkboxes · nada mais vaza para o lado: grade de vídeos extras encolhe em telas de 280-320px e textos grandes de efeito não estouram · longa pressão no vídeo não abre mais o menu nativo do iOS · deitado, a chamada vira painel lateral fino · dentro da sala a tela do celular não apaga mais sozinha (wake lock) · abriu pelo WhatsApp/Instagram? o site avisa para abrir no navegador · se a biblioteca de conexão falhar (CDN bloqueada), agora aparece o motivo e o botão de recarregar em vez de nada acontecer · versão 2026.12.26-1'],
   ['2026.11.30-25','📱 o site agora é usável no CELULAR: a chamada nasce recolhida e não tapa mais o vídeo · campos com 16px (o iPhone não dá mais aquele zoom que não volta) · botões com 44 px para o dedo · a área segura do iPhone (notch/barra de baixo) é respeitada · tela cheia funciona no iPhone (no vídeo) · entrar numa sala já rola até o vídeo · HUD do admin e vistoria não saem mais da tela · o vídeo não abre o menu nativo do iOS no toque · celular deitado fica só o vídeo · "Compartilhar minha tela" avisa no celular que isso é coisa de computador · versão 2026.11.30-25'],
   ['2026.11.30-24','📺 tela que fica lavada depois de uma queda de internet: o site agora reaplica a qualidade sozinho (bitrate pedido, resolução e nitidez) quando a conexão volta, quando a rede volta e a cada 3 s de checagem — antes o pedido se perdia na renegociação do WebRTC · 🔎 vistoria da tela no painel do dono (xdxd): resolução que chega, bitrate real, fps, perda de pacotes e estado da conexão, medidos a cada 3 s · 🛠️ botão "Reaplicar qualidade" força na hora · versão 2026.11.30-24'],
   ['2026.11.30-23','🌐 agora dá para ver o IP de QUEM ESTÁ NA SALA (antes só aparecia "só com o dono dele"): cada aparelho busca o próprio IP ao entrar e manda para quem abriu a sala · 🔄 botão "Atualizar IPs" pergunta de novo para todo mundo · 🔒 dá para desmarcar "mostrar meu IP" (aí o seu não é enviado) · 🧪 sala de teste segue no lugar e o auto testador continua fora · versão 2026.11.30-23'],
@@ -3155,6 +3222,14 @@ function toastNov(txt,rotulo,fn,ms){
   setTimeout(()=>{try{d.remove()}catch(e){}},ms||12000);
   return d;
 }
+/* aberto dentro de outro aplicativo (WhatsApp/Instagram/etc.): a webview
+   costuma bloquear microfone e câmera sem explicação — avisar já, com a saída */
+try{
+  const uaNav=navigator.userAgent||'';
+  if(/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|MicroMessenger|Line\/|TikTok/i.test(uaNav)){
+    setTimeout(()=>{try{toastNov('📱 Você abriu o site <b>dentro de outro app</b>. Se o microfone não liberar, toque em ⋮ ou em <b>Compartilhar</b> e escolha <b>Abrir no navegador</b> (Chrome/Safari) — lá funciona tudo.','Entendi',null,30000)}catch(e){}},800);
+  }
+}catch(e){}
 function atualizarAgora(){
   try{localStorage.setItem('sdt-atualizando',versaoNova||VERSAO)}catch(e){}
   /* pede ao service worker que jogue fora o cache antigo antes de recarregar */
@@ -4716,10 +4791,47 @@ function atualizarLegenda(){
 }
 
 /* ---------- utilidades ---------- */
+/* ---------- celular: o que este aparelho não tem ----------
+   Celular (iOS Safari e Chrome Android) NÃO oferece getDisplayMedia: o
+   navegador simplesmente não tem a função. Criar sala, aqui, nunca pode
+   depender dela — quem não transmite tela ainda fala, assiste e brinca. */
+const PODE_TELA=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
+let HOST_SEM_TELA=false;
+function libPeerOk(){return typeof Peer!=='undefined'}
+function avisarSemPeer(){
+  const m='⌛ A biblioteca de conexão (PeerJS) não carregou — a CDN pode estar bloqueada nesta rede. Recarregue a página e tente de novo.';
+  try{toastNov(m,'Recarregar agora',()=>location.reload(),25000)}catch(e){}
+  status(m,true);
+}
+/* tela inicial honesta no aparelho sem compartilhar tela: o botão grande
+   diz o que vai acontecer e a qualidade (de transmissão) sai da frente */
+try{
+  if(!PODE_TELA()){
+    const b=$('btnHost');
+    if(b)b.textContent='📱 Criar sala (conversar e assistir — sem compartilhar tela)';
+    const sel=$('qual'),lbl=document.querySelector('label[for="qual"]');
+    if(sel)sel.hidden=true;
+    if(lbl)lbl.hidden=true;
+    const nota=b&&b.nextElementSibling;
+    if(nota&&nota.classList.contains('nota'))nota.textContent='Neste aparelho não dá para transmitir a tela (o navegador do celular não libera isso). A sala funciona: você fala, ouve e brinca — e quem entrar pelo computador pode compartilhar a tela para todos.';
+  }
+}catch(e){}
 function status(t,err){const s=$('status');s.textContent=t;s.className=err?'erro':''}
+/* dentro da sala, a tela do celular não pode apagar sozinha no meio do vídeo:
+   segurar a tela acesa enquanto a sala estiver aberta (re-arma ao voltar a aba) */
+let wakeLockSent=null;
+async function manterTelaAcesa(){
+  try{
+    if(naSala&&document.visibilityState==='visible'&&'wakeLock'in navigator&&!wakeLockSent){
+      wakeLockSent=await navigator.wakeLock.request('screen');
+      wakeLockSent.addEventListener('release',()=>{wakeLockSent=null});
+    }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')manterTelaAcesa()});
 function mostrarSala(host){
   $('inicio').style.display='none';$('sala').style.display='block';
-  naSala=true;aplicarChamada();
+  naSala=true;aplicarChamada();manterTelaAcesa();
   /* celular: leva a pessoa até o vídeo (antes ela entrava e continuava vendo o topo) */
   try{if(TELA_ESTREITA())setTimeout(()=>{try{document.getElementById('sala').scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}},60)}catch(e){}
   /* já na sala, o analisador do site passa a olhar as partes de verdade */
@@ -5422,7 +5534,8 @@ if($('podFaah'))$('podFaah').onclick=e=>{e.stopPropagation();try{somPronto()}cat
   status('💥 Faah.');};
 if($('podHonra'))$('podHonra').onclick=e=>{e.stopPropagation();tocarHonraSala()};
 if($('chAdmin'))$('chAdmin').onclick=e=>{e.stopPropagation();try{alternarZonaAdmin()}catch(_){}};
-if($('btnIA'))$('btnIA').onclick=e=>{e.preventDefault();try{iaAbrir(true)}catch(_){}};
+/* a IA saiu da tela de busca de salas: agora ela abre dentro da sala, na barra da chamada */
+if($('btnIAChamada'))$('btnIAChamada').onclick=e=>{e.stopPropagation();e.preventDefault();try{iaAbrir(true)}catch(_){}};
 if($('btnMiniLolInicio'))$('btnMiniLolInicio').onclick=()=>lolAbrir();
 /* ---------- SOM DO FAAH: liberado nos dois lados ----------
    Os navegadores só deixam tocar som depois de um clique. Este módulo pede
@@ -5931,7 +6044,7 @@ const extras={},telasConv={},extrasAudio={},vozesConv={};
 function addExtra(id,nome,stream){
   removeExtra(id);
   const fig=document.createElement('figure');fig.style.margin='0';
-  const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.controls=true;v.srcObject=stream;
+  const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.controls=true;v.srcObject=stream;
   const cap=document.createElement('figcaption');cap.className='nota';cap.textContent='Tela de '+nome;
   fig.append(v,cap);$('extras').appendChild(fig);extras[id]=fig;v.play().catch(()=>{});
 }
@@ -5951,17 +6064,25 @@ $('chkRelay').onchange=()=>{Object.keys(telasConv).forEach(s=>{fecharRel(s);if($
 
 /* ---------- ANFITRIÃO ---------- */
 $('btnHost').onclick=async()=>{
+  if(!libPeerOk()){avisarSemPeer();return}
   souHost=true;$('lblRelay').hidden=false;
-  ctx=new AudioContext();
+  ctx=new AudioContext();try{if(ctx.state==='suspended')ctx.resume().catch(()=>{})}catch(e){}
   const nome=lerNome('Anfitrião');
   const q=Q[+$('qual').value];
   QUAL_RES.w=q.w;QUAL_RES.h=q.h;QUAL_RES.fps=q.fps;QUAL_RES.ehMinha=true;
-  let tela;
-  try{
-    tela=await navigator.mediaDevices.getDisplayMedia({
-      video:{width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:q.fps,max:q.fps}},audio:true});
-  }catch(e){status('Compartilhamento cancelado.',true);mostrarSala(true);return}
-  tracksToStop.push(...tela.getTracks());
+  /* celular não tem getDisplayMedia: a sala nasce só de voz (o anfitrião fala
+     e ouve; tela só quem entrar pelo computador). Sem isto, criar sala no
+     celular morria no primeiro clique com "compartilhamento cancelado" */
+  const podeTela=PODE_TELA();
+  HOST_SEM_TELA=!podeTela;
+  let tela=null;
+  if(podeTela){
+    try{
+      tela=await navigator.mediaDevices.getDisplayMedia({
+        video:{width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:q.fps,max:q.fps}},audio:true});
+    }catch(e){status('Compartilhamento cancelado.',true);mostrarSala(true);return}
+  }
+  if(tela)tracksToStop.push(...tela.getTracks());
   telaAtual=tela;
   mic=await pegarMic();
   await carregarPitch(ctx);
@@ -5969,7 +6090,7 @@ $('btnHost').onclick=async()=>{
   /* áudio da tela e voz do anfitrião saem em fluxos SEPARADOS */
   const dTela=ctx.createMediaStreamDestination();
   const dMic=ctx.createMediaStreamDestination();
-  const temAudioTela=tela.getAudioTracks().length>0;
+  const temAudioTela=!!(tela&&tela.getAudioTracks().length>0);
   if(temAudioTela){
     gtela=ctx.createGain();
     ctx.createMediaStreamSource(new MediaStream([tela.getAudioTracks()[0]])).connect(gtela);
@@ -5978,11 +6099,26 @@ $('btnHost').onclick=async()=>{
   if(mic){cad=criarCadeia(ctx,mic);cad.out.connect(dMic)}
   try{aplicarChapadoNaMinhaVoz()}catch(e){}
   SAIDA.tem=true;SAIDA.micLigado=false;try{montarSaidaVoz()}catch(e){}
-  const vt=tela.getVideoTracks()[0];vt.contentHint=q.fps>=60?'motion':'detail';vtHost=vt;callsHost=[];
-  const saidaTela=new MediaStream([vt,...dTela.stream.getAudioTracks()]);
+  const vt=tela?tela.getVideoTracks()[0]:null;
+  if(vt)vt.contentHint=q.fps>=60?'motion':'detail';
+  vtHost=vt;callsHost=[];
+  /* sem tela (celular): a resposta ao convidado leva uma faixa de vídeo vazia
+     e desligada (o mesmo truque da voz do convidado) — o convidado entende
+     "anfitrião sem tela" e não fica com um retângulo preto ocupando a página */
+  let faixaVideo=vt;
+  if(!faixaVideo){
+    try{
+      const cv=document.createElement('canvas');cv.width=cv.height=2;
+      faixaVideo=cv.captureStream(1).getVideoTracks()[0];
+      faixaVideo.enabled=false;
+    }catch(e){faixaVideo=null}
+  }
+  const trilhasSaida=[];if(faixaVideo)trilhasSaida.push(faixaVideo);trilhasSaida.push(...dTela.stream.getAudioTracks());
+  const saidaTela=new MediaStream(trilhasSaida);
 
-  $('video').srcObject=tela;$('video').muted=true;$('video').controls=false;
-  vt.onended=()=>location.reload();
+  if(tela){$('video').srcObject=tela;$('video').muted=true;$('video').controls=false}
+  else $('video').style.display='none';
+  if(vt)vt.onended=()=>location.reload();
 
   const fixo=($('codigoFixo')&&$('codigoFixo').value||'').trim().toUpperCase().slice(0,6);
   const codigo=fixo||Math.random().toString(36).slice(2,8).toUpperCase();
@@ -5994,11 +6130,13 @@ $('btnHost').onclick=async()=>{
   seloAdmin();
   tocarEntradaHonra();
   montarPainel(true);
-  $('semAudioTela').hidden=temAudioTela;
+  $('semAudioTela').hidden=temAudioTela||!tela;
 
   const eu=garantir('eu',nome+' (você)',CFG.tipo);
   if(cad){eu.an=cad.an;eu.buf=new Float32Array(cad.an.fftSize)}
-  status(mic?'Aguardando pessoas entrarem...':'Sem microfone: você só transmite, não fala. Aguardando...');
+  status(!tela
+    ?'📱 Sala criada pelo celular, sem compartilhar tela: quem entrar ouve você e conversa. Para mostrar a tela, abra o site no computador e crie a sala de lá. Aguardando pessoas entrarem...'
+    :(mic?'Aguardando pessoas entrarem...':'Sem microfone: você só transmite, não fala. Aguardando...'));
   /* entra no mural de salas (se estiver ligado) para os outros acharem sem código */
   conectarMestre();cuidarMural();candidatoMestre();subirMestreLocal();
   subirPortaSala();
@@ -6011,9 +6149,18 @@ $('btnHost').onclick=async()=>{
   /* qualidade da transmissão: aparece dentro da sala e troca ao vivo */
   const qInicial=String(+$('qual').value);
   $('qualSala').value=['0','1','2','3','4','5'].includes(qInicial)?qInicial:'0';
-  $('qualSalaBox').hidden=false;
+  /* sem tela compartilhada não há qualidade de transmissão para escolher */
+  $('qualSalaBox').hidden=!tela;
   $('btnTesteSair').hidden=true;
   $('painelHost').hidden=false;$('souHostTag').hidden=false;
+  /* anfitrião de celular ganha o botão de tela explicado (igual ao convidado) */
+  if(!tela){
+    const b=$('btnTela');b.hidden=false;
+    b.textContent='📱 Compartilhar a tela (só no computador)';
+    b.title='Celulares não deixam o navegador transmitir a tela. De um computador a sala pode ser compartilhada para todos.';
+    b.classList.add('sem-tela');b.setAttribute('aria-disabled','true');
+    b.onclick=()=>status('Para mostrar a tela, crie a sala pelo computador. Do celular você fala, ouve e brinca normalmente.',true);
+  }
   document.documentElement.classList.add('souHost');
   renderHost();
   let qAtual=$('qualSala').value;
@@ -6219,9 +6366,15 @@ $('btnHost').onclick=async()=>{
 
 /* ---------- ESPECTADOR ---------- */
 $('btnJoin').onclick=async()=>{
-  ctx=new AudioContext();
+  ctx=new AudioContext();try{if(ctx.state==='suspended')ctx.resume().catch(()=>{})}catch(e){}
   const codigo=$('codigo').value.trim().toUpperCase();
-  if(codigo.length<4){alert('Digite o código da sala ou escolha uma em "Salas abertas".');return}
+  if(codigo.length<4){
+    /* no celular, alert() trava a tela e some sem dizer onde voltar:
+       avisa no rodapé e joga o cursor no campo do código */
+    try{toastNov('⌨️ Digite o código da sala ou escolha uma em <b>Salas abertas</b>.','',null,6000)}catch(e){alert('Digite o código da sala ou escolha uma em "Salas abertas".')}
+    try{$('codigo').focus()}catch(e){}
+    return;
+  }
   /* se a sala não responder, a mensagem vem do peer.on('error') logo abaixo */
   codigoSala=codigo;$('codeBig').textContent=codigo;$('codeLbl').textContent='Sala';lembrarSala(codigo);
   const nome=lerNome('Convidado');
@@ -6239,12 +6392,19 @@ $('btnJoin').onclick=async()=>{
   if(cad){eu.an=cad.an;eu.buf=new Float32Array(cad.an.fftSize)}
   aplicarPoderes();
 
-  const cv=document.createElement('canvas');cv.width=cv.height=2;
-  const vFalso=cv.captureStream(1).getVideoTracks()[0];vFalso.enabled=false;
+  /* aparelhos/webviews sem captureStream (ou sem microfone) não podem morrer
+     aqui: a chamada sai com o que existir — voz, se houver; senão, vazia */
+  let vFalso=null;
+  try{
+    const cv=document.createElement('canvas');cv.width=cv.height=2;
+    vFalso=cv.captureStream(1).getVideoTracks()[0];vFalso.enabled=false;
+  }catch(e){vFalso=null}
   /* o que sai como minha voz = microfone + interações (se já existirem) */
   const faixaVoz=(SAIDA.pronto&&SAIDA.stream&&SAIDA.stream.getAudioTracks()[0])||dest.stream.getAudioTracks()[0];
-  const meu=new MediaStream([faixaVoz,vFalso]);
+  const trilhasMinhas=[];if(faixaVoz)trilhasMinhas.push(faixaVoz);if(vFalso)trilhasMinhas.push(vFalso);
+  const meu=new MediaStream(trilhasMinhas);
 
+  if(!libPeerOk()){avisarSemPeer();return}
   peer=new Peer();
   peer.on('error',e=>{
     if(e.type==='peer-unavailable'){
@@ -6500,7 +6660,18 @@ $('btnJoin').onclick=async()=>{
     const pedirJa=(ms)=>{if(pediuNitidez)return;setTimeout(()=>{try{pedirNitidez(6000);pediuNitidez=true}catch(e){}},ms)};
     try{call.on('open',()=>pedirJa(50))}catch(e){}
     pedirJa(1200);
-    call.on('stream',s=>{$('video').srcObject=s;
+    call.on('stream',s=>{
+      /* anfitrião de celular: a chamada chega sem faixa de vídeo utilizável
+         (vazia/desligada). Não tocar no <video>: nada de retângulo preto —
+         a voz dele vem na chamada separada e vocês se ouvem normalmente */
+      const trilhasVid=s.getVideoTracks?s.getVideoTracks():[];
+      if(!trilhasVid.some(t=>t.enabled!==false)){
+        $('video').style.display='none';
+        status('📱 O anfitrião entrou pelo celular, sem compartilhar tela — vocês se ouvem normalmente.');
+        pedirJa(400);return;
+      }
+      $('video').style.display='';
+      $('video').srcObject=s;
       $('video').playsInline=true;$('video').setAttribute('playsinline','');
       $('video').controls=false;$('video').play().catch(()=>{});
       status(mic?'Conectado. Você pode falar.':'Conectado (sem microfone: só ouvindo).');
@@ -6836,7 +7007,7 @@ function dadosSala(){
      (a sala fica 3 minutos na lista depois de vista) */
   const q=Q[+($('qual').value)||0]||Q[0];
   const eu=pessoas.eu&&pessoas.eu.nome?pessoas.eu.nome.replace(/\s*\(você\)\s*$/,'').trim():lerNome('Anfitrião');
-  return {c:codigoSala,n:eu,q:q.w+'×'+q.h,k:Math.max(0,Object.keys(pessoas).length),f:mudo?1:0,at:Date.now()};
+  return {c:codigoSala,n:eu,q:HOST_SEM_TELA?'📱 só voz':q.w+'×'+q.h,k:Math.max(0,Object.keys(pessoas).length),f:mudo?1:0,at:Date.now()};
 }
 
 /* --- anfitrião: fica atendendo quem pergunta pela minha sala --- */
