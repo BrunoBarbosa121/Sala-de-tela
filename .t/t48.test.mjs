@@ -14,7 +14,7 @@ t('modo app no iOS declarado',!!d.querySelector('meta[name=apple-mobile-web-app-
 t('sala rolada até o vídeo ao entrar (função existe)',/scrollIntoView\(\{block:'start'/.test(d.documentElement.outerHTML));
 t('o HUD do admin é preso pelo tamanho real',/hud.offsetWidth/.test(d.documentElement.outerHTML));
 t('tela cheia cai para o <video> quando o cartão não deixa',/webkitEnterFullscreen/.test(d.documentElement.outerHTML));
-t('versão nova publicada','2026.11.30-25'===H.w.SDT.versao);
+t('versão nova publicada','2026.12.26-2'===H.w.SDT.versao);
 /* celular estreito: a chamada nasce recolhida */
 Object.defineProperty(H.w,'innerWidth',{value:390,configurable:true});
 H.w.matchMedia=(q)=>({matches:/max-width:700px/.test(q),addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}});
